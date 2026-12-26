@@ -354,7 +354,7 @@ pa show routing protocol bgp loc-rib ;; show routing protocol bgp rib-out ;; [Lo
 fo get router info bgp network ;; get router info bgp network {{prefix}} ;; get router info bgp neighbors {{peer_ip}} received-routes
 fo* "received-routes" only works when soft-reconfiguration is on for the neighbour. "routes" always works.
 ar show bgp ipv4 unicast ;; show bgp ipv4 unicast neighbors {{peer_ip}} advertised-routes ;; show bgp ipv4 unicast neighbors {{peer_ip}} routes ;; show bgp all-vrf all summary
-= bgpreset | Reset or refresh a BGP session | clear soft refresh bounce peer
+= bgpreset | Reset or refresh a BGP session | restart clear soft refresh bounce peer
 fo ~execute router clear bgp ip {{peer_ip}} soft in ;; ~execute router clear bgp ip {{peer_ip}} soft out ;; !execute router clear bgp ip {{peer_ip}}
 pa ~test routing bgp virtual-router {{vr}} refresh peer {{peer_name}} ;; !test routing bgp virtual-router {{vr}} restart peer {{peer_name}}
 ju ~clear bgp neighbor {{peer_ip}} soft-inbound ;; ~clear bgp neighbor {{peer_ip}} soft ;; !clear bgp neighbor {{peer_ip}}
@@ -634,9 +634,18 @@ fo> Dashboard > Network > SSL-VPN or IPsec, and VPN settings
 fo get vpn ssl monitor ;; execute vpn sslvpn list ;; !execute vpn sslvpn del-tunnel <index> ;; diagnose debug application sslvpn -1 ;; diagnose debug enable ;; diagnose debug reset
 fo* Newer versions drop SSL VPN tunnel mode in favour of IPsec. Check the release notes before an upgrade.
 pa> Network > GlobalProtect > Gateways > Remote Users
-pa show global-protect-gateway current-user ;; show global-protect-gateway statistics ;; show global-protect-gateway previous-user ;; !request global-protect-gateway client-logout gateway {{gateway}} user {{user}} reason force-logout ;; tail lines 100 mp-log authd.log
+pa show global-protect-gateway current-user ;; show global-protect-gateway statistics ;; show global-protect-gateway previous-user ;; !request global-protect-gateway client-logout gateway {{gp_gateway}} user {{user}} reason force-logout ;; tail lines 100 mp-log authd.log
 ju [SRX] show security dynamic-vpn users ;; [SRX] show security ike active-peer
 ci [ASA] show vpn-sessiondb anyconnect ;; [ASA] show vpn-sessiondb summary ;; [ASA] show vpn-sessiondb detail anyconnect filter name {{user}} ;; [ASA] !vpn-sessiondb logoff name {{user}} ;; show crypto session
+= vpndns | DNS for remote access VPN users | globalprotect global protect gp anyconnect forticlient sslvpn ssl change dns server servers suffix split domain name resolution client
+fo> VPN > SSL-VPN Settings > DNS Server. For IPsec dial-up: VPN > IPsec Tunnels > [tunnel] > Network > DNS Server
+fo show full-configuration vpn ssl settings | grep dns ;; ~config vpn ssl settings\n    set dns-server1 {{dns_1}}\n    set dns-server2 {{dns_2}}\n    set dns-suffix "{{dns_suffix}}"\nend ;; [IPsec dial-up] ~config vpn ipsec phase1-interface\n    edit {{tunnel}}\n        set ipv4-dns-server1 {{dns_1}}\n        set ipv4-dns-server2 {{dns_2}}\n    next\nend
+fo* A portal can have its own DNS servers and split DNS. Users get the change when they reconnect.
+pa> Network > GlobalProtect > Gateways > [gateway] > Agent > Network Services
+pa show global-protect-gateway gateway ;; show global-protect-gateway current-user
+pa* Look in Agent > Client Settings > [config] > Network Services first. If a DNS server or a suffix is set there, both come from there and the gateway-wide ones are ignored for those users. Commit, have one user reconnect, then test a name on their machine.
+ci [ASA] show running-config group-policy ;; [ASA] show vpn-sessiondb anyconnect ;; [ASA] ~group-policy {{group_policy}} attributes\n dns-server value {{dns_1}} {{dns_2}}\n default-domain value {{dns_suffix}}
+ci* Find the group policy the users really get in the session output first. They get the change when they reconnect.
 = gre | GRE tunnels | tunnel interface keepalive
 fo show system gre-tunnel ;; diagnose sys gre list
 pa show interface {{tunnel}} ;; show running tunnel flow all

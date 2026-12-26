@@ -5,7 +5,7 @@ const VENDORS = {
 };
 const VAR_LABELS = {
   interface: 'Interface', src_ip: 'Source IP', dst_ip: 'Destination IP', dst_port: 'Destination port', peer_ip: 'Peer IP',
-  peer_name: 'BGP peer name', tunnel: 'Tunnel name', gateway: 'IKE gateway', vr: 'Virtual router', src_zone: 'Source zone', dst_zone: 'Destination zone',
+  peer_name: 'BGP peer name', tunnel: 'Tunnel name', gateway: 'IKE gateway', gp_gateway: 'GlobalProtect gateway', group_policy: 'Group policy', dns_1: 'First DNS server', dns_2: 'Second DNS server', dns_suffix: 'DNS suffix', vr: 'Virtual router', src_zone: 'Source zone', dst_zone: 'Destination zone',
   vm: 'VM name', bridge: 'Bridge', nic: 'Physical NIC', vnic: 'Virtual NIC', mac: 'MAC address', vmid: 'ESXi VM ID',
   vlan_id: 'VLAN ID', vlan_name: 'VLAN name', gw_ip: 'Gateway IP', prefix_len: 'Prefix length', backup_name: 'Backup name', backup_dir: 'Backup folder',
   vcpus: 'vCPUs', memory: 'Memory (e.g. 8G)', device: 'Device', policy_name: 'Policy / rule name', src_net: 'Source network',
