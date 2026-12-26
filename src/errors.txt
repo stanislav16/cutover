@@ -1,0 +1,1019 @@
+// Errors and log messages for the error decoder. One block per message:
+// = vendor | title          vendor: ci asa fo pa ju ar any
+// ~ regular expression      several are allowed. (?<peer_ip>…) fills {{peer_ip}} in the commands
+// ~? regular expression     too general to use alone: only for this vendor's text, or when little else is pasted
+// e example                 the test checks that it finds its own block
+// . what it means
+// - likely cause or next step, most likely first
+// > command -- explanation  "fo:" in front limits it to one vendor
+// ! warning
+// "= vendor ? | title" marks a message whose exact text was not found in the vendor's documentation.
+
+## Cisco IOS, IOS-XE and NX-OS: ports and switching
+= ci | An interface went down or came up
+~ %(?:LINK|LINEPROTO|ETHPORT|ETH_PORT_CHANNEL)-\w*-?\d-\S+:.*?[Ii]nterface (?<interface>[\w\/.\-]+),? (?:.*state to |is )(?:up|down|administratively down)
+e %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet1/0/5, changed state to down
+. LINK is the physical link. LINEPROTO is the protocol on top of it. "Administratively down" means somebody typed shutdown.
+- Only LINEPROTO down with the link up: keepalive, encapsulation or spanning tree, not the cable.
+- Going up and down again and again: cable, transceiver, or the device at the other end restarting.
+- One message at the time of your change: expected.
+> show interfaces {{interface}} -- Look at CRC, input errors and the last flap.
+> show interfaces {{interface}} transceiver detail -- Light levels, on fibre ports.
+> show logging | include {{interface}} -- How often it happened.
+= ci | The switch turned a port off (err-disabled)
+~ ERR_DISABLE:\s*(?<why>\S+) error detected on (?<interface>[\w\/.\-]+)
+~ (?<interface>[\w\/.\-]+)\s.*err-?disabled
+e %PM-4-ERR_DISABLE: bpduguard error detected on Gi1/0/7, putting Gi1/0/7 in err-disable state
+. A protection feature shut the port. It stays off until you bring it back or automatic recovery is set. The word before "error detected" is the reason.
+- bpduguard: a switch was plugged into an access port.
+- psecure-violation: more or other MAC addresses than port security allows.
+- link-flap, udld, channel-misconfig: cable or port-channel trouble.
+> show interfaces status err-disabled -- All ports and the reason.
+> show errdisable recovery
+> show running-config interface {{interface}}
+! Remove the cause first. After that, "shutdown" and "no shutdown" on the port bring it back. Otherwise it goes off again.
+= ci | BPDU guard blocked a port
+~ SPANTREE-\w*-?2-BLOCK_BPDUGUARD:.*?(?:port|interface) (?<interface>[\w\/\-]+)
+e %SPANTREE-2-BLOCK_BPDUGUARD: Received BPDU on port GigabitEthernet1/0/7 with BPDU Guard enabled. Disabling port.
+. The port received spanning tree messages, so a switch is connected where only a PC or server should be. The port is now err-disabled.
+- Somebody plugged in a switch, or looped two wall sockets.
+- The port is an uplink by design: then BPDU guard does not belong on it.
+> show interfaces status err-disabled
+> show cdp neighbors {{interface}} detail
+= ci ? | Root guard blocked a port
+~ SPANTREE-\w*-?2-ROOTGUARD_BLOCK:.*?port (?<interface>[\w\/\-]+)
+e %SPANTREE-2-ROOTGUARD_BLOCK: Root guard blocking port GigabitEthernet1/0/24 on VLAN0010.
+. A switch behind this port announced a better root bridge. Root guard blocks the port so the root does not move. It opens again by itself when the better messages stop.
+- A new switch has a lower spanning tree priority than your root.
+> show spanning-tree inconsistentports
+> show spanning-tree root
+= ci ? | Loop guard blocked a port
+~ SPANTREE-\w*-?2-LOOPGUARD_BLOCK:.*?port (?<interface>[\w\/\-]+)
+e %SPANTREE-2-LOOPGUARD_BLOCK: Loop guard blocking port GigabitEthernet1/0/24 on VLAN0010.
+. Spanning tree messages stopped arriving on this port. Loop guard blocks it, because opening it could make a loop.
+- One-way fibre, or a broken transceiver.
+- The other switch stopped sending: high CPU, or spanning tree turned off there.
+> show spanning-tree inconsistentports
+> show udld {{interface}}
+> show interfaces {{interface}} transceiver detail
+= ci | Port-channel settings do not match
+~ SPANTREE-\w*-?2-CHNL?_?MISCFG
+~ EC-5-CANNOT_BUNDLE2?:\s*(?<interface>[\w\/\-]+)
+e %SPANTREE-2-CHNL_MISCFG: Detected loop due to etherchannel misconfig of Port-channel10
+e %EC-5-CANNOT_BUNDLE2: Gi1/0/1 is not compatible with Po10 and will be suspended (trunk encap mode of Gi1/0/1 is trunk, Po10 is access)
+. The member ports and the port-channel do not fit together, on this switch or between the two sides.
+- One side is a port-channel and the other side is separate ports.
+- "mode on" at one side and LACP at the other. Use LACP (active) on both.
+- Different mode, native VLAN, allowed VLANs or speed on the members.
+> show etherchannel summary -- P is bundled, s is suspended, I is stand-alone.
+> show running-config interface {{interface}}
+= ci ? | LACP does not run on the other side
+~ EC-5-L3DONTBNDL2:\s*(?<interface>[\w\/\-]+)
+~ ETH_PORT_CHANNEL-5-PORT_SUSPENDED:.*?(?<interface>Ethernet[\d\/]+)
+e %EC-5-L3DONTBNDL2: Gi1/0/1 suspended: LACP currently not enabled on the remote port.
+. This side sends LACP and gets nothing back, so the port stays out of the bundle.
+- The other side has no port-channel, uses "on", or the cable goes to another port.
+- A server or firewall where LACP still has to be turned on.
+> show lacp neighbor
+> show etherchannel summary
+= ci | Native VLAN does not match
+~ CDP-4-NATIVE_VLAN_MISMATCH:.*?discovered on (?<interface>[\w\/\-]+)
+e %CDP-4-NATIVE_VLAN_MISMATCH: Native VLAN mismatch discovered on GigabitEthernet1/0/24 (1), with SW2 GigabitEthernet1/0/24 (99).
+. The two ends of the trunk use another VLAN for untagged frames. Traffic of one VLAN leaks into the other.
+- Set the same native VLAN on both sides. The numbers in brackets are the two VLANs.
+> show interfaces {{interface}} trunk
+= ci ? | Duplex does not match
+~ CDP-4-DUPLEX_MISMATCH:.*?discovered on (?<interface>[\w\/\-]+)
+e %CDP-4-DUPLEX_MISMATCH: duplex mismatch discovered on FastEthernet0/1 (not half duplex), with SW2 FastEthernet0/3 (half duplex).
+. One side runs full duplex, the other half. The link is up but slow and full of errors.
+- One side has fixed speed and duplex, the other negotiates. Set both to auto, or both to the same fixed values.
+> show interfaces {{interface}} -- Look for late collisions and CRC errors.
+= ci | A MAC address jumps between ports
+~ (?:SW_MATM-4-MACFLAP_NOTIF|MAC_MOVE-\w*-?\d-NOTIF|L2FM-\d-L2FM_MAC_MOVE):?.*?(?<mac>[0-9a-f]{4}\.[0-9a-f]{4}\.[0-9a-f]{4}).*?vlan (?<vlan_id>\d+)
+e %SW_MATM-4-MACFLAP_NOTIF: Host 0011.2233.4455 in vlan 10 is flapping between port Gi1/0/1 and port Gi1/0/2
+. The switch sees the same device on two ports in turn.
+- Many addresses at once: a loop. Act quickly.
+- One address: a server with two cards that are not in a port-channel, a moving VM, or a wireless client.
+> show mac address-table address {{mac}}
+> show spanning-tree vlan {{vlan_id}} detail | include ieee|occur|from|is exec -- When and from where the topology changed.
+= ci ? | Port security stopped a device
+~ PORT_SECURITY-2-PSECURE_VIOLATION:.*?MAC address (?<mac>[0-9a-f.]+) on port (?<interface>[\w\/\-]+)
+e %PORT_SECURITY-2-PSECURE_VIOLATION: Security violation occurred, caused by MAC address 0011.2233.4455 on port GigabitEthernet1/0/5.
+. A device that port security does not know used this port, or there are more devices than allowed.
+- The user changed the PC or phone, so the old address is still stored.
+> show port-security interface {{interface}}
+> show port-security address
+= ci ? | UDLD found a one-way link
+~ UDLD-4-UDLD_PORT_DISABLED:.*?interface (?<interface>[\w\/\-]+)
+e %UDLD-4-UDLD_PORT_DISABLED: UDLD disabled interface Gi1/1, unidirectional link detected
+. The port sends but does not receive, or the other way round. The port is turned off to prevent a loop.
+- A broken fibre strand, swapped fibres, or a bad transceiver.
+> show udld {{interface}}
+> show interfaces {{interface}} transceiver detail
+= ci | PoE port problem
+~ ILPOWER-(?:3|5|7)-(?!POWER_GRANTED|DETECT|IEEE_DISCONNECT)\w+:\s*(?:Interface |Controller port error, Interface )?(?<interface>[\w\/\-]+)
+e %ILPOWER-3-CONTROLLER_PORT_ERR: Controller port error, Interface Gi1/0/7: Power Controller reports power Tstart error detected
+. The switch could not give power to the device on this port.
+- POWER_DENIED: the switch has no power budget left.
+- A controller error: bad cable, a device that does not follow the PoE standard, or a broken port. Try another port.
+> show power inline
+> show power inline {{interface}} detail
+
+## Cisco IOS, IOS-XE and NX-OS: routing
+= ci | BGP neighbour changed state
+~ BGP(?:_SESSION)?-\d-ADJCHANGE:.*?neighbor (?<peer_ip>[\d.:a-f]+)
+e %BGP-5-ADJCHANGE: neighbor 192.0.2.1 Down BGP Notification sent
+. The BGP session with this neighbour came up or went down. The text after "Down" is the reason.
+- BGP Notification sent or received: the line before it has the code. Paste both lines.
+- Peer closed the session: the other side did it. Ask them.
+- Interface flap: the link went down first.
+- User reset: somebody typed "clear ip bgp".
+> show ip bgp neighbors {{peer_ip}} | include state|reset|notif|hold
+> show ip bgp summary
+> ping {{peer_ip}}
+= ci | BGP neighbour refuses because the maximum number of routes is reached
+~ BGP-\d-MAXPFXEXCEED:.*?from (?:neighbor )?(?<peer_ip>[\d.:a-f]+)
+~ BGP-\d-MAXPFX:.*?from (?:neighbor )?(?<peer_ip>[\d.:a-f]+)
+e %BGP-3-MAXPFXEXCEED: Number of prefixes received from 192.0.2.1 (afi 0) reaches 101, max 100
+. The neighbour sends more routes than the limit on this session. MAXPFX is the early warning. MAXPFXEXCEED means the limit is passed, and the session drops unless "warning-only" is set.
+- The other side leaks routes: ask them first.
+- The network simply grew: raise the limit after you agree on a number.
+> show ip bgp neighbors {{peer_ip}} | include prefix|Maximum
+! The session stays down until "clear ip bgp" for this neighbour, or until the restart timer runs out if one is set.
+= ci | BGP password does not match
+~ TCP-6-BADAUTH:\s*(?<kind>No|Invalid) MD5 digest from (?<peer_ip>[\d.]+)
+e %TCP-6-BADAUTH: No MD5 digest from 192.0.2.1(179) to 192.0.2.2(52311)
+. "No" means the neighbour sends no password. "Invalid" means the passwords are different.
+- Set the same password on both sides. Watch out for a space at the end.
+> show running-config | include neighbor {{peer_ip}} password
+= ci | OSPF neighbour changed state
+~ OSPF-\d-ADJCHG:.*?Nbr (?<peer_ip>[\d.]+) on (?<interface>[\w\/.\-]+) from (?<from>\S+) to (?<to>\S+)
+e %OSPF-5-ADJCHG: Process 1, Nbr 10.0.0.2 on GigabitEthernet0/1 from FULL to DOWN, Neighbor Down: Dead timer expired
+. The OSPF neighbour (this is its router ID) came up or went down.
+- Dead timer expired: no hello packets for 40 seconds. Look at the link, CPU and access lists.
+- Interface down or detached: the link went first.
+- Stuck between EXSTART and EXCHANGE: the MTU is different on both sides.
+> show ip ospf neighbor
+> show ip ospf interface {{interface}}
+= ci ? | OSPF: two routers have the same router ID
+~ OSPF-4-DUP_RTRID\w*:.*?router-id (?<router_id>[\d.]+)
+e %OSPF-4-DUP_RTRID_NBR: OSPF detected duplicate router-id 10.0.0.1 from 10.0.12.2 on interface GigabitEthernet0/1
+. Another router uses the same router ID. Routes appear and disappear, or no neighbour comes up.
+- A config copied from another router. Set another "router-id" on one of them.
+> show ip ospf | include ID
+! A new router ID needs "clear ip ospf process", which drops all OSPF neighbours for a moment.
+= ci | EIGRP neighbour changed state
+~ DUAL-5-NBRCHANGE:.*?Neighbor (?<peer_ip>[\d.]+) \((?<interface>[^)]+)\) is
+e %DUAL-5-NBRCHANGE: EIGRP-IPv4 100: Neighbor 10.0.0.2 (GigabitEthernet0/1) is down: holding time expired
+. The EIGRP neighbour came up or went down. The reason is after the last colon.
+- Holding time expired: no hello packets, so check the link.
+- K-value mismatch: different metric settings.
+- Retry limit exceeded: hello works, but bigger or direct packets do not. Often MTU or a one-way link.
+> show ip eigrp neighbors
+= ci ? | HSRP or VRRP changed state
+~ (?:HSRP|STANDBY)-\d-STATECHANGE:\s*(?<interface>[\w\/.\-]+)
+~ VRRP-\d-STATECHANGE:\s*(?<interface>[\w\/.\-]+)
+e %HSRP-5-STATECHANGE: Vlan10 Grp 10 state Speak -> Standby
+. The shared gateway address moved, or this router took another role.
+- Both routers Active: they do not hear each other. Check that the VLAN is on the trunk between them.
+- Changes again and again: an unstable link or a tracked interface.
+> show standby brief
+> show vrrp brief
+= ci ? | Somebody else uses this IP address
+~ IP-4-DUPADDR:\s*Duplicate address (?<ip>[\d.]+) on (?<interface>[\w\/.\-]+), sourced by (?<mac>[0-9a-f.]+)
+e %IP-4-DUPADDR: Duplicate address 10.1.10.1 on Vlan10, sourced by 0011.2233.4455
+. Another device has the same IP address as this router. The MAC address at the end belongs to it.
+- A PC or server with the wrong fixed address.
+- A MAC that starts with 0000.0c07.ac is HSRP: two groups overlap, or there is a loop.
+> show mac address-table address {{mac}} -- Finds the port of that device.
+= ci ? | OSPF or BGP over a tunnel: recursive routing
+~ TUN-5-RECURDOWN:\s*(?<interface>[\w\/.\-]+)
+~ ADJ-5-PARENT:.*?(?<interface>Tunnel\d+)
+e %TUN-5-RECURDOWN: Tunnel0 temporarily disabled due to recursive routing
+. The router learned the way to the tunnel's far end through the tunnel itself. It turns the tunnel off, forgets the route, and starts again.
+- Do not announce the public address of the peer inside the tunnel.
+- Add a static route to the peer through the internet interface.
+> show ip route {{peer_ip}}
+> show interfaces {{interface}} | include source
+= ci | LDP neighbour changed state
+~ LDP-5-NBRCHG:.*?LDP Neighbor (?<peer_ip>[\d.]+)
+e %LDP-5-NBRCHG: LDP Neighbor 10.0.0.2:0 (1) is DOWN (Discovery Hello Hold Timer expired)
+. The MPLS label session came up or went down. MPLS VPN traffic over this link stops when it is down.
+- Hello timer expired: link problem, or "mpls ip" is missing on the interface.
+- The loopback of the neighbour is not reachable.
+> show mpls ldp neighbor
+> show mpls interfaces
+
+## Cisco IOS, IOS-XE and NX-OS: system
+= ci | Somebody changed the config
+~ SYS-5-CONFIG_I:.*?from (?<by>\S+)(?: by (?<user>\S+))?
+e %SYS-5-CONFIG_I: Configured from console by admin on vty0 (10.1.1.5)
+. Somebody left configuration mode. It does not say what was changed, or if anything was.
+> show archive log config all -- Shows the commands, if config logging is on.
+> show running-config | include Last configuration
+= ci ? | High CPU
+~ SYS-1-CPURISINGTHRESHOLD|SMI-2-HIGH_CPU
+~ SYS-3-CPUHOG
+e %SYS-1-CPURISINGTHRESHOLD: Threshold: Total CPU Utilization(Total/Intr): 91%/15%, Top 3 processes(Pid/Util): 100/50%, 80/20%, 12/5%
+. The processor passed the warning limit. The first number is the total, the second is traffic handled directly by the CPU.
+- High second number: too much traffic goes through the CPU, for example a loop or an access list with "log".
+- High first number only: one process. The list gives the process numbers.
+> show processes cpu sorted | exclude 0.00
+> show processes cpu history
+= ci ? | Out of memory
+~ SYS-2-MALLOCFAIL
+e %SYS-2-MALLOCFAIL: Memory allocation of 65536 bytes failed from 0x60A3B7C4, alignment 0
+. The device asked for memory and there was none. New sessions, logins and routes can fail.
+- Too many routes, or a memory leak in this software version.
+> show processes memory sorted
+> show memory statistics
+! Collect the output before you reload, because the reload removes the evidence.
+= ci | The device restarted
+~ SYS-5-(?:RESTART|RELOAD)
+e %SYS-5-RESTART: System restarted --
+. The device started again. RELOAD with a reason was asked for by somebody. RESTART alone can also be a crash or a power cut.
+> show version | include reason|uptime -- The reason of the last restart.
+> dir crashinfo: -- Crash files, on most Catalyst switches.
+= ci ? | Too many wrong logins
+~ SEC_LOGIN-(?:4-LOGIN_FAILED|1-QUIET_MODE_ON)(?:.*?Source: (?<src_ip>[\d.]+))?
+e %SEC_LOGIN-4-LOGIN_FAILED: Login failed [user: admin] [Source: 203.0.113.9] [localport: 22] [Reason: Login Authentication Failed]
+. Somebody typed a wrong user name or password. QUIET_MODE_ON means the device refuses logins for a while.
+- An address you do not know: limit SSH with an access class on the lines.
+- A monitoring server with an old password.
+> show login failures
+> show users
+= ci | Fan, power supply or temperature
+~ (?:PLATFORM_ENV|ENVMON|ENVIRONMENT|PLATFORM_POWER|IOSXE_RP_ALARM)-[0-4]-
+~ %ENV_\w+-[0-4]-
+~ PLATFORM-[0-2]-PS_\w+
+e %IOSXE_RP_ALARM-2-PEM: ASSERT CRITICAL Power Supply Module 0 Power Supply Failure
+. A hardware sensor reports a problem.
+- Power supply: check the cable and the feed before you order a new one.
+- Temperature: blocked air flow, a broken fan, or a warm room.
+> show environment all -- Catalyst and IOS-XE.
+> show environment -- NX-OS and others.
+= ci ? | ACL log entry
+~ SEC-6-IPACCESSLOG\w*:\s*list (?<acl>\S+) (?<action>permitted|denied) (?<proto>\S+) (?<src_ip>[\d.]+)(?:\(\d+\))?.*?-> (?<dst_ip>[\d.]+)
+e %SEC-6-IPACCESSLOGP: list 101 denied tcp 10.1.1.5(51000) -> 10.2.2.5(443), 1 packet
+. An access list line with "log" matched this traffic. "Denied" means it was dropped.
+- Traffic that should work: add a permit line above the deny.
+> show ip access-lists {{acl}}
+= ci ? | IKE policy does not match (phase 1)
+~ CRYPTO-(?:6-IKMP_NO_SA|3-IKMP_PEER_\w+|6-IKMP_MODE_FAILURE|4-IKMP_BAD_MESSAGE|5-IKMP_\w+|6-IKMP_NOT_ENCRYPTED)(?:.*?(?:from|with peer at|peer) (?<peer_ip>\d+\.[\d.]+))?
+e %CRYPTO-4-IKMP_BAD_MESSAGE: IKE message from 203.0.113.1 failed its sanity check or is malformed
+. IKE phase 1 failed. "Sanity check or malformed" nearly always means that the pre-shared keys are different. NO_SA and MODE_FAILURE point to different settings.
+- Compare the pre-shared key on both sides.
+- Compare encryption, hash, DH group and the IKE version.
+> show crypto isakmp sa
+> show crypto ikev2 sa detailed
+> show running-config | section crypto isakmp|crypto ikev2
+= ci | IPsec packet for a tunnel this side does not know
+~ CRYPTO-4-RECVD_PKT_INV_SPI:.*?srcaddr=(?<peer_ip>[\d.]+)
+e %CRYPTO-4-RECVD_PKT_INV_SPI: decaps: rec'd IPSEC packet has invalid spi for destaddr=192.0.2.1, prot=50, spi=0xA1B2C3D4(2712847316), srcaddr=203.0.113.1
+. The other side still uses an old tunnel. Usual after a restart or a "clear crypto" on one side.
+- Clear the tunnel on the other side too.
+- If it returns: turn on dead peer detection on both sides.
+> show crypto ipsec sa peer {{peer_ip}}
+
+## Cisco: commands that are refused
+= ci | The device does not know the command
+~ % ?Invalid input detected at '\^' marker
+e % Invalid input detected at '^' marker.
+. The ^ shows where the device stopped understanding you. Everything before it is fine.
+- You are in the wrong mode: "show" from configuration mode needs "do" in front on IOS.
+- The command is different on this platform or version. Type the part before the ^ and then ?.
+- Your login has too few rights.
+> show privilege
+= ci | The command is too short or not unique
+~ % ?(?:Incomplete command|Ambiguous command|Type "show \?")
+e % Incomplete command.
+. Incomplete: something is missing at the end. Ambiguous: the short form fits several commands, so type more letters.
+- Type the command and then ? to see what comes next.
+= ci ? | The address overlaps with another interface
+~ % ?(?<net>\d+\.\d+\.\d+\.\d+) overlaps with (?<interface>[\w\/.\-]+)
+~ is assigned as a secondary address
+e % 10.1.10.0 overlaps with Vlan10
+. Another interface in the same VRF already has an address in this network, so the device refuses it.
+- The mask is too big on one of the two.
+- The old interface still has the address. Remove it there first.
+- It belongs in a VRF: set "vrf forwarding" before the IP address.
+> show ip interface brief | exclude unassigned
+> show running-config interface {{interface}}
+= ci ? | Wrong mask
+~ Bad mask \/?\S+ for address (?<ip>[\d.]+)
+~ % ?Inconsistent address and mask
+e Bad mask /24 for address 10.1.1.0
+. The address does not fit the mask. Either it is the network or broadcast address itself, or a route points to a host address with a network mask.
+- Interface: use a host address, such as .1.
+- Route: use the network address. The subnet tool in Cutover gives it to you.
+= ci ? | IP address removed after the VRF change
+~ % ?Interface (?<interface>[\w\/.\-]+) IPv4 .*(?:removed|disabled).*(?:VRF|vrf)
+e % Interface GigabitEthernet0/1 IPv4 disabled and address(es) removed due to enabling VRF CUST-A
+. Normal behaviour. Moving an interface into a VRF deletes its IP address.
+- Type the "ip address" line again now.
+> show running-config interface {{interface}}
+= ci ? | BGP already runs with another AS number
+~ BGP is already running; AS is (?<as>\S+)
+e BGP is already running; AS is 65001
+. The device has one BGP process, with the AS in the message. A second number is refused.
+- Use "router bgp" with the number from the message.
+- Moving to another AS at one neighbour: "neighbor … local-as".
+= ci ? | Command refused on a port-channel member or because of the port mode
+~ Command rejected:.*
+e Command rejected: An interface whose trunk encapsulation is "Auto" can not be configured to "trunk" mode.
+. The port is in a state where this setting is not allowed. The text after "rejected" says why.
+- Trunk encapsulation is Auto: type "switchport trunk encapsulation dot1q" first.
+- Not a switching port: type "switchport" first.
+- Member of a port-channel: change the port-channel interface instead.
+> show running-config interface {{interface}}
+= ci | Login or rights problem
+~ % ?(?:Authorization failed|Authentication failed|Access denied|Bad secrets|Error in authentication|Bad passwords)\b
+e % Authorization failed.
+. Authentication: the user name or password is wrong. Authorization: the login is right, but this user may not run the command.
+- The TACACS+ or RADIUS server refuses the command, or cannot be reached.
+> show privilege
+> show aaa servers
+= ci | Config is locked
+~ Configuration mode is locked by process '?(?<pid>\d+)'? user '?(?<user>[^']*)
+e Configuration mode is locked by process '334' user 'admin' from terminal '2'.
+. Somebody else has configuration mode for themselves alone.
+- Ask that user first. The terminal number tells you which session.
+> show configuration lock
+> show users
+= ci ? | Not enough space for the file
+~ %Error (?:copying|writing).*(?:space|full)
+~ No space left on device
+e %Error copying tftp://10.1.1.5/image.bin (Not enough space on device)
+. The disk is full, so the file was not copied or only in part.
+- Delete old software images, but keep the one that is running.
+> dir
+> show boot
+! "show version" gives the running image. Never delete that one.
+= ci ? | Error while copying a file
+~ %Error opening (?<url>\S+) \((?<why>[^)]+)\)
+e %Error opening tftp://10.1.1.5/image.bin (Timed out)
+. The copy did not start. The reason is in brackets.
+- Timed out: a firewall, the wrong source interface, or the server is off.
+- No such file or directory: check the name, with capitals.
+- Permission denied: rights on the server.
+> ping {{dst_ip}}
+
+## Cisco ASA
+= asa | Traffic denied by an access list
+~ (?:ASA|FTD)-\d-106023: Deny (?<proto>\S+) src (?<nameif>[^:\s]+):(?<src_ip>[\d.]+)(?:\/(?<sport>\d+))?.*? dst (?<out>[^:\s]+):(?<dst_ip>[\d.]+)(?:\/(?<dst_port>\d+))?.*?access-group "?(?<acl>[^"\s]+)
+e %ASA-4-106023: Deny tcp src outside:203.0.113.9/51000 dst inside:10.1.1.5/443 by access-group "OUTSIDE_IN" [0x0, 0x0]
+. The access list named at the end dropped this packet, by a deny line or because no line matched.
+- Traffic that should work: add a permit above the deny. The list needs the real address of the server, not the public one.
+> packet-tracer input {{nameif}} {{proto}} {{src_ip}} 12345 {{dst_ip}} {{dst_port}} -- Shows the rule that decides. For TCP and UDP.
+> show access-list {{acl}} | include {{dst_ip}}
+= asa | Traffic matched an access list line with logging
+~ (?:ASA|FTD)-\d-106100: access-list (?<acl>\S+) (?<action>permitted|denied|est-allowed)
+e %ASA-6-106100: access-list OUTSIDE_IN denied tcp outside/203.0.113.9(51000) -> inside/10.1.1.5(443) hit-cnt 1 first hit [0x0, 0x0]
+. A line with "log" matched. The word after the list name tells you if it was permitted or denied.
+> show access-list {{acl}}
+= asa | Packet without a connection
+~ (?:ASA|FTD)-\d-106015: Deny TCP \(no connection\) from (?<src_ip>[\d.]+)\/\d+ to (?<dst_ip>[\d.]+)\/(?<dst_port>\d+) flags (?<flags>.+?) on interface (?<nameif>\S+)
+e %ASA-6-106015: Deny TCP (no connection) from 10.1.1.5/443 to 10.2.2.9/51000 flags SYN ACK on interface inside
+. A TCP packet arrived for a connection the firewall does not know.
+- Flags SYN ACK: the first packet took another way. The routing is asymmetric.
+- Flags RST or FIN: harmless leftovers of a connection that is already closed.
+- Flags ACK or PSH ACK: the connection timed out while the application kept it open.
+> show conn address {{src_ip}}
+> show route {{dst_ip}}
+= asa | Connection closed
+~ (?:ASA|FTD)-\d-30201[46]: Teardown (?:Probe )?(?<proto>\w+) connection (?<conn>\d+)
+e %ASA-6-302014: Teardown TCP connection 1234 for outside:203.0.113.9/443 to inside:10.1.1.5/51000 duration 0:00:30 bytes 0 SYN Timeout
+. A connection ended. The words at the end are the reason.
+- TCP FINs: closed normally.
+- SYN Timeout: the server never answered. Check routing, the server and its own firewall.
+- TCP Reset-I or Reset-O: one of the two devices refused it. "I" is the inside, "O" the outside.
+- Connection timeout: nobody sent anything for the idle time.
+> show conn
+= asa | Connection built
+~ (?:ASA|FTD)-\d-30201[35]: Built (?<dir>inbound|outbound) (?:Probe )?(?<proto>\w+) connection (?<conn>\d+)
+e %ASA-6-302013: Built inbound TCP connection 1234 for outside:203.0.113.9/51000 (203.0.113.9/51000) to inside:10.1.1.5/443 (192.0.2.5/443)
+. The firewall let the connection through. It does not prove that the server answered.
+- Search for the "Teardown" line with the same connection number. That one has the reason and the bytes.
+= asa | NAT is different on the way back
+~ (?:ASA|FTD)-\d-305013: Asymmetric NAT rules matched
+e %ASA-5-305013: Asymmetric NAT rules matched for forward and reverse flows; Connection for tcp src outside:10.2.0.5/51000 dst inside:10.1.0.5/443 denied due to NAT reverse path failure
+. The first packet matches one NAT rule and the reply another one, so the firewall drops it.
+- Common with VPN: the NAT exemption is missing, or stands below the general NAT rule. Move it to the top.
+> show nat detail
+> show running-config nat
+= asa | No NAT rule fits
+~ (?:ASA|FTD)-\d-30500[56]:
+e %ASA-3-305006: portmap translation creation failed for udp src inside:10.1.1.5/53000 dst outside:203.0.113.9/53
+. The firewall could not make a translation for this traffic.
+- A NAT rule is missing for this source, or the wrong interface pair is used.
+> show nat detail
+> show xlate
+= asa | No more NAT ports or addresses
+~ (?:ASA|FTD)-\d-202010:
+e %ASA-3-202010: PAT pool exhausted. Unable to create TCP connection from inside:10.1.1.5/51000 to outside:203.0.113.9/443
+. All ports of the NAT address are in use, so new connections fail.
+- One device opens thousands of connections: a scan, malware or a faulty application.
+- Too many users behind one address: add addresses to the pool.
+> show nat pool
+> show conn count
+= asa | Spoofed address, or a route on the wrong side
+~ (?:ASA|FTD)-\d-106021: Deny (?<proto>\S+) reverse path check from (?<src_ip>[\d.]+) to (?<dst_ip>[\d.]+) on interface (?<nameif>\S+)
+e %ASA-1-106021: Deny TCP reverse path check from 10.5.0.9 to 10.1.1.5 on interface outside
+. The source address should come in through another interface according to the routing table.
+- A route is missing or points to the wrong interface.
+- Real spoofing, when the source is a private address on the internet side.
+> show route {{src_ip}}
+= asa | No route for this packet
+~ (?:ASA|FTD)-\d-11000[23]:.*?from (?<nameif>[^:\s]+):(?<src_ip>[\d.]+)\/\d+ to (?:[^:\s]+:)?(?<dst_ip>[\d.]+)
+e %ASA-6-110003: Routing failed to locate next hop for TCP from inside:10.1.1.5/51000 to outside:10.9.0.5/443
+. The firewall does not know where to send it, or the next hop does not answer.
+- The route is missing, or a NAT rule picks an interface without a route.
+> show route {{dst_ip}}
+> show arp
+= asa | Ping or ICMP refused
+~ (?:ASA|FTD)-\d-31300[145]:|(?:ASA|FTD)-\d-106014:
+e %ASA-3-313001: Denied ICMP type=8, code=0 from 203.0.113.9 on interface outside
+. An ICMP packet was dropped. 313001 is a ping to the firewall itself, 106014 a ping through it. 313004 and 313005 are answers without a question.
+- Ping through the firewall: turn on ICMP inspection, or allow echo-reply on the way back.
+> show running-config icmp
+> show running-config policy-map
+= asa | Login to the firewall refused
+~ (?:ASA|FTD)-\d-605004: Login denied from (?<src_ip>[\d.]+)\/\d+ to (?<nameif>[^:]+):(?<dst_ip>[\d.]+)\/(?<service>\w+) for user "?(?<user>[^"\s]+)
+~ (?:ASA|FTD)-\d-710003:.*?from (?<src_ip>[\d.]+)\/\d+ to (?<nameif>[^:]+):(?<dst_ip>[\d.]+)\/(?<service>\S+)
+e %ASA-6-605004: Login denied from 10.1.1.9/51000 to inside:10.1.1.1/ssh for user "admin"
+. 605004: wrong user name or password. 710003: your address may not reach this service of the firewall at all.
+- For 710003 add your network with "ssh" or "http" on that interface.
+> show running-config ssh
+> show running-config http
+> show running-config aaa
+= asa | User login refused (AAA)
+~ (?:ASA|FTD)-\d-1130(?:05|15): AAA user authentication Rejected : reason = (?<why>[^:]+?) :
+e %ASA-6-113005: AAA user authentication Rejected : reason = Invalid password : server = 10.1.1.20 : user = jdoe : user IP = 203.0.113.9
+. The login server or the local user list refused the user. The reason stands after "reason".
+- Test the server from the firewall. Then you know if it is the user or the connection.
+> show aaa-server
+= asa | VPN session ended
+~ (?:ASA|FTD)-\d-113019: Group = (?<group>[^,]+), Username = (?<user>[^,]+), IP = (?<peer_ip>[^,]+), Session disconnected.*Reason: (?<why>.+)
+e %ASA-4-113019: Group = 203.0.113.1, Username = 203.0.113.1, IP = 203.0.113.1, Session disconnected. Session Type: LAN-to-LAN, Duration: 1h:02m:11s, Bytes xmt: 1200, Bytes rcv: 0, Reason: Lost Service
+. A tunnel or a remote user disconnected. Bytes in one direction only point to a routing or firewall problem at one side.
+- User Requested: closed on purpose.
+- Idle Timeout: nobody used it.
+- Lost Service: the other side stopped answering.
+> show vpn-sessiondb l2l
+> show crypto ikev2 sa
+= asa | VPN networks do not match
+~ (?:ASA|FTD)-\d-(?:713061|751022):
+~ Tunnel rejected: Crypto Map Policy not found
+e %ASA-3-713061: Group = 203.0.113.1, IP = 203.0.113.1, Tunnel rejected: Crypto Map Policy not found for Src:10.2.0.0, Dst: 10.1.0.0!
+. The other side asked for networks that are not in your crypto map access list. Phase 1 works, phase 2 does not.
+- Compare the networks and masks on both sides. They must be each other's mirror.
+> show running-config crypto map
+> show running-config access-list
+= asa | VPN could not be set up
+~ (?:ASA|FTD)-\d-(?:752012|752015|750003|751001):
+e %ASA-3-752015: Tunnel Manager has failed to establish an L2L SA. All configured IKE versions failed to establish the tunnel. Map Tag= outside_map. Map Sequence Number = 10.
+. The firewall tried to build the tunnel and gave up.
+- Look at the message just before this one. It has the real reason.
+- The peer does not answer: check that UDP 500 and 4500 can pass.
+- Different pre-shared key, encryption, hash, DH group or IKE version.
+> show crypto ikev1 sa
+> show crypto ikev2 sa
+> capture ike type isakmp interface {{nameif}} match ip any host {{peer_ip}} -- Shows if the peer answers. Remove it afterwards with "no capture ike".
+= asa | VPN peer stopped answering
+~ (?:ASA|FTD)-\d-713123:.*?IP = (?<peer_ip>[\d.]+)
+e %ASA-3-713123: Group = 203.0.113.1, IP = 203.0.113.1, IKE lost contact with remote peer, deleting connection (keepalive type: DPD)
+. The peer no longer answered the keepalive messages, so the tunnel was removed.
+- The internet line at one side went down, or the peer restarted.
+> ping {{peer_ip}}
+> show crypto ikev1 sa
+= asa | IPsec packet does not match the tunnel
+~ (?:ASA|FTD)-\d-40211[679]:
+e %ASA-4-402117: IPSEC: Received a non-IPSec packet (protocol= ICMP) from 10.2.0.5 to 10.1.0.5.
+. 402116: the content does not match the agreed networks. 402117: traffic that should be encrypted arrived in clear text. 402119: old or repeated packets.
+- 402116 and 402117: the networks are not the same on both sides.
+- 402119 now and then is normal when packets arrive in another order.
+> show crypto ipsec sa
+= asa | Failover
+~ (?:ASA|FTD)-1-10(?:3001|400[1-4]|500[1-9]|5043):
+e %ASA-1-105005: (Primary) Lost Failover communications with mate on interface outside
+. The pair changed roles, or the units lost contact with each other.
+- Lost communication on one interface: look at that switch port or VLAN.
+- No response from the other unit: power, or the failover cable.
+> show failover
+> show failover history -- The reason of every change.
+= asa | Too many half-open connections
+~ (?:ASA|FTD)-\d-(?:201010|419002|733100):
+e %ASA-4-733100: [ Scanning] drop rate-1 exceeded. Current burst rate is 12 per second, max configured rate is 10; Current average rate is 5 per second, max configured rate is 5; Cumulative total count is 3000
+. More new connections or dropped packets than the limit: a scan, an attack, or a busy server with a low limit.
+> show threat-detection rate
+> show conn count
+= asa | The device does not know the command
+~ ERROR: % (?:Invalid input detected|Incomplete command|Ambiguous command|Invalid Hostname)
+e ERROR: % Invalid input detected at '^' marker.
+. The ^ shows where the firewall stopped understanding you.
+- The command only works in another mode or context.
+- Type the part before the ^ and then ?.
+
+## FortiGate: traffic
+= fo | No policy allows this traffic
+~ Denied by forward policy check(?: \(policy (?<policy_id>\d+)\))?
+e msg="Denied by forward policy check (policy 0)"
+. Policy 0 is the invisible "deny all" at the bottom: nothing above it matched. Any other number is the policy that refused it.
+- Compare the incoming interface, outgoing interface, source, destination and service with your policy. One difference is enough.
+- The route sends it out through another interface than you think.
+- The policy is off, or its schedule is over.
+> diagnose firewall iprope lookup {{src_ip}} 12345 {{dst_ip}} 443 tcp {{interface}} -- Shows the policy that would match.
+> get router info routing-table details {{dst_ip}}
+= fo | The FortiGate itself refuses the packet
+~ iprope_in_check\(\) check failed
+e msg="iprope_in_check() check failed on policy 0, drop"
+. The packet is meant for an address of the FortiGate, and that service is not allowed there.
+- Ping, HTTPS or SSH is not turned on for that interface (allowaccess).
+- Your address is not in the trusted hosts of the admin.
+- The address is also used in a VIP or IP pool, or as the gateway of a route.
+> show system interface {{interface}} -- Look at "allowaccess".
+> show system admin -- Look at "trusthost".
+= fo | The source comes from the wrong side
+~ reverse path check fail
+e msg="reverse path check fail, drop"
+. The FortiGate has no route back to the source through the interface where the packet came in, so it treats it as forged.
+- Add the missing route to the source network.
+- Two internet lines: both default routes must be active, with the same distance.
+> get router info routing-table details {{src_ip}}
+> show router static
+= fo | VPN packet outside the agreed networks
+~ No matching IPsec selector
+e msg="No matching IPsec selector, drop"
+. The addresses of the packet do not fit phase 2 of the tunnel.
+- Add the network to phase 2 on both sides.
+- NAT is on in the policy, so the source has another address than expected.
+> diagnose vpn tunnel list name {{tunnel}} -- Look at the src and dst lines.
+= fo | A traffic shaper drops the packet
+~? (?:exceeded shaper limit|shaper).*drop
+e msg="exceeded shaper limit, drop"
+. The traffic went over the bandwidth limit.
+> diagnose firewall shaper traffic-shaper list
+> diagnose firewall shaper per-ip-shaper list
+= fo | New session and route found
+~ (?:allocate a new session|find a route:|Allowed by Policy-(?<policy_id>\d+))
+e msg="Allowed by Policy-12: SNAT"
+. Normal lines of a packet trace. The packet is still on its way. Paste the last lines of the trace, because the reason for a drop stands there.
+= fo | The server or client closed the connection
+~? \baction="?(?<action>client-rst|server-rst|timeout)"?
+e date=2026-12-25 time=10:00:00 type="traffic" subtype="forward" srcip=10.1.1.5 dstip=203.0.113.9 dstport=443 action="server-rst" policyid=12
+. The policy allowed it. After that the client or server broke it off (rst), or nobody answered in time (timeout).
+- server-rst: the server refuses. The service is not running there, or the server has its own firewall.
+- client-rst: the program on the client gave up, or it does this always.
+- timeout: no answer. Check the route back and the server.
+> diagnose sniffer packet any 'host {{dst_ip}} and port {{dst_port}}' 4 -- Shows if answers come back.
+= fo | Traffic denied in the log
+~? \baction="?(?<action>deny|blocked|block|dropped)"?
+e date=2026-12-25 time=10:00:00 type="traffic" subtype="forward" srcip=10.1.1.5 srcintf="port2" dstip=203.0.113.9 dstport=443 action="deny" policyid=0
+. The FortiGate refused it. "policyid=0" is the invisible deny at the bottom. With type="utm" a security profile did it, not the policy.
+- policyid=0: no policy fits. Compare interfaces, addresses and service.
+- type="utm": the subtype names the profile, for example webfilter, ips or app-ctrl.
+> diagnose firewall iprope lookup {{src_ip}} 12345 {{dst_ip}} {{dst_port}} tcp {{interface}}
+= fo | Low memory (conserve mode)
+~ conserve mode
+e msg="The system has entered conserve mode"
+. Memory is nearly full. The FortiGate protects itself: it skips or blocks inspection, and it may refuse changes and new sessions.
+- Too many inspection features for this model, very many sessions, or a memory leak.
+> diagnose hardware sysinfo conserve
+> diagnose sys top-mem
+> get system performance status
+
+## FortiGate: VPN
+= fo | The pre-shared keys are different
+~ probable pre-?shared (?:secret|key) mismatch
+~ ike .*parse error
+e ike 0:HQ:30: probable pre-shared secret mismatch
+. The two sides have another pre-shared key.
+- Type the key again on both sides. Watch for spaces and special characters.
+- The connection matched the wrong tunnel: several dial-up tunnels on one interface need a peer ID.
+> diagnose vpn ike gateway list name {{tunnel}}
+= fo | The VPN settings do not match
+~ no SA proposal chosen|peer SA proposal not match local policy|SA proposal not match
+e ike 0:HQ:39: no SA proposal chosen
+. The peer offers encryption, hash or DH group that this side does not accept.
+- In the debug, compare "incoming proposal" with "my proposal". The lines name every value.
+- "phase1" or IKE_SA_INIT nearby: phase 1. "quick-mode" or CHILD_SA nearby: phase 2, often PFS.
+> diagnose vpn ike log filter rem-addr4 {{peer_ip}} -- FortiOS 7.4.1 and later. Before that: "diagnose vpn ike log-filter dst-addr4".
+> diagnose debug application ike -1
+> diagnose debug enable
+! Turn it off afterwards with "diagnose debug disable" and "diagnose debug reset".
+= fo ? | No tunnel fits this request
+~ no matching gateway for new request|no matching phase1|ignoring request to establish IKE SA, no policy configured
+e ike 0:: no matching gateway for new request
+. A request came in, and no phase 1 fits it.
+- Wrong remote gateway address, wrong interface, or another IKE version.
+- The tunnel has no firewall policy. A FortiGate then ignores it.
+> show vpn ipsec phase1-interface
+> diagnose vpn ike gateway list
+= fo | Phase 2 networks do not match
+~ no matching phase2 found|failed to match peer selectors|specified selectors mismatch
+e ike 0:HQ:12:34: specified selectors mismatch
+. Phase 1 works. The networks in phase 2 are different on both sides.
+- Source and destination must be each other's mirror, with the same masks.
+- The other side uses single networks, and you use 0.0.0.0/0, or the other way round.
+> show vpn ipsec phase2-interface
+= fo | IPsec event in the log
+~ logdesc="?(?:IPsec|Progress IPsec|Negotiate IPsec)[^"]*
+e type="event" subtype="vpn" logdesc="IPsec phase 1 error" action="negotiate" remip=203.0.113.1 status="negotiate_error" reason="peer notification"
+. A VPN event. The field "reason" says why, and "remip" is the other side.
+> diagnose vpn ike gateway list
+> get vpn ipsec tunnel summary
+
+## FortiGate: commands that are refused
+= fo | The FortiGate does not know the command or value
+~ (?:command parse error before|Unknown action \d+|value parse error before) ?'?(?<word>[^'\n]*)
+e command parse error before 'vlanid'
+. The word in quotes is where it stopped. Either the word is wrong, or it does not exist here.
+- You are at another level: missing "config …" or "edit …".
+- A field appears only after another one. Set the type or mode first.
+- With VDOMs you must enter "config vdom" or "config global" first.
+> get -- Shows which fields exist here.
+= fo | Command fail
+~ Command fail\. Return code (?<code>-?\d+)
+e Command fail. Return code -61
+. The FortiGate understood the line but refused it. The line just above has the reason, so paste both.
+- -3: the name you use does not exist.
+- -4: the limit for this kind of object is reached.
+- -5: an object with this name or number already exists.
+- -8: not a valid IP address.
+- -14 or -37: your login has no rights for this.
+- -23: the object is still in use somewhere.
+- -54: the address is in the same network as another interface.
+- -56: a required value is empty.
+- -61: the input is not what the FortiGate expects here. Check the line letter by letter.
+- -553: an interface, VDOM or zone already has this name.
+- -651: the value is not valid.
+> diagnose debug cli 8 -- Shows what the CLI does. Then "diagnose debug enable" and repeat the line.
+= fo | The object does not exist
+~ entry not found in (?:datasource|table)|node_check_object fail!? for (?<field>\S+) (?<name>\S+)
+e entry not found in datasource
+. You use a name that is not created yet, or it is spelled another way. Capitals count.
+- Create the object first, then the policy or group.
+- The object is in another VDOM.
+> show firewall address | grep -i {{name}}
+= fo | The object is still in use
+~ (?:entry is used|is (?:currently )?(?:being )?used by|This entry is in use)
+e The entry is used by other 2 entries
+. You cannot delete it while something refers to it.
+- In the GUI, the "Ref." column shows where it is used.
+> diagnose sys cmdb refcnt show firewall.address.name {{name}} -- For an address. The path is different for other objects.
+= fo | The IP address overlaps
+~ (?:IP address is in same subnet as the others|Subnets overlap|conflicts? with (?:interface|other) .*subnet)
+e IP address is in same subnet as the others.
+. Another interface in this VDOM already has an address in this network.
+- The mask is too big on one of them.
+- Overlap on purpose: "set allow-subnet-overlap enable" in system settings. Think twice.
+> get router info routing-table connected
+
+## Palo Alto: traffic and sessions
+= pa | Session ended by a rule or by inspection
+~? \b(?<reason>policy-deny|threat|decrypt-cert-validation|decrypt-unsupport-param|decrypt-error|resources-unavailable|tcp-reuse|decoder)\b
+e 2026/12/25 10:00:00 TRAFFIC deny 10.1.1.5 203.0.113.9 interzone-default policy-deny
+. The firewall ended the session. The word is the session end reason.
+- policy-deny: a rule denied it. "interzone-default" means no rule of yours matched.
+- threat: a security profile blocked it. The Threat log has the details.
+- decrypt-…: SSL decryption failed, because of the certificate or a version or cipher that is not supported.
+- resources-unavailable: a limit in the firewall was reached.
+> test security-policy-match from {{src_zone}} to {{dst_zone}} source {{src_ip}} destination {{dst_ip}} protocol 6 destination-port {{dst_port}}
+> show session all filter source {{src_ip}} destination {{dst_ip}}
+= pa | Session ended by client, server or time
+~? \b(?<reason>tcp-rst-from-client|tcp-rst-from-server|tcp-fin|aged-out)\b
+e 2026/12/25 10:00:00 TRAFFIC end 10.1.1.5 203.0.113.9 allow-web tcp-rst-from-server
+. The rule allowed the traffic. The firewall is not what ended it.
+- tcp-fin: closed normally.
+- aged-out: normal for DNS, ping and other UDP. For TCP with application "incomplete", the server never answered.
+- tcp-rst-from-server: the server refused. The service is not running, or the server has its own firewall.
+- tcp-rst-from-client: the client gave up.
+> show session all filter source {{src_ip}} destination {{dst_ip}}
+> show routing route destination {{src_ip}} -- The way back.
+= pa ? | Application is incomplete or insufficient-data
+~? \b(?<app>incomplete|insufficient-data|not-applicable)\b
+e TRAFFIC end 10.1.1.5 203.0.113.9 app incomplete aged-out
+. incomplete: the TCP start was never finished, or no data followed. insufficient-data: too little data to recognise the application. not-applicable: dropped before the firewall looked at it.
+- incomplete: the server does not answer, or the answer takes another way.
+> show session all filter source {{src_ip}} destination {{dst_ip}}
+> show counter global filter delta yes severity drop
+= pa | Packets dropped: counter
+~ \b(?<counter>flow_(?:policy_deny|tcp_non_syn_drop|tcp_non_syn|fwd_l3_noroute|fwd_l3_noarp|fwd_zonechange|dos_\w+|no_interface|rcv_dot1q_tag_err)|tcp_drop_out_of_wnd|tcp_drop_packet)\b
+e flow_tcp_non_syn_drop  12  0 drop  flow  session  Packets dropped: non-SYN TCP without session match
+. A drop counter. It tells you why the firewall threw packets away.
+- flow_policy_deny: no rule allows it.
+- flow_tcp_non_syn_drop: the first packet went another way. The routing is asymmetric.
+- flow_fwd_l3_noroute: no route. flow_fwd_l3_noarp: the next hop does not answer.
+- flow_rcv_dot1q_tag_err: a VLAN tag arrives for which there is no subinterface.
+- tcp_drop_out_of_wnd: packets arrive too late, often asymmetric routing too.
+> show counter global filter packet-filter yes delta yes -- First set a packet filter in Monitor > Packet Capture.
+
+## Palo Alto: VPN and commit
+= pa | VPN settings do not match (phase 1)
+~ unable to process peer'?s SA payload
+~ IKE phase-1 negotiation is failed(?!.*(?:timeout|time ?out))(?:.*?(?<peer_ip>\d+\.\d+\.\d+\.\d+))?
+e IKE phase-1 negotiation is failed. Unable to process peer’s SA payload.
+. The peer offers other settings for IKE than this firewall accepts.
+- Compare encryption, authentication and DH group in the IKE Crypto profile.
+- Compare the IKE version, and the local and peer identification in the IKE Gateway.
+> less mp-log ikemgr.log
+> show vpn ike-sa gateway {{tunnel}}
+> test vpn ike-sa gateway {{tunnel}}
+= pa | VPN peer does not answer
+~ IKE phase-1 negotiation is failed.*(?:timeout|time ?out)
+e IKE phase-1 negotiation is failed as initiator, main mode. Failed SA: 192.0.2.1[500]-203.0.113.1[500] cookie:84222f276c2fa2e9:0000000000000000 due to timeout.
+. The firewall sends, and nothing comes back.
+- Wrong peer address, or the peer has no tunnel for your address.
+- UDP 500 or 4500 is blocked on the way.
+- The security rules do not allow "ike" and "ipsec" on the untrust zone.
+> ping source {{local_ip}} host {{peer_ip}}
+> less mp-log ikemgr.log
+= pa | VPN settings do not match (phase 2)
+~ IKE phase-2 negotiation (?:is )?failed(?!.*(?:Proxy ID|local id))
+~ pfs group mismatched
+~ no suitable proposal found in peer'?s SA payload
+e pfs group mismatched:my: 2peer: 0
+. Phase 1 works. The IPSec Crypto profile does not match the other side.
+- Compare encryption, authentication and the DH group. The DH group there is PFS: both sides use it, or none.
+> show vpn ipsec-sa tunnel {{tunnel}}
+> test vpn ipsec-sa tunnel {{tunnel}}
+= pa | VPN networks do not match (Proxy ID)
+~ (?:cannot find matching phase-2 tunnel|processing Proxy ID|Proxy ID mismatch)
+e IKE phase-2 negotiation failed when processing Proxy ID. Received local id 10.1.0.0/24 type IPv4 address protocol 0 port 0, received remote id 10.2.0.0/24
+. The peer sent networks that this firewall does not have as Proxy ID. A Palo Alto needs them when the peer uses policy-based VPN.
+- Add a Proxy ID with exactly the networks from the message, under Network > IPSec Tunnels > Proxy IDs.
+> show vpn flow
+= pa ? | IPsec tunnel went down
+~? tunnel (?<tunnel>\S+) is (?<state>down|up)
+~ (?:tunnel-status-(?:up|down)|ipsec-key-delete|ike-nego-p[12]-\w+)
+e Tunnel HQ is down
+. The tunnel changed state. With tunnel monitoring on, "down" can also mean that only the monitored address stopped answering.
+> show vpn flow
+> show vpn ipsec-sa tunnel {{tunnel}}
+= pa ? | Commit failed: a name does not exist
+~ '(?<name>[^']+)' is not a valid reference
+~ is not an allowed keyword
+e rulebase -> security -> rules -> R1 -> source 'SRV-WEB' is not a valid reference
+. The config uses an object that does not exist. The arrows show the exact place.
+- The object was deleted or renamed, or it has a typing error. Capitals count.
+- With Panorama: the object is in another device group.
+> show config diff
+= pa ? | Commit warning: a rule hides another rule
+~ (?:Rule |rule )?'?(?<rule>[^']+?)'? (?:shadows|is shadowed by) (?:rule )?'?(?<other>[^'\s]+)
+e Security Policy: Rule 'Allow-Any' shadows rule 'Block-Telnet'
+. The first rule catches all traffic of the second one. The second rule never works.
+- Move the more exact rule above the wider one.
+> show running security-policy
+= pa ? | Commit is not possible now
+~ (?:Another commit(?:\/validate)? is|a commit is (?:pending|in progress)|(?:commit|config) lock|Other administrators are holding)
+e Another commit/validate is in progress. Please try again later
+. Another job is running, or an admin holds a lock.
+- Wait for the job. For a lock, ask that admin. The padlock at the top right shows who it is.
+> show jobs processed
+> show commit-locks
+> show config-locks
+= pa ? | High availability changed
+~ HA Group (?<ha>\d+):.*?(?:Moved from state|All HA|peer|link|Running configuration)
+e HA Group 1: Moved from state Passive to state Active
+. The pair changed roles, or the two units lost a link or are no longer equal.
+- "Running configuration not synchronized": push the config from the active unit.
+- HA1 or HA2 link down: check that cable or port first, because both units can become active.
+> show high-availability state
+> show high-availability all
+= pa ? | The command is not known here
+~ (?:Unknown command: ?(?<word>\S*)|Invalid syntax\.|Server error ?:)
+e Invalid syntax.
+. The firewall does not understand the line, or refuses it.
+- "set" and "show address" only work after "configure".
+- Operational commands work in configuration mode with "run" in front.
+> find command keyword {{word}} -- Lists commands with this word.
+
+## Juniper: commit and commands
+= ju ? | The config is not complete
+~ missing mandatory statement: '?(?<word>[^'\n]+)
+e error: Missing mandatory statement: 'address'
+. A required line is missing. The [edit …] line above it is the exact place.
+> show | compare
+> commit check
+= ju ? | Something refers to a name that does not exist
+~ (?:Policy error: Policy (?<policy_name>\S+) referenced but not defined|(?:Referenced|referenced).*?(?:not defined|must be defined|is not configured)|must be defined under)
+e Policy error: Policy EXPORT-LAN referenced but not defined
+. You use a policy, filter or interface that is not configured, or the name is spelled another way.
+- Create it, or correct the name.
+> show | display set | match {{policy_name}}
+= ju | Commit failed
+~? configuration check-out failed|commit failed
+e error: configuration check-out failed
+. Nothing was changed on the device. The real reason is in the lines above this one, so paste those too.
+> commit check
+> show | compare
+= ju ? | Somebody else is editing the config
+~ configuration database (?:locked by|modified)|Users currently editing the configuration
+e error: configuration database locked by:  admin terminal p0 (pid 1234) on since 2026-12-25 10:00:00 CET
+. Another session holds the config, or there are changes that nobody committed yet.
+- Look at the changes before you commit. Otherwise you commit the work of your colleague too.
+> status -- In configuration mode. Shows who is in there.
+> show | compare
+! "request system logout" throws the other user out. Ask first.
+= ju | The CLI does not know the command
+~? (?:^|\s)(?:syntax error(?:, expecting [^\n]+)?|unknown command|error: syntax error|invalid value)\.?
+e syntax error, expecting <statement> or <identifier>.
+. The ^ shows where Junos stopped understanding you.
+- "set" works only in configuration mode. "show interfaces terse" needs "run" in front there.
+- You are deeper in the config than you think. "top" brings you back.
+- The feature does not exist on this model or version.
+> top
+= ju ? | The interface needs vlan-tagging
+~ vlan-id (?:can only be specified|must be specified)|(?:VLAN-ID|vlan-id).*tagged
+e error: VLAN-ID can only be specified on tagged ethernet interfaces
+. A unit has a vlan-id, but the interface itself is not set for tags.
+> set interfaces {{interface}} vlan-tagging
+= ju ? | Warning: statement ignored
+~ warning: (?:statement ignored|statement has no contents|requires '(?<license>[^']+)' license|statement not found)
+e warning: statement not found
+. "Statement not found" after a delete: the line was not there, so nothing was deleted. "Statement ignored": this model does not support it. "Requires license": it works or not, depending on the platform, until you add the licence.
+> show system license
+= ju | Commit will be rolled back automatically
+~ commit confirmed will be automatically rolled back in (?<minutes>\d+) minutes?
+e commit confirmed will be automatically rolled back in 10 minutes unless confirmed
+. This is what you want. The device goes back by itself if you do not confirm.
+- Test, then type "commit" within that time to keep the change.
+> commit
+= ju ? | No space left
+~? (?:filesystem|\/var|write failed).*(?:full|No space)
+e /var: write failed, filesystem is full
+. The disk is full. Commits, logs and upgrades can fail.
+> show system storage
+> request system storage cleanup dry-run -- Only shows what would go.
+
+## Juniper: log messages
+= ju | BGP neighbour changed state
+~ (?:RPD_BGP_NEIGHBOR_STATE_CHANGED: )?BGP peer (?<peer_ip>[\d.:a-f]+) \((?<type>[^)]+)\)(?:.*?)changed state from (?<from>\S+) to (?<to>\S+)
+e rpd[1234]: RPD_BGP_NEIGHBOR_STATE_CHANGED: BGP peer 192.0.2.1 (External AS 65002) changed state from Established to Idle (event HoldTime) (instance master)
+. The session came up or went down. The word after "event" is the reason.
+- HoldTime: no messages from the neighbour for the hold time. Check the link.
+- RecvNotify: the neighbour closed it. The line with NOTIFICATION has the code.
+- TransportError or Closed: the TCP connection broke.
+> show bgp neighbor {{peer_ip}}
+> show log messages | match {{peer_ip}}
+= ju | OSPF neighbour changed state
+~ RPD_OSPF_NBR(?:DOWN|UP): OSPF neighbor (?<peer_ip>[\d.]+) \((?:realm \S+ )?(?<interface>[^\s)]+)
+e rpd[1234]: RPD_OSPF_NBRDOWN: OSPF neighbor 10.0.0.2 (realm ospf-v2 ge-0/0/1.0 area 0.0.0.0) state changed from Full to Down due to InActiveTimer (event reason: neighbor was inactive and declared dead)
+. The OSPF neighbour came up or went down. The reason is at the end.
+- InActiveTimer: no hello packets any more.
+- Stuck in ExStart: the MTU is different.
+> show ospf neighbor
+> show ospf interface {{interface}} detail
+= ju | An interface went down or came up
+~ SNMP_TRAP_LINK_(?:DOWN|UP):.*?ifName (?<interface>\S+)
+e mib2d[1300]: SNMP_TRAP_LINK_DOWN: ifIndex 512, ifAdminStatus up(1), ifOperStatus down(2), ifName ge-0/0/1
+. The link changed. ifAdminStatus "down" means it was turned off in the config. "Up" with ifOperStatus "down" is a real link problem.
+> show interfaces {{interface}} extensive | match "error|flap|physical"
+> show interfaces diagnostics optics {{interface}}
+= ju | IPsec tunnel is down
+~ KMD_VPN_(?:DOWN|UP)_ALARM_USER: VPN (?<tunnel>\S+) from (?<peer_ip>[\d.]+) is (?<state>up|down)
+~ KMD_PM_SA_ESTABLISHED|KMD_VPN_(?:DOWN|UP)_ALARM_USER
+e kmd[1400]: KMD_VPN_DOWN_ALARM_USER: VPN HQ from 203.0.113.1 is down. Local-ip: 192.0.2.1, gateway name: HQ-GW, vpn name: HQ
+. The tunnel went down or came up.
+> show security ike security-associations
+> show security ipsec security-associations
+> show security ipsec inactive-tunnels -- Gives the reason.
+= ju ? | IKE negotiation failed
+~ IKE negotiation failed with error: (?<why>[^.\n]+)
+e kmd[1400]: IKE negotiation failed with error: No proposal chosen. IKE Version: 1, VPN: HQ Gateway: HQ-GW, Local: 192.0.2.1/500, Remote: 203.0.113.1/500
+. The tunnel cannot be built. The words after "error" are the reason.
+- No proposal chosen: encryption, hash or DH group differs.
+- Timed out: the peer does not answer.
+- Peer proposed traffic-selectors are not in configured range: the networks differ.
+- Authentication or invalid hash: the key differs.
+> show security ike security-associations
+> show log kmd | last 50
+= ju ? | Traffic denied by a security policy
+~ RT_FLOW_SESSION_DENY:? session denied (?<src_ip>[\d.]+)\/\d+->(?<dst_ip>[\d.]+)\/(?<dst_port>\d+)
+e RT_FLOW: RT_FLOW_SESSION_DENY: session denied 10.1.1.5/51000->203.0.113.9/443 0x0 junos-https 6(0) default-deny(global) trust untrust UNKNOWN UNKNOWN
+. A policy of the SRX refused the session. The policy name and the two zones are at the end. "default-deny" means that no policy matched.
+> show security flow session source-prefix {{src_ip}} destination-prefix {{dst_ip}}
+> show security match-policies from-zone {{src_zone}} to-zone {{dst_zone}} source-ip {{src_ip}} destination-ip {{dst_ip}} source-port 12345 destination-port {{dst_port}} protocol tcp
+= ju ? | Hardware or chassis alarm
+~ (?:CHASSISD_\w+|craftd\[\d+\]:.*alarm|alarmd\[\d+\]:.*alarm)
+e alarmd[1200]: Alarm set: PS color=RED, class=CHASSIS, reason=PEM 1 Not OK
+. A hardware part reports a problem: power supply, fan, temperature or card. "Alarm cleared" means it is over.
+> show chassis alarms
+> show chassis environment
+
+## Aruba
+= ar ? | Invalid input or wrong place
+~ (?:Invalid input: ?(?<word>\S*)|% ?Unknown command|% ?Command incomplete)
+e Invalid input: vlna
+. The switch does not know this word here. The command belongs in another mode, or to the other Aruba system.
+- AOS-CX and AOS-Switch have different commands: "vlan trunk allowed 10" against "tagged vlan 10".
+> show version
+= ar ? | LACP problem
+~ \blacp-block\b
+e LAG 10 interface 1/1/1 state lacp-block
+. The port does not join the LAG, because the other side does not answer with LACP or uses other settings.
+- The other side has no LACP, or the cable goes to another device.
+- The cables of one LAG go to two firewalls of a cluster. Each firewall needs its own LAG.
+> show lacp interfaces
+> show lacp aggregates
+
+## Every vendor: VPN
+= any | No proposal chosen
+~ no[ _-]proposal[ _-]chosen
+e NO_PROPOSAL_CHOSEN
+. The two sides have no common set of encryption, hash and DH group.
+- During IKE_SA_INIT or phase 1: compare the phase 1 settings.
+- During IKE_AUTH, CREATE_CHILD_SA or quick mode: compare phase 2, with PFS.
+- The side that receives this message knows nothing more. The log of the side that sent it names the value.
+= any | Networks of the tunnel do not match
+~ ts[ _-]unacceptable|traffic selectors? (?:un|not )acceptable|invalid[ _-]id[ _-]information
+e TS_UNACCEPTABLE
+. The networks each side wants to send through the tunnel are different.
+- Both lists must be each other's mirror: my local is your remote, with the same masks.
+- One side has 0.0.0.0/0 (route-based) and the other side single networks (policy-based).
+= any | VPN login failed
+~ \bauthentication[ _]failed\b(?=.*(?:ike|ipsec|notify|vpn|tunnel|peer))|(?:ike|ipsec|notify|vpn|tunnel).*\bauthentication[ _]failed\b|\bAUTHENTICATION_FAILED\b
+e IKEv2 received notify AUTHENTICATION_FAILED
+. The peers reached each other, but one does not accept the other.
+- Different pre-shared key.
+- Different IKE identity, common behind NAT: the peer sees the private address as ID.
+- Certificate: expired, or signed by an unknown authority.
+= any | DH group of the first try is not accepted
+~ invalid[ _]ke[ _]payload
+e INVALID_KE_PAYLOAD
+. The peer wants another Diffie-Hellman group than the first one offered. Usually the next try uses the right one, so once is harmless.
+- Tunnel stays down: no common DH group. In phase 2 this is PFS.
+
+## Every vendor: connections
+= any | Connection refused
+~ connection refused
+e ssh: connect to host 10.1.1.5 port 22: Connection refused
+. The device answered with "no". The route works and the device is on, but nothing listens on this port, or a firewall rejects it actively.
+- The service is not started, or runs on another port.
+- Management access is not allowed from your address.
+= any | Connection timed out
+~ (?:connection|operation|request) timed out|request timeout for|ETIMEDOUT
+e ssh: connect to host 10.1.1.5 port 22: Connection timed out
+. No answer at all. The packet or the reply was dropped silently.
+- A firewall drops it.
+- There is no route, there or back.
+- The device is off, or the address is wrong.
+- Ping works but this does not: a firewall or an access list for this port.
+= any | No route to host
+~ no route to host|(?:destination )?host unreachable|EHOSTUNREACH
+e ping: sendto: No route to host
+. The last router on the way cannot find the device. Its ARP request gets no answer.
+- The device is off, or has another address.
+- The VLAN is missing on a port or trunk close to the device.
+= any | Network unreachable
+~ (?:destination )?net(?:work)?(?: is)? unreachable
+e From 10.1.1.1: Destination net unreachable
+. A router on the way has no route to this network. The address in the message is that router, so start there.
+= any | Blocked by a filter on the way
+~ administratively prohibited|communication prohibited|packet filtered
+e From 10.1.1.1 icmp_seq=1 Packet filtered
+. A router or firewall refuses the packet and says so. The address in the message is the device with the access list.
+= any | Time to live exceeded
+~ (?:ttl expired in transit|time to live exceeded|ttl exceeded)
+e Reply from 10.1.1.1: TTL expired in transit.
+. In a ping this means a routing loop. In a traceroute it is normal.
+- Two routers send the packet back and forth. Run a traceroute: the same two addresses repeat.
+= any | Packet is too big (MTU)
+~ (?:frag(?:mentation)? needed|packet needs to be fragmented|message too long|\bDF\b set)
+e From 10.1.1.1 icmp_seq=1 Frag needed and DF set (mtu = 1400)
+. The packet is bigger than a link on the way allows, and it may not be split. Typical over VPN: small things work, big pages and file copies hang.
+- Lower the TCP MSS on the tunnel, for example to 1350.
+- The number after "mtu" is the size that fits.
+= any | SSH: the key of the device changed
+~ REMOTE HOST IDENTIFICATION HAS CHANGED|host key verification failed
+e WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED!
+. Your computer knows another key for this address.
+- Expected after a replacement, a reset, or a failover to the other unit.
+- Not expected: stop, and find out which device answers.
+! Remove the old key only when you know why it changed: "ssh-keygen -R" and the address.
+= any | SSH: no common method
+~ no matching (?<what>key exchange method|cipher|host key type|mac)(?: found)?(?:.*?their offer: (?<offer>\S+))?
+e Unable to negotiate with 10.1.1.5 port 22: no matching key exchange method found. Their offer: diffie-hellman-group14-sha1
+. The old device offers only methods that your SSH program no longer accepts.
+- For one login, allow the offered method in the SSH command or in the session settings of PuTTY or SecureCRT.
+- Better: update the device or turn on stronger methods there.
+= any | SSH: login refused
+~ permission denied \((?:publickey|password|keyboard)|too many authentication failures|access denied\b(?!.*by ACL)
+e admin@10.1.1.5: Permission denied (publickey,password).
+. The device is reachable, but it does not accept this user, password or key.
+- Wrong user name for this device, for example a TACACS+ user while the server is down. Then only the local user works.
+- Too many failures: your SSH program tries many keys first.
+= any | Certificate problem
+~ certificate (?:has expired|verify failed|is not (?:yet valid|trusted)|signed by unknown)|(?:unable to get local issuer|self[- ]signed) certificate|NET::ERR_CERT_\w+|unknown ca
+e SSL certificate problem: certificate has expired
+. The TLS connection stops because the certificate is not accepted.
+- Expired, or the clock of one device is wrong. Check the time first.
+- The issuing authority is not known on this side: a missing intermediate certificate, or SSL inspection on the way.
+- The name in the address is not in the certificate.
+= any | Name not found (DNS)
+~ (?:could not resolve|unknown) host|name or service not known|NXDOMAIN|temporary failure in name resolution|DNS_PROBE_\w+|unrecognized host or address
+e curl: (6) Could not resolve host: portal.example.com
+. The name could not be turned into an address.
+- NXDOMAIN: the name does not exist. Check the spelling.
+- Temporary failure or timeout: the DNS server cannot be reached.
+- Try the IP address. If that works, only DNS is the problem.

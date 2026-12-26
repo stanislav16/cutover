@@ -1,0 +1,4 @@
+.DS_Store
+dist/Cutover.app
+cutover-notebook-*.json
+.claude/

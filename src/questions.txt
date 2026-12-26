@@ -1,0 +1,299 @@
+// Specific questions, in the same format as library.txt. "cmd -- text" adds a short explanation under the command.
+// Order matters: the first command of a vendor is the answer.
+
+## Routing
+= q-vrf-of-if | Which VRF is this interface in? | used by assigned belongs member port table context
+fo show full-configuration system interface {{interface}} | grep vrf -- The VRF number. 0 is the default one.
+fo* VDOM instead of VRF: "show system interface <name> | grep vdom", run in global.
+pa show interface {{interface}} -- Shows the virtual router and the zone of this interface. ;; show interface logical -- All interfaces with zone and virtual router (the "forwarding" column).
+ju show configuration routing-instances | display set | match {{interface}} -- The name after "routing-instances" is the VRF. No result means the main table, inet.0. ;; show route instance detail | match "^[^ ]|{{interface}}" -- The instance name is the line just above the interface.
+ju* Include the unit, for example ge-0/0/1.100.
+ci show running-config interface {{interface}} | include vrf -- Shows the vrf forwarding line. Nothing means the global table. ;; show ip interface {{interface}} | include VPN Routing -- The live state. ;; show ip vrf interfaces -- Every interface that is in a VRF, with its IP. ;; [NX-OS] show vrf interface {{interface}}
+ar show vrf -- Lists every VRF with the interfaces in it. ;; show running-config interface {{interface}} -- Look for "vrf attach".
+sp> Orchestrator: SD-WAN > Networking > Deployment (the segment is next to the interface)
+ve> Orchestrator: Configure > Edges > Device > Interfaces (Segments column)
+= q-if-in-vrf | Which interfaces are in this VRF? | list members ports belong
+pa show routing summary virtual-router {{vr}} ;; show interface logical | match vr:{{vr}}
+ju show route instance {{vrf}} detail -- Interfaces are listed under the instance. ;; show interfaces routing-instance {{vrf}} terse ;; show configuration routing-instances {{vrf}} interface | display set
+ci show ip vrf interfaces {{vrf}} ;; show vrf {{vrf}} ;; [NX-OS] show vrf {{vrf}} interface
+ar show vrf {{vrf}}
+= q-vrf-list | List all VRFs | which names exist configured
+pa show routing summary
+ju show route instance summary ;; show configuration routing-instances | display set | match instance-type
+ci show vrf ;; show vrf brief ;; [NX-OS] show vrf
+ar show vrf
+= q-vrf-of-ip | Which VRF or table has this IP address or network? | find where lives prefix destination
+fo get router info routing-table details {{dst_ip}} -- Shows the VRF number in the heading.
+pa show routing route destination {{dst_net}} -- All virtual routers are searched.
+ju show route {{dst_ip}} -- Searches every table. The heading, like CUST-A.inet.0, is the VRF.
+ci show ip arp vrf {{vrf}} {{dst_ip}} ;; show ip route vrf * {{dst_ip}} -- Searches all VRFs, where the release supports the star. ;; [NX-OS] show ip route {{dst_ip}} vrf all
+ar show ip route {{dst_ip}} all-vrfs
+= q-if-of-ip | Which interface has this IP address? | find own local address configured where
+fo get system interface | grep {{src_ip}} ;; diagnose ip address list | grep {{src_ip}}
+pa show interface logical | match {{src_ip}}
+ju show interfaces terse | match {{src_ip}}
+ci show ip interface brief | include {{src_ip}} ;; [NX-OS] show ip interface brief vrf all | include {{src_ip}}
+ar show ip interface brief | include {{src_ip}}
+= q-ip-of-if | What IP address does this interface have? | address of port mask
+fo show system interface {{interface}} ;; get system interface physical {{interface}}
+pa show interface {{interface}}
+ju show interfaces {{interface}} terse
+ci show ip interface {{interface}} ;; show running-config interface {{interface}} ;; [ASA] show running-config interface {{interface}}
+ar show ip interface {{interface}}
+= q-egress | Which interface and next hop does traffic to this IP take? | route lookup outgoing egress path exit way go out
+fo get router info routing-table details {{dst_ip}} ;; diagnose firewall proute list -- Policy routes and SD-WAN rules win over the routing table.
+pa test routing fib-lookup virtual-router {{vr}} ip {{dst_ip}}
+ju show route {{dst_ip}} active-path ;; show route forwarding-table destination {{dst_ip}}
+ci show ip route {{dst_ip}} ;; show ip cef {{dst_ip}} ;; [ASA] show route {{dst_ip}}
+ar show ip route {{dst_ip}}
+sp show subnet
+ve> Orchestrator: Remote Diagnostics > Route Table Dump, or List Routes per Prefix
+= q-default | What is the default route? | gateway of last resort internet 0.0.0.0
+fo get router info routing-table details 0.0.0.0/0
+pa show routing route destination 0.0.0.0/0
+ju show route 0.0.0.0/0 exact
+ci show ip route 0.0.0.0 ;; show ip route | include 0.0.0.0/0
+ar show ip route 0.0.0.0/0
+= q-bgp-adv | Which routes do we advertise to a BGP neighbour? | sent announced out prefixes exported peer
+fo get router info bgp neighbors {{peer_ip}} advertised-routes
+pa show routing protocol bgp rib-out peer {{peer_name}}
+ju show route advertising-protocol bgp {{peer_ip}}
+ci show ip bgp neighbors {{peer_ip}} advertised-routes ;; show ip bgp vpnv4 vrf {{vrf}} neighbors {{peer_ip}} advertised-routes
+ar show bgp ipv4 unicast neighbors {{peer_ip}} advertised-routes
+ve> Orchestrator: Remote Diagnostics > Show BGP Neighbor Advertised Routes
+= q-bgp-rcv | Which routes do we receive from a BGP neighbour? | learned in prefixes imported accepted peer
+fo get router info bgp neighbors {{peer_ip}} routes -- After filters. ;; get router info bgp neighbors {{peer_ip}} received-routes -- Before filters. Needs soft-reconfiguration.
+pa show routing protocol bgp loc-rib peer {{peer_name}}
+ju show route receive-protocol bgp {{peer_ip}} -- Before import policy. ;; show route receive-protocol bgp {{peer_ip}} hidden -- Routes that were rejected.
+ci show ip bgp neighbors {{peer_ip}} routes -- After filters. ;; show ip bgp neighbors {{peer_ip}} received-routes -- Before filters. Needs soft-reconfiguration inbound.
+ar show bgp ipv4 unicast neighbors {{peer_ip}} routes
+ve> Orchestrator: Remote Diagnostics > Show BGP Neighbor Received Routes or Learned Routes
+= q-bgp-down | Why is a BGP neighbour down? | session idle active reason last reset error notification not established
+fo get router info bgp neighbors {{peer_ip}} -- Look for "Last reset" and the state. ;; execute ping {{peer_ip}} ;; execute telnet {{peer_ip}} 179
+pa show routing protocol bgp peer peer-name {{peer_name}} ;; tail lines 100 mp-log routed.log
+ju show bgp neighbor {{peer_ip}} | match "State|Last|Error|Flap" ;; show log messages | match bgp | last 30
+ci show ip bgp neighbors {{peer_ip}} | include BGP state|Last reset|Connections ;; show logging | include BGP ;; telnet {{peer_ip}} 179
+ar show bgp ipv4 unicast neighbors {{peer_ip}} ;; show events -r | include bgp
+= q-bgp-path | Why is this BGP route preferred? | best path selection attributes local preference med as-path chosen
+fo get router info bgp network {{prefix}}
+pa show routing protocol bgp loc-rib-detail prefix {{prefix}}
+ju show route {{prefix}} exact detail -- "Inactive reason" explains why the others lost.
+ci show ip bgp {{prefix}} ;; show ip bgp {{prefix}} bestpath
+ar show bgp ipv4 unicast {{prefix}}
+= q-bgp-vrf | BGP neighbours in a VRF | session state routing instance summary
+ju show bgp summary instance {{vrf}}
+ci show ip bgp vpnv4 vrf {{vrf}} summary ;; [NX-OS] show bgp vrf {{vrf}} ipv4 unicast summary
+ar show bgp vrf {{vrf}} ipv4 unicast summary
+pa show routing protocol bgp summary virtual-router {{vr}}
+= q-route-from | Where does this route come from? | learned protocol source origin who advertises
+fo get router info routing-table details {{dst_ip}} ;; get router info routing-table database
+pa show routing route destination {{dst_net}} -- The flags show the source: S static, B BGP, O OSPF, C connected.
+ju show route {{dst_ip}} detail | match "Protocol|Source|AS path|Announcing"
+ci show ip route {{dst_ip}} -- "Known via" is the protocol, "from" is the neighbour.
+ar show ip route {{dst_ip}}
+= q-ping-vrf | Ping from inside a VRF | source routing instance test reach
+fo execute ping-options source {{src_ip}} ;; execute ping {{dst_ip}}
+pa ping source {{src_ip}} host {{dst_ip}} -- The source IP decides the virtual router.
+ju ping {{dst_ip}} routing-instance {{vrf}} source {{src_ip}} count 5
+ci ping vrf {{vrf}} {{dst_ip}} source {{interface}} ;; [NX-OS] ping {{dst_ip}} vrf {{vrf}}
+ar ping {{dst_ip}} vrf {{vrf}}
+
+## Interfaces and switching
+= q-mac-port | Which switch port is this MAC address on? | find locate device client plugged
+fo diagnose switch-controller switch-info mac-table | grep {{mac}} ;; get system arp | grep {{mac}} -- For devices behind a routed interface.
+pa show mac all | match {{mac}} ;; show arp all | match {{mac}}
+ju show ethernet-switching table | match {{mac}}
+ci show mac address-table address {{mac}}
+ar show mac-address-table address {{mac}}
+= q-ip-mac | What is the MAC address of this IP? | arp entry resolve find
+fo get system arp | grep {{dst_ip}}
+pa show arp all | match {{dst_ip}}
+ju show arp no-resolve | match {{dst_ip}}
+ci show ip arp {{dst_ip}} ;; [ASA] show arp | include {{dst_ip}}
+ar show arp | include {{dst_ip}}
+= q-mac-ip | Which IP does this MAC address have? | arp reverse find client
+fo get system arp | grep {{mac}} ;; execute dhcp lease-list
+pa show arp all | match {{mac}}
+ju show arp no-resolve | match {{mac}}
+ci show ip arp | include {{mac}} ;; show ip dhcp binding | include {{mac}}
+ar show arp | include {{mac}}
+= q-port-vlan | Which VLANs are on this port? | access trunk tagged native allowed interface
+fo show system interface | grep -f {{interface}} -- VLAN interfaces show the parent under "set interface".
+pa show interface {{interface}} ;; show interface logical | match {{interface}}
+ju show ethernet-switching interface {{interface}} ;; show configuration interfaces {{interface}} | display set
+ci show interfaces {{interface}} switchport ;; show interfaces {{interface}} trunk
+ar show vlan port {{interface}}
+= q-vlan-port | Which ports are in this VLAN? | members access trunk tagged interfaces
+ju show vlans {{vlan_name}} ;; show vlans | match {{vlan_id}}
+ci show vlan id {{vlan_id}} -- Access ports. ;; show interfaces trunk -- Trunks that carry it.
+ar show vlan {{vlan_id}}
+= q-if-descr | Interface descriptions | labels names circuit id what is connected comment
+fo show system interface | grep -f alias
+ju show interfaces descriptions ;; show interfaces descriptions | match {{search}}
+ci show interfaces description ;; show interfaces description | include {{search}}
+ar show running-config | include description
+= q-if-conf | Show the configuration of one interface | running config port settings
+fo show system interface {{interface}} ;; show full-configuration system interface {{interface}}
+pa show network interface ethernet {{interface}} -- In configure mode.
+ju show configuration interfaces {{interface}} | display set
+ci show running-config interface {{interface}}
+ar show running-config interface {{interface}}
+= q-if-err | Does this port have errors or drops? | crc input output discards counters duplex bad cable
+fo diagnose hardware deviceinfo nic {{interface}} | grep -i err ;; fnsysctl ifconfig {{interface}}
+pa show interface {{interface}} ;; show counter interface {{interface}}
+ju show interfaces {{interface}} extensive | match "error|drop|CRC"
+ci show interfaces {{interface}} | include error|drop|CRC ;; show interfaces counters errors
+ar show interface {{interface}} extended non-zero
+sp show interfaces
+= q-if-speed | What speed and duplex is this port running? | negotiated 1g 10g half full autoneg
+fo get system interface physical {{interface}}
+pa show interface {{interface}}
+ju show interfaces {{interface}} media | match "Speed|Link-mode|Duplex"
+ci show interfaces {{interface}} status ;; show interfaces {{interface}} | include duplex
+ar show interface {{interface}}
+= q-if-load | How much traffic is on this interface now? | bandwidth usage rate throughput utilization load mbps
+fo diagnose netlink interface list {{interface}} ;; get system performance status
+pa show system state filter-pretty sys.s1.p1.stats -- Change p1 to the port number.
+ju monitor interface {{interface}} -- Live. Press q to stop. ;; show interfaces {{interface}} | match rate
+ci show interfaces {{interface}} | include rate
+ar show interface {{interface}} utilization
+sp> Orchestrator: Monitoring > Bandwidth > Interface trends
+ve> Orchestrator: Monitor > Edges > select the edge > Links
+= q-if-down | Which interfaces are down? | list not up ports link disconnected
+fo get system interface physical | grep -B5 "status: down"
+pa show interface hardware | match down
+ju show interfaces terse | match down
+ci show ip interface brief | include down ;; show interfaces status | include notconnect|err-disabled
+ar show interface brief | include down
+= q-if-neigh | What device is connected to this port? | neighbour lldp cdp plugged other end
+fo diagnose lldprx neighbor details ;; [7.6.3+] diagnose lldp rx neighbor details
+pa show lldp neighbors {{interface}}
+ju show lldp neighbors interface {{interface}}
+ci show cdp neighbors {{interface}} detail ;; show lldp neighbors {{interface}} detail
+ar show lldp neighbor-info {{interface}}
+= q-lag-members | Which ports are in this LAG? | members port-channel aggregate bundle ae
+fo diagnose netlink aggregate name {{lag}}
+pa show lacp aggregate-ethernet {{lag}}
+ju show lacp interfaces {{lag}} ;; show interfaces {{lag}} extensive | match Link
+ci show etherchannel {{lag}} summary ;; [NX-OS] show port-channel summary interface port-channel {{lag}}
+ar show interface lag {{lag}} ;; show lacp interfaces
+= q-stp-block | Which ports does spanning tree block? | blocked discarding alternate loop
+ju show spanning-tree interface | match BLK
+ci show spanning-tree blockedports ;; show spanning-tree interface {{interface}}
+ar show spanning-tree | include Blocking
+= q-optic-power | Is the light level on this fibre good? | rx tx dbm optical power sfp transceiver weak
+fo get system interface transceiver {{interface}}
+pa show transceiver-detail {{interface}} ;; show transceiver {{interface}}
+ju show interfaces diagnostics optics {{interface}} | match "power|dBm"
+ci show interfaces {{interface}} transceiver detail ;; [NX-OS] show interface {{interface}} transceiver details
+ar show interface {{interface}} transceiver detail
+= q-serial | What is the serial number and model? | hardware inventory chassis part number rma
+fo get system status | grep Serial
+pa show system info | match serial ;; show system info | match model
+ju show chassis hardware | match Chassis
+ci show inventory ;; show version | include Serial|System serial|Processor board
+ar show system
+sp show version
+
+## Security
+= q-rule-ip | Which firewall rules use this IP or object? | policy containing address find references where used
+fo show firewall address | grep -f {{search}} ;; show firewall policy | grep -f {{search}}
+fo> Policy & Objects > Addresses > the "Ref." column
+pa show running security-policy | match {{search}}
+pa> Objects > Addresses > open the arrow next to the name > Global Find
+ju show configuration security policies | display set | match {{search}} ;; show configuration security address-book | display set | match {{search}}
+ci [ASA] show running-config access-list | include {{search}} ;; [ASA] show running-config object | include {{search}} ;; show ip access-lists | include {{search}}
+= q-rule-hits | Is this firewall rule being used? | hit count counter unused policy
+fo diagnose firewall iprope show 100004 {{policy_id}}
+fo> Policy & Objects > Firewall Policy > add the "Hit Count" column
+pa show rule-hit-count vsys vsys-name vsys1 rule-base security rules list {{policy_name}}
+pa> Policies > Security > Hit Count and Last Hit columns
+ju show security policies hit-count
+ci [ASA] show access-list {{acl}} ;; show ip access-lists {{acl}}
+= q-nat-ip | What address is this IP translated to? | nat source public xlate translated
+fo diagnose sys session filter src {{src_ip}} ;; diagnose sys session list -- "act=snat" shows the new address.
+pa show session all filter source {{src_ip}} ;; test nat-policy-match from {{src_zone}} to {{dst_zone}} source {{src_ip}} destination {{dst_ip}} destination-port {{dst_port}} protocol 6
+ju show security flow session source-prefix {{src_ip}} -- The "Out" line shows the translated address.
+ci show ip nat translations | include {{src_ip}} ;; [ASA] show xlate local {{src_ip}}
+ve> Orchestrator: Remote Diagnostics > NAT Table Dump
+= q-zone-if | Which zone is this interface in? | security zone belongs
+fo show system zone | grep -f {{interface}}
+pa show interface {{interface}}
+ju show security zones | match "Security zone|{{interface}}" ;; show interfaces {{interface}} | match Zone
+ci show zone security ;; [ASA] show nameif
+= q-vpn-phase | Which VPN phase fails? | phase 1 phase 2 tunnel down ike ipsec why not up
+fo diagnose vpn ike gateway list name {{tunnel}} -- "established" means phase 1 is up. ;; diagnose vpn tunnel list name {{tunnel}} -- "sa=1" means phase 2 is up, "sa=0" means it is not.
+pa show vpn ike-sa gateway {{gateway}} -- Phase 1. ;; show vpn ipsec-sa tunnel {{tunnel}} -- Phase 2.
+ju show security ike security-associations {{peer_ip}} -- State UP means phase 1 works. ;; show security ipsec security-associations -- Phase 2. ;; show security ipsec inactive-tunnels -- Gives the reason.
+ci show crypto ikev2 sa -- READY means phase 1 works. ;; show crypto isakmp sa -- QM_IDLE means phase 1 works (IKEv1). ;; show crypto ipsec sa peer {{peer_ip}} -- Phase 2 needs inbound and outbound SAs.
+= q-vpn-traffic | Is traffic passing through the VPN tunnel? | encaps decaps counters packets one way
+fo get vpn ipsec tunnel summary -- Run it twice. rx and tx should both grow.
+pa show vpn flow name {{tunnel}} -- Compare encap and decap packets.
+ju show security ipsec statistics
+ci show crypto ipsec sa peer {{peer_ip}} | include encaps|decaps -- Encaps without decaps means nothing comes back.
+sp show interfaces tunnel {{tunnel}}
+= q-vpn-sel | Which networks does the VPN tunnel carry? | encryption domain selectors proxy id interesting traffic
+fo diagnose vpn tunnel list name {{tunnel}} | grep -E "src:|dst:"
+pa show vpn tunnel name {{tunnel}}
+ju show security ipsec security-associations detail | match "Local Identity|Remote Identity"
+ci show crypto ipsec sa peer {{peer_ip}} | include ident
+= q-blocked | Is the firewall blocking this IP? | denied dropped log traffic allowed user cannot reach
+fo execute log filter category traffic ;; execute log filter field srcip {{src_ip}} ;; execute log display
+fo> Log & Report > Forward Traffic, filter Source and Result: Deny
+pa show log traffic direction equal backward action not-equal allow src in {{src_ip}}
+pa> Monitor > Logs > Traffic, filter: ( addr.src in {{src_ip}} ) and ( action neq allow )
+ju show log messages | match RT_FLOW_SESSION_DENY | match {{src_ip}}
+ci [ASA] show logging | include {{src_ip}} ;; [ASA] packet-tracer input {{interface}} tcp {{src_ip}} 12345 {{dst_ip}} {{dst_port}} -- Shows the exact step that drops it.
+ve> Orchestrator: Monitor > Firewall Logs
+
+## Device and health
+= q-uptime | How long has the device been up? | uptime running since last restart
+fo get system performance status | grep Uptime
+pa show system info | match uptime
+ju show system uptime
+ci show version | include uptime ;; [NX-OS] show system uptime
+ar show system
+sp show version
+= q-version | Which software version is running? | firmware os release build
+fo get system status | grep Version
+pa show system info | match sw-version
+ju show version | match Junos:
+ci show version | include Version
+ar show version
+sp show version
+ve edgeinfo
+= q-lastchange | What changed recently? | last commit when who modified difference
+fo> Log & Report > System Events, filter on "Configuration changed"
+pa show jobs all ;; show config diff
+ju show system commit ;; show configuration | compare rollback 1 -- What the last commit changed.
+ci show archive log config all ;; show running-config | include Last configuration change
+ar show events -r -c config
+= q-unsaved | Is the running configuration saved? | unsaved startup difference commit pending
+pa show config diff -- Differences mean there are changes that are not committed.
+ju show | compare -- In configure mode.
+ci show archive config differences nvram:startup-config system:running-config
+ar checkpoint diff startup-config running-config
+= q-fullconf | Show the whole configuration as set commands | full export all lines display
+fo show full-configuration
+pa set cli config-output-format set ;; configure ;; show
+ju show configuration | display set | no-more
+ci show running-config
+ar show running-config
+
+## Services
+= q-dhcp-ip | Which device got this IP from DHCP? | lease client who has binding
+fo execute dhcp lease-list | grep {{dst_ip}}
+pa show dhcp server lease interface all | match {{dst_ip}}
+ju show dhcp server binding {{dst_ip}}
+ci show ip dhcp binding {{dst_ip}}
+ar show dhcpv4-snooping binding | include {{dst_ip}}
+= q-dhcp-relay | Where are DHCP requests sent? | relay helper address server interface
+fo show system interface {{interface}} | grep dhcp-relay
+ju show configuration forwarding-options dhcp-relay | display set
+ci show running-config interface {{interface}} | include helper
+ar show ip helper-address interface {{interface}}
+pa> Network > DHCP > DHCP Relay
+
+## Not confirmed
+?ci [NX-OS] show vrf interface {{interface}} ;; [NX-OS] show vrf {{vrf}} interface ;; [NX-OS] show ip route {{dst_ip}} vrf all ;; [NX-OS] show ip interface brief vrf all | include {{src_ip}} ;; [NX-OS] show bgp vrf {{vrf}} ipv4 unicast summary ;; [NX-OS] show port-channel summary interface port-channel {{lag}}
+?ar show ip route {{dst_ip}} all-vrfs ;; show interface {{interface}} utilization ;; show ip helper-address interface {{interface}} ;; show ip interface {{interface}} ;; show bgp ipv4 unicast {{prefix}}

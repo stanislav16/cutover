@@ -1,0 +1,771 @@
+// "## Category". "= id | Title | search words" starts a task. With only an id it adds to a task from data.js.
+// Vendor lines: fo FortiGate, pa Palo Alto, ju Juniper, ci Cisco, ar Aruba, sp Silver Peak, ve VeloCloud.
+// "ci cmd ;; cmd" commands, "ci> path" GUI, "ci* text" note. [NX-OS] marks a platform.
+// Before a command: ~ changes config, ! interrupts service, !! can lose data.
+// "?ci cmd ;; cmd" at the end of the file marks commands that were not found in the vendor's documentation.
+
+## Device and health
+= status
+ci show version ;; show inventory ;; show platform ;; [ASA] show version ;; [NX-OS] show system uptime
+ci* Plain commands are IOS and IOS-XE. Other platforms are marked.
+sp show system ;; show version
+ve> Orchestrator: Monitor > Edges > select the edge > Overview
+ve edgeinfo
+ve* Edge commands need Secure Edge Access (SSH with a key), which has to be enabled first.
+ju show chassis hardware ;; show system information
+ar [AOS-S] show system ;; [AOS-S] show version
+= cpu
+ci show processes cpu sorted ;; show processes cpu history ;; show processes memory sorted ;; show platform resources ;; [NX-OS] show system resources ;; [ASA] show cpu usage ;; [ASA] show memory
+ve> Orchestrator: Monitor > Edges > select the edge > System (CPU, memory, flow count, tunnel count)
+ju show system memory ;; [SRX] show security monitoring fpc 0
+fo get system performance top ;; diagnose hardware sysinfo memory ;; diagnose hardware sysinfo conserve
+pa show system statistics session ;; show running resource-monitor minute last 15
+= env | Temperature, fans and power supplies | hardware environment psu fan sensor heat
+fo execute sensor list ;; get system status
+pa show system environmentals
+ju show chassis environment ;; show chassis alarms ;; show chassis hardware
+ci show environment all ;; show environment power ;; [NX-OS] show environment ;; [ASA] show environment
+ar show environment fan ;; show environment power-supply ;; show environment temperature
+sp> Orchestrator: Support > Reporting (system performance, CPU, hardware debug)
+= disk | Disk space and files | storage full flash filesystem cleanup
+fo diagnose sys flash list ;; diagnose hardware deviceinfo disk
+pa show system disk-space ;; show system files
+ju show system storage ;; file list /var/tmp detail ;; ~request system storage cleanup
+ju* The cleanup command lists the files and asks before it deletes them.
+ci show file systems ;; dir flash: ;; dir bootflash: ;; !!delete flash:{{image}}
+ci* On IOS-XE in install mode, "install remove inactive" clears old images.
+= alarm | Active alarms and faults | alert warning major minor
+fo> Dashboard > Status, and Log & Report > System Events
+pa show system state filter-pretty sys.alarm* ;; show log system severity greater-than-or-equal high direction equal backward
+ju show chassis alarms ;; show system alarms
+ci show facility-alarm status ;; show logging | include %
+ar show events -r -s err
+sp> Orchestrator: Monitoring > Summary > Alarms
+sp show alarms
+ve> Orchestrator: Monitor > Alerts, and Monitor > Events
+= time | Clock and NTP | time sync date timezone stratum
+fo get system status ;; diagnose sys ntp status ;; execute time
+fo> System > Settings > System Time
+pa show clock ;; show ntp
+pa> Device > Setup > Services > NTP
+ju show system uptime ;; show ntp associations ;; show ntp status
+ci show clock detail ;; show ntp associations ;; show ntp status ;; [NX-OS] show ntp peer-status
+ar show clock ;; show ntp status ;; show ntp associations ;; show ntp servers
+ve> Orchestrator: Remote Diagnostics > NTP Dump
+= users | Who is logged in | sessions admin kick disconnect
+fo get system admin list ;; ~execute disconnect-admin-session <index>
+fo* The index is in the first column of the list.
+pa show admins ;; show admins all ;; ~delete admin-sessions username {{user}}
+ju show system users ;; ~request system logout user {{user}}
+ci show users ;; who ;; ~clear line {{line}} ;; [ASA] show ssh sessions
+ar show ssh server sessions all-vrfs ;; show user information
+= reboot | Reboot the device | restart reload shutdown power off
+fo> Admin menu > System > Reboot
+fo !execute reboot ;; !execute shutdown
+pa> Device > Setup > Operations > Reboot Device
+pa !request restart system ;; !request shutdown system
+ju !request system reboot ;; !request system reboot in 10 ;; ~clear system reboot ;; !request system power-off
+ci !reload ;; !reload in 15 ;; ~reload cancel ;; show reload
+ci* "reload in" is a good safety net before a risky remote change. Do not save the config until it works, then cancel.
+ar !boot system ;; show boot-history
+sp> Orchestrator: Administration > Tools > Reboot or Shut Down
+sp !reload
+sp* "reboot" does the same.
+ve> Orchestrator: Diagnostics > Remote Actions > Reboot
+= rebootwhy | Why did it reboot or crash? | reload reason crash core dump panic
+fo diagnose debug crashlog read ;; execute log display
+pa show system files ;; show log system direction equal backward subtype equal general ;; less mp-log ms.log
+ju show system core-dumps ;; show chassis routing-engine | match reason ;; show log messages | match "panic|reboot"
+ci show version | include reason ;; dir crashinfo: ;; show logging onboard uptime detail ;; [NX-OS] show system reset-reason ;; [NX-OS] show cores
+ar show boot-history all ;; show core-dump
+= images | Installed software images and boot order | firmware partition upgrade version file
+fo diagnose sys flash list
+fo> System > Firmware & Registration
+pa request system software info ;; ~request system software check ;; ~request system software download version {{new_ver}} ;; ~request system software install version {{new_ver}}
+pa> Device > Software
+ju show system software ;; show system snapshot media internal ;; ~request system software add /var/tmp/{{image}} validate
+ci show boot ;; show install summary ;; show romvar ;; verify /md5 flash:{{image}} ;; [NX-OS] show boot ;; [NX-OS] show install all impact nxos bootflash:{{image}}
+ar show images ;; ~copy sftp://{{user}}@{{server_ip}}/{{image}} secondary ;; !boot system secondary
+sp> Orchestrator: Administration > Software > Upgrade > Upgrade Appliances
+ve> Orchestrator: Configure > Profiles or the edge > Device or Overview (the assigned software image)
+= copyfile | Copy a file to or from the device | scp tftp sftp usb upload download transfer
+fo execute backup config tftp {{backup_name}} {{server_ip}} ;; ~execute restore image tftp {{image}} {{server_ip}}
+fo* Restoring an image starts the upgrade and reboots.
+pa scp export configuration from running-config.xml to {{user}}@{{server_ip}}:/ ;; ~scp import configuration from {{user}}@{{server_ip}}:/{{backup_name}}.xml ;; scp export tech-support to {{user}}@{{server_ip}}:/
+ju file copy {{user}}@{{server_ip}}:{{image}} /var/tmp/ ;; file checksum sha-256 /var/tmp/{{image}}
+ci ~copy scp: flash: ;; ~copy tftp: flash: ;; copy running-config tftp: ;; verify /md5 flash:{{image}}
+ar copy running-config sftp://{{user}}@{{server_ip}}/{{backup_name}} cli ;; ~copy usb:/{{image}} secondary
+= backup
+ci show running-config ;; ~copy running-config flash:{{backup_name}} ;; ~copy running-config startup-config ;; copy running-config tftp: ;; [NX-OS] ~checkpoint {{backup_name}} ;; [ASA] more system:running-config
+ci* On ASA, "more system:running-config" shows keys in clear text. Treat the output as secret.
+sp> Orchestrator: Administration > Software > Backup & Restore
+ve> Orchestrator holds the configuration. Edge events show who changed what: Monitor > Events
+ju ~request system configuration rescue save ;; file copy /config/juniper.conf.gz {{user}}@{{server_ip}}:/
+= rollback
+ci show archive ;; show archive config differences ;; show archive config differences nvram:startup-config system:running-config ;; !configure replace flash:{{backup_name}} ;; [NX-OS] show diff rollback-patch checkpoint {{backup_name}} running-config ;; [NX-OS] !rollback running-config checkpoint {{backup_name}} ;; [IOS-XR] show configuration commit list ;; [IOS-XR] !rollback configuration last 1
+ju show system commit ;; show configuration | compare rollback 1 ;; show system rollback compare 1 0
+pa ~load config from {{backup_name}}.xml ;; ~load config version <version> ;; ~revert config ;; ~commit
+pa* Configure mode. "revert config" throws away changes that are not committed.
+ar show checkpoint ;; checkpoint diff {{backup_name}} running-config
+= savecfg | Save or commit the configuration | write memory commit apply
+fo* Changes apply and save as soon as you press OK, or type "end" or "next".
+pa ~commit ;; ~commit description "{{backup_name}}" ;; ~commit force ;; validate full ;; show jobs all ;; show jobs id <id>
+pa> Commit, top right. Check "Preview Changes" first
+ju commit check ;; ~commit comment "{{backup_name}}" ;; ~commit confirmed 10 ;; ~commit and-quit
+ci ~write memory ;; ~copy running-config startup-config ;; [IOS-XR] ~commit confirmed 300 ;; [ASA] ~write memory
+ar ~write memory ;; ~copy running-config startup-config
+sp ~write memory
+ve> Orchestrator: Save Changes. The edge picks it up at its next check-in
+= autoundo | Automatic undo when a change cuts you off | commit confirmed safety net revert timer rollback lockout remote reload in
+fo ~config system global\nset cfg-save revert\nset cfg-revert-timeout 600\nend -- From now on, changes go back by themselves after 600 seconds. ;; ~execute cfg save -- Keeps the changes. Run it in time. ;; ~config system global\nset cfg-save automatic\nend -- Back to normal when you are done.
+fo> System > Settings > Configuration save mode
+fo* The FortiGate can reboot when it goes back, in a cluster all members. Try it once outside production.
+pa* No timer for a local commit. With Panorama, automated commit recovery takes a commit back when the firewall can no longer reach Panorama.
+ju ~commit confirmed 10 -- Goes back after 10 minutes. ;; ~commit -- Keeps the change.
+ci !reload in 15 -- Works everywhere: the saved config comes back after 15 minutes. Do not save before you are sure. ;; ~reload cancel ;; ~copy running-config flash:{{backup_name}} -- Save this before the change. ;; ~configure terminal revert timer 10 -- Goes back after 10 minutes. Needs "archive" with a path in the config. ;; ~configure confirm -- Keeps the change. ;; !configure revert now -- Goes back at once. ;; !configure replace flash:{{backup_name}} time 10 -- Loads a saved config, and goes back without "configure confirm". ;; [IOS-XR] ~commit confirmed 300
+ar ~checkpoint auto 10 -- Goes back after 10 minutes. ;; ~checkpoint auto confirm -- Keeps the change.
+= whochanged | Who changed the configuration? | audit commit history log admin
+fo> Log & Report > System Events > General System Events, search "Configuration changed"
+pa> Monitor > Logs > Configuration
+pa show log config direction equal backward ;; show config audit info
+ju show system commit ;; show log messages | match UI_COMMIT ;; show configuration | compare rollback 1
+ci show archive log config all ;; show logging | include CONFIG_I ;; [NX-OS] show accounting log
+ar show events -r -c config ;; show accounting log last 20
+sp> Orchestrator: Orchestrator > Orchestrator Server > Audit Logs
+ve> Orchestrator: Monitor > Events (edge), and Operator or Customer events for user actions
+= findcfg | Search inside the configuration | grep include find object usage
+fo show | grep -f {{search}} ;; show full-configuration | grep -f {{search}}
+fo* -f prints the whole config block around the match. In the GUI, the "Ref." column shows where an object is used.
+pa ~set cli config-output-format set ;; show | match {{search}}
+pa* The first command is run in operational mode, the second in configure mode.
+ju show configuration | display set | match {{search}} ;; show configuration | match {{search}} | display inheritance
+ci show running-config | include {{search}} ;; show running-config | section {{search}} ;; show running-config interface {{interface}}
+ar show running-config | include {{search}} ;; show running-config interface {{interface}}
+= lic
+ci show license summary ;; show license status ;; show license usage ;; [NX-OS] show license usage ;; [ASA] show activation-key
+sp show licenses
+sp> Orchestrator: Licensing > Licenses (under Overlays or Security, depending on the release)
+ju show system license usage
+pa ~request license fetch ;; request support check
+= logs
+ci show logging ;; show logging | include {{search}} ;; ~terminal monitor ;; [NX-OS] show logging last 50 ;; [ASA] show logging
+sp> Orchestrator: Support > Technical Assistance > Remote Log Messages
+ve> Orchestrator: Monitor > Events. Firewall logs: Monitor > Firewall Logs
+ju show log messages | match {{search}} | last 50 ;; monitor start messages ;; monitor stop ;; show log chassisd | last 50
+fo execute log filter reset ;; execute log filter field srcip {{src_ip}} ;; execute log filter category traffic ;; execute log display
+pa show log traffic src in {{src_ip}} direction equal backward ;; show log threat direction equal backward ;; tail follow yes mp-log ms.log
+ar show logging -r -n 50 ;; show events -r -n 50
+= syslog | Syslog forwarding | log server collector siem
+fo show log syslogd setting ;; diagnose log test
+fo> Log & Report > Log Settings
+pa> Device > Server Profiles > Syslog, and Objects > Log Forwarding
+pa show logging-status
+ju show configuration system syslog
+ci show running-config | include logging ;; show logging
+ar show running-config | include logging
+= snmp | SNMP | monitoring community trap polling oid
+fo show system snmp community ;; show system snmp user ;; diagnose test application snmpd 1
+fo> System > SNMP. The interface also needs SNMP in its administrative access
+pa> Device > Setup > Operations > SNMP Setup
+ju show snmp statistics ;; show configuration snmp ;; show snmp v3
+ci show snmp ;; show snmp user ;; show snmp group ;; show running-config | include snmp-server ;; [ASA] show snmp-server statistics
+ar show snmp community ;; show snmpv3 users ;; show snmp agent-port
+= tac
+ci show tech-support ;; show tech-support | redirect flash:tech.txt ;; [NX-OS] tac-pac bootflash: ;; [ASA] show tech-support
+ve> Orchestrator: Diagnostics > Diagnostic Bundles > Request PCAP or Diagnostic Bundle
+sp> Orchestrator: Support > Technical Assistance > Tech Support
+ar copy show-tech feature all sftp://{{user}}@{{server_ip}}/{{backup_name}}
+= process | Restart a stuck service or process | daemon management web gui restart
+fo diagnose sys top 2 50 ;; !fnsysctl killall httpsd ;; !diagnose sys kill 11 <pid>
+fo* Ask TAC first. Killing some processes interrupts traffic.
+pa show system software status ;; ~debug software restart process management-server ;; !debug software restart process web-server
+ju show system processes extensive ;; ~restart web-management gracefully ;; !restart routing
+ju* "restart routing" drops all routing neighbours.
+ci show processes ;; show platform software process list r0 name <name>
+ve> Orchestrator: Diagnostics > Remote Actions > Restart Service
+
+## Interfaces and switching
+= intf
+ci show interfaces status ;; show ip interface brief ;; show interfaces {{interface}} ;; show interfaces description ;; show interfaces counters errors ;; ~clear counters {{interface}} ;; [NX-OS] show interface status err-disabled ;; [ASA] show interface ip brief ;; [ASA] show nameif
+sp> Orchestrator: SD-WAN > Networking > Interfaces
+ve> Orchestrator: Remote Diagnostics > Interface Status. Settings: Configure > Edges > Device > Interfaces
+ju show interfaces {{interface}} media ;; monitor interface {{interface}} ;; monitor interface traffic ;; ~clear interfaces statistics {{interface}} ;; show interfaces diagnostics optics {{interface}}
+ar show interface {{interface}} extended ;; show interface {{interface}} extended non-zero
+pa show interface logical ;; show counter interface {{interface}} ;; show interface hardware
+fo diagnose netlink interface list {{interface}} ;; get system interface ;; fnsysctl ifconfig {{interface}}
+= shut | Shut down or enable an interface | bounce disable port flap no shutdown admin down
+fo> Network > Interfaces > edit > Interface Status
+fo !config system interface\nedit {{interface}}\nset status down\nend ;; ~config system interface\nedit {{interface}}\nset status up\nend
+pa> Network > Interfaces > select > Advanced > Link State, then Commit
+pa !set network interface ethernet {{interface}} link-state down ;; ~set network interface ethernet {{interface}} link-state auto
+ju !set interfaces {{interface}} disable ;; ~delete interfaces {{interface}} disable ;; ~commit confirmed 5
+ci !interface {{interface}}\n shutdown ;; ~interface {{interface}}\n no shutdown
+ar !interface {{interface}}\n shutdown ;; ~interface {{interface}}\n no shutdown
+ve> Orchestrator: Configure > Edges > Device > Interfaces > select > Interface Enabled
+= lastflap | When did an interface last go down? | flapping history unstable link carrier
+fo> Log & Report > System Events, search the interface name
+pa show log system direction equal backward subtype equal port
+ju show interfaces {{interface}} | match "Last flapped" ;; show log messages | match "SNMP_TRAP_LINK.*{{interface}}"
+ci show interfaces {{interface}} | include line|Last|reset ;; show logging | include {{interface}}
+ar show interface {{interface}} ;; show events -r | include {{interface}}
+ve> Orchestrator: Monitor > Events, filter "Link dead" or "Interface down"
+= errdis | Port disabled by a protection feature | err-disabled bpdu guard port security recover
+ju show ethernet-switching interface {{interface}} ;; show interfaces {{interface}} | match error ;; ~clear error bpdu interface {{interface}}
+ci show interfaces status err-disabled ;; show errdisable recovery ;; show errdisable detect ;; ~interface {{interface}}\n shutdown\n no shutdown
+ci* Fix the cause first, or the port goes down again.
+ar show interface {{interface}} ;; show spanning-tree inconsistent-ports ;; show port-access port-security violation client-limit-exceeded interface all
+= mtu | MTU and fragmentation | jumbo packet size mss large packets path mtu
+fo fnsysctl ifconfig {{interface}} ;; execute ping-options df-bit yes ;; execute ping-options data-size 1472 ;; execute ping {{dst_ip}}
+pa show interface {{interface}} ;; ping do-not-fragment yes size 1472 host {{dst_ip}}
+ju show interfaces {{interface}} | match mtu ;; ping {{dst_ip}} size 1472 do-not-fragment count 5
+ci show interfaces {{interface}} | include MTU ;; show ip interface {{interface}} | include MTU ;; ping {{dst_ip}} size 1500 df-bit
+ci* On IOS the size includes the IP and ICMP headers, so 1500 tests a 1500-byte packet. The others need 1472.
+ar show interface {{interface}} | include MTU ;; ping {{dst_ip}} datagram-size 1472 do-not-fragment
+= vlan
+ci show vlan brief ;; show interfaces trunk ;; show interfaces {{interface}} switchport ;; ~vlan {{vlan_id}}\n name {{vlan_name}} ;; ~interface {{interface}}\n switchport mode access\n switchport access vlan {{vlan_id}} ;; ~interface {{interface}}\n switchport trunk allowed vlan add {{vlan_id}}
+ci* Always use "add" on a trunk. Without it the command replaces the whole list.
+ju show vlans {{vlan_name}} detail ;; ~set vlans {{vlan_name}} vlan-id {{vlan_id}} ;; ~set interfaces {{interface}} unit 0 family ethernet-switching vlan members {{vlan_name}}
+ar show vlan {{vlan_id}} ;; show vlan summary ;; ~interface {{interface}}\n vlan trunk allowed {{vlan_id}} ;; [AOS-S] show vlans {{vlan_id}} ;; [AOS-S] ~vlan {{vlan_id}} untagged {{interface}}
+ar* On AOS-CX, "vlan trunk allowed" adds to the list. Check with "show vlan port".
+ve> Orchestrator: Configure > Edges > Device > VLAN
+sp> Orchestrator: SD-WAN > Networking > Interfaces or Deployment (VLAN on the LAN or WAN label)
+= svi | VLAN gateway interfaces | svi irb interface vlan gateway layer 3
+fo> Network > Interfaces (VLAN under its parent)
+ju show interfaces irb terse ;; show configuration interfaces irb
+ci show ip interface brief | include Vlan ;; show interfaces vlan {{vlan_id}} ;; show running-config interface vlan {{vlan_id}}
+ar show interface vlan {{vlan_id}} ;; show ip interface brief ;; show running-config interface vlan {{vlan_id}}
+= mac
+ci show mac address-table ;; show mac address-table address {{mac}} ;; show mac address-table interface {{interface}} ;; ~clear mac address-table dynamic interface {{interface}} ;; [ASA] show mac-address-table
+ju show ethernet-switching table | match {{mac}} ;; show ethernet-switching table vlan-name {{vlan_name}} ;; ~clear ethernet-switching table interface {{interface}}
+ar show mac-address-table address {{mac}} ;; show mac-address-table vlan {{vlan_id}} ;; [AOS-S] show mac-address {{mac}}
+fo diagnose netlink brctl list ;; [FortiSwitch] diagnose switch-controller switch-info mac-table
+= lldp
+ci show cdp neighbors detail ;; show cdp neighbors ;; show lldp neighbors detail ;; show lldp neighbors
+fo diagnose lldprx neighbor summary ;; diagnose lldprx neighbor details ;; [7.6.3+] diagnose lldp rx neighbor summary
+fo* FortiOS 7.6.3 renamed "lldprx" to "lldp rx". Nothing shows until LLDP reception is on for the interface.
+ju show lldp neighbors interface {{interface}} ;; show lldp local-information
+ar [AOS-S] show lldp info remote-device ;; show cdp neighbor-info
+pa show lldp config all
+= stp | Spanning tree | loop root bridge rstp mstp blocking topology change bpdu
+fo> WiFi & Switch Controller > FortiSwitch Ports (STP state)
+ju show spanning-tree bridge ;; show spanning-tree interface ;; show spanning-tree statistics interface {{interface}}
+ci show spanning-tree ;; show spanning-tree vlan {{vlan_id}} ;; show spanning-tree root ;; show spanning-tree blockedports ;; show spanning-tree inconsistentports ;; show spanning-tree detail | include ieee|occurr|from|is exec
+ci* The last one shows how many topology changes there were, and which port they came from.
+ar show spanning-tree ;; show spanning-tree detail ;; show spanning-tree summary root ;; [AOS-S] show spanning-tree
+= lag | Link aggregation (LACP) | port-channel etherchannel ae aggregate bond trunk lag
+fo diagnose netlink aggregate name {{lag}} ;; diagnose netlink aggregate list
+pa show lacp aggregate-ethernet all ;; show interface {{lag}}
+ju show lacp interfaces {{lag}} ;; show lacp statistics interfaces ;; show interfaces {{lag}} extensive
+ci show etherchannel summary ;; show lacp neighbor ;; show etherchannel {{lag}} detail ;; show interfaces port-channel {{lag}} ;; [NX-OS] show port-channel summary ;; [NX-OS] show lacp interface {{interface}} ;; [ASA] show port-channel summary
+ar show lacp interfaces ;; show lacp aggregates ;; show interface lag {{lag}} ;; [AOS-S] show trunks ;; [AOS-S] show lacp
+= mclag | Multi-chassis pairs (vPC, VSX, MC-LAG) | peer link vpc vsx stack redundancy
+ju show interfaces mc-ae ;; show iccp
+ci [NX-OS] show vpc ;; [NX-OS] show vpc consistency-parameters global ;; [NX-OS] show vpc role ;; [NX-OS] show vpc peer-keepalive ;; show stackwise-virtual ;; show switch virtual
+ar show vsx status ;; show vsx brief ;; show vsx config-consistency ;; show lacp aggregates vsx-peer ;; show vsx status linkup-delay
+= stack | Switch stack members | virtual chassis stackwise vsf member master
+ju show virtual-chassis ;; show virtual-chassis vc-port ;; show virtual-chassis protocol adjacency
+ci show switch ;; show switch detail ;; show switch stack-ports summary
+ar show vsf ;; show vsf detail ;; show vsf link ;; [AOS-S] show stacking
+= poe | Power over Ethernet | poe phone camera access point watts
+fo> WiFi & Switch Controller > FortiSwitch Ports (PoE)
+ju show poe interface ;; show poe interface {{interface}} ;; show poe controller
+ci show power inline ;; show power inline {{interface}} detail ;; !interface {{interface}}\n power inline never ;; ~interface {{interface}}\n power inline auto
+ar show power-over-ethernet ;; show power-over-ethernet {{interface}} ;; !interface {{interface}}\n no power-over-ethernet ;; ~interface {{interface}}\n power-over-ethernet
+= portsec | Port security and 802.1X | dot1x nac authentication mab clearpass ise
+fo> WiFi & Switch Controller > FortiSwitch Security Policies, or User & Authentication for 802.1X
+ju show dot1x interface ;; show dot1x interface {{interface}} detail ;; show ethernet-switching interface {{interface}} ;; ~clear dot1x interface {{interface}}
+ci show authentication sessions ;; show authentication sessions interface {{interface}} details ;; show dot1x all ;; show port-security ;; show port-security interface {{interface}} ;; ~clear authentication sessions interface {{interface}}
+ar show port-access clients ;; show port-access clients interface {{interface}} detail ;; show aaa authentication port-access interface all client-status ;; [AOS-S] show port-access clients
+= storm | Storm control and broadcast traffic | loop broadcast multicast flood
+ju show interfaces {{interface}} extensive | match -i "broadcast|multicast" ;; show configuration forwarding-options storm-control-profiles
+ci show storm-control ;; show interfaces {{interface}} counters ;; show interfaces | include is up|broadcast
+ar show interface {{interface}} statistics ;; show loop-protect
+= cable | Test a copper cable | tdr cable diagnostics broken pair length
+ju ~request diagnostics tdr start interface {{interface}} ;; show diagnostics tdr interface {{interface}}
+ci !test cable-diagnostics tdr interface {{interface}} ;; show cable-diagnostics tdr interface {{interface}}
+ci* The test can briefly drop the link.
+ar !diag cable-diagnostic test {{interface}} ;; diag cable-diagnostic show {{interface}}
+= optic
+ci show interfaces transceiver ;; show interfaces {{interface}} transceiver detail ;; show inventory ;; [NX-OS] show interface {{interface}} transceiver details
+pa show transceiver-detail {{interface}} ;; show transceiver {{interface}}
+ar show interface transceiver ;; show interface {{interface}} dom detail
+fo get system interface transceiver {{interface}}
+= svcmirror | Mirror a port (SPAN) | span mirror monitor session copy traffic wireshark
+fo> Network > Interfaces > software or hardware switch > SPAN
+ju show analyzer ;; show forwarding-options analyzer ;; ~set forwarding-options analyzer MON input ingress interface {{interface}} ;; ~set forwarding-options analyzer MON input egress interface {{interface}} ;; ~set forwarding-options analyzer MON output interface {{interface_2}}
+ci show monitor session all ;; ~monitor session 1 source interface {{interface}} both ;; ~monitor session 1 destination interface {{interface_2}} ;; ~no monitor session 1
+ar show mirror ;; ~mirror session 1\n source interface {{interface}} both\n destination interface {{interface_2}}\n enable
+= vxlan | VXLAN and EVPN | overlay fabric vtep evpn vni datacenter
+ju show evpn instance extensive ;; show evpn database ;; show route table bgp.evpn.0 ;; show ethernet-switching vxlan-tunnel-end-point remote
+ci [NX-OS] show nve peers ;; [NX-OS] show nve vni ;; [NX-OS] show bgp l2vpn evpn summary ;; [NX-OS] show l2route evpn mac all
+ar show interface vxlan vteps ;; show evpn evi ;; show bgp l2vpn evpn summary ;; show evpn vtep-neighbor all-vrfs
+
+## Routing
+= vrf | VRFs and routing instances | vrf routing instance virtual router logical router vdom segment table context
+fo> Network > Interfaces (VRF ID column), and VDOMs under System > VDOM
+fo get router info routing-table all ;; diagnose ip route list ;; config vdom\nedit {{vdom}}
+fo* FortiGate splits with VDOMs, or VRF numbers on interfaces inside a VDOM. The last command enters a VDOM.
+pa> Network > Virtual Routers (or Logical Routers)
+pa show routing summary virtual-router {{vr}} ;; show routing route virtual-router {{vr}} ;; show routing fib virtual-router {{vr}} ;; [Logical routers] show advanced-routing logical-router {{vr}} ;; [Logical routers] show advanced-routing route logical-router {{vr}}
+ju show route instance ;; show route instance {{vrf}} detail ;; show route table {{vrf}}.inet.0 ;; show route table {{vrf}}.inet.0 {{dst_ip}} ;; show interfaces routing-instance {{vrf}} ;; show arp vpn {{vrf}} ;; show bgp summary instance {{vrf}} ;; show ospf neighbor instance {{vrf}} ;; ping {{dst_ip}} routing-instance {{vrf}} count 5 ;; traceroute {{dst_ip}} routing-instance {{vrf}} ;; show configuration routing-instances {{vrf}} | display set
+ju* The main table is inet.0. Each routing instance has its own <name>.inet.0.
+ci show vrf ;; show ip vrf interfaces ;; show vrf detail {{vrf}} ;; show ip route vrf {{vrf}} ;; show ip route vrf {{vrf}} {{dst_ip}} ;; show ip arp vrf {{vrf}} ;; show ip cef vrf {{vrf}} {{dst_ip}} ;; ping vrf {{vrf}} {{dst_ip}} ;; traceroute vrf {{vrf}} {{dst_ip}} ;; show running-config vrf {{vrf}} ;; [NX-OS] show vrf interface ;; [IOS-XR] show route vrf {{vrf}}
+ar show vrf ;; show vrf {{vrf}} ;; show ip route vrf {{vrf}} ;; show arp vrf {{vrf}} ;; show bgp vrf {{vrf}} ipv4 unicast summary ;; show ip ospf neighbors vrf {{vrf}} ;; ping {{dst_ip}} vrf {{vrf}} ;; traceroute {{dst_ip}} vrf {{vrf}}
+sp> Orchestrator: SD-WAN > Networking > Routing > Routing Segmentation (VRF)
+ve> Orchestrator: Configure > Segments. Pick the segment at the top of the edge's Device tab
+ve [Gateway] /opt/vc/bin/debug.py --vrf
+= route
+ci show ip route ;; show ip route {{dst_ip}} ;; show ip route summary ;; show ip route static ;; show ip route bgp ;; show ip cef {{dst_ip}} detail ;; [NX-OS] show ip route {{dst_ip}} ;; [IOS-XR] show route {{dst_ip}} ;; [ASA] show route
+sp show subnet
+ve> Orchestrator: Remote Diagnostics > Route Table Dump. All routes of the network: Overlay Flow Control
+ju show route {{dst_ip}} exact detail ;; show route protocol static ;; show route protocol bgp ;; show route forwarding-table destination {{dst_ip}} ;; show route {{dst_ip}} hidden
+pa show routing fib ;; show routing route destination {{dst_net}} ;; show routing route type static ;; [Logical routers] show advanced-routing route
+fo get router info routing-table database ;; get router info routing-table static ;; get router info kernel ;; diagnose firewall proute list
+fo* "database" also shows routes that are not active. "proute" lists policy routes and SD-WAN rules, which win over the routing table.
+ar show ip route summary ;; show ip route static ;; show ip fib
+= static | Add or remove a static route | next hop default route config
+fo> Network > Static Routes > Create New
+fo ~config router static\nedit 0\nset dst {{dst_net}}\nset gateway {{next_hop}}\nset device {{interface}}\nend ;; show router static
+pa> Network > Virtual Routers > select > Static Routes > Add, then Commit
+pa ~set network virtual-router {{vr}} routing-table ip static-route NEW destination {{dst_net}} nexthop ip-address {{next_hop}}
+ju ~set routing-options static route {{dst_net}} next-hop {{next_hop}} ;; ~delete routing-options static route {{dst_net}} ;; ~set routing-instances {{vrf}} routing-options static route {{dst_net}} next-hop {{next_hop}}
+ci ~ip route {{net_ip}} {{net_mask}} {{next_hop}} ;; ~ip route vrf {{vrf}} {{net_ip}} {{net_mask}} {{next_hop}} ;; ~no ip route {{net_ip}} {{net_mask}} {{next_hop}} ;; [NX-OS] ~ip route {{dst_net}} {{next_hop}} ;; [ASA] ~route {{interface}} {{net_ip}} {{net_mask}} {{next_hop}}
+ar ~ip route {{dst_net}} {{next_hop}} ;; ~no ip route {{dst_net}} {{next_hop}} ;; ~ip route {{dst_net}} {{next_hop}} vrf {{vrf}}
+sp> Orchestrator: SD-WAN > Networking > Routing > Routes
+ve> Orchestrator: Configure > Edges > Device > Static Route Settings
+= pbr | Policy-based routing | route map policy route source routing steer
+fo> Network > Policy Routes
+fo diagnose firewall proute list ;; show router policy
+pa> Policies > Policy Based Forwarding
+pa show pbf rule all ;; show running pbf-policy ;; test pbf-policy-match from {{src_zone}} source {{src_ip}} destination {{dst_ip}} protocol 6 destination-port {{dst_port}}
+ju show configuration firewall family inet filter ;; show firewall ;; [SRX] show security advance-policy-based-routing statistics
+ci show route-map ;; show ip policy ;; show route-map {{policy_name}}
+ar show pbr ;; show pbr summary
+sp> Orchestrator: SD-WAN > Templates & Policies > Route Policies
+ve> Orchestrator: Configure > Edges > Business Policy
+= bgp
+ci show ip bgp summary ;; show bgp ipv4 unicast summary ;; show ip bgp neighbors {{peer_ip}} ;; show ip bgp neighbors {{peer_ip}} advertised-routes ;; show ip bgp neighbors {{peer_ip}} routes ;; show ip bgp {{prefix}} ;; show ip bgp vpnv4 vrf {{vrf}} summary ;; [NX-OS] show bgp ipv4 unicast summary vrf {{vrf}} ;; [IOS-XR] show bgp summary ;; [ASA] show bgp summary
+sp> Orchestrator: SD-WAN > Networking > Routing > BGP
+sp show bgp summary ;; show bgp neighbors
+ve> Orchestrator: Remote Diagnostics > Show BGP Summary, Show BGP Neighbor Details, Show BGP Table. Neighbour state: Monitor > Routing
+ve [Gateway] /opt/vc/bin/debug.py --bgp_view_summary ;; [Gateway] /opt/vc/bin/debug.py --bgp_view
+ju show bgp neighbor {{peer_ip}} | match "State|Error|Prefixes" ;; show bgp group ;; show route receive-protocol bgp {{peer_ip}} hidden ;; show route {{prefix}} detail
+pa show routing protocol bgp loc-rib ;; show routing protocol bgp rib-out ;; [Logical routers] show advanced-routing bgp summary logical-router {{vr}} ;; [Logical routers] show advanced-routing bgp peer status peer-name {{peer_name}} logical-router {{vr}}
+fo get router info bgp network ;; get router info bgp network {{prefix}} ;; get router info bgp neighbors {{peer_ip}} received-routes
+fo* "received-routes" only works when soft-reconfiguration is on for the neighbour. "routes" always works.
+ar show bgp ipv4 unicast ;; show bgp ipv4 unicast neighbors {{peer_ip}} advertised-routes ;; show bgp ipv4 unicast neighbors {{peer_ip}} routes ;; show bgp all-vrf all summary
+= bgpreset | Reset or refresh a BGP session | clear soft refresh bounce peer
+fo ~execute router clear bgp ip {{peer_ip}} soft in ;; ~execute router clear bgp ip {{peer_ip}} soft out ;; !execute router clear bgp ip {{peer_ip}}
+pa ~test routing bgp virtual-router {{vr}} refresh peer {{peer_name}} ;; !test routing bgp virtual-router {{vr}} restart peer {{peer_name}}
+ju ~clear bgp neighbor {{peer_ip}} soft-inbound ;; ~clear bgp neighbor {{peer_ip}} soft ;; !clear bgp neighbor {{peer_ip}}
+ci ~clear ip bgp {{peer_ip}} soft in ;; ~clear ip bgp {{peer_ip}} soft out ;; !clear ip bgp {{peer_ip}}
+ci* Never use "clear ip bgp *" on a production router. It drops every peer.
+ar ~clear bgp {{peer_ip}} soft in ;; ~clear bgp {{peer_ip}} soft out ;; !clear bgp {{peer_ip}}
+= bgpshut | Shut down a BGP peer | disable neighbour maintenance graceful
+fo !config router bgp\nconfig neighbor\nedit {{peer_ip}}\nset shutdown enable\nend\nend
+pa> Network > Virtual Routers > BGP > Peer Group > clear Enable on the peer, then Commit
+ju !deactivate protocols bgp group {{group}} neighbor {{peer_ip}} ;; ~activate protocols bgp group {{group}} neighbor {{peer_ip}}
+ci !router bgp {{local_as}}\n neighbor {{peer_ip}} shutdown ;; ~router bgp {{local_as}}\n no neighbor {{peer_ip}} shutdown
+ar !router bgp {{local_as}}\n neighbor {{peer_ip}} shutdown ;; ~router bgp {{local_as}}\n no neighbor {{peer_ip}} shutdown
+= bgpfilter | Route filters and policies | prefix list route map policy-statement community as-path
+fo show router prefix-list ;; show router route-map ;; show router community-list
+pa> Network > Virtual Routers > BGP > Import / Export
+pa show routing protocol bgp policy import ;; show routing protocol bgp policy export
+ju show policy ;; show configuration policy-options ;; test policy {{policy_name}} {{prefix}}
+ci show ip prefix-list ;; show route-map {{policy_name}} ;; show ip community-list ;; show ip as-path-access-list ;; show ip bgp regexp <regex>
+ar show ip prefix-list ;; show route-map ;; show ip aspath-list
+= ospf
+ci show ip ospf neighbor ;; show ip ospf neighbor detail ;; show ip ospf interface brief ;; show ip ospf interface {{interface}} ;; show ip ospf database ;; show ip ospf ;; show ip route ospf ;; !clear ip ospf process ;; [ASA] show ospf neighbor
+sp> Orchestrator: SD-WAN > Networking > Routing > OSPF
+ve> Orchestrator: Remote Diagnostics > Show OSPF Neighbors, Show OSPF Database, Show OSPF Route Table
+ju show ospf neighbor extensive ;; show ospf database ;; show ospf overview ;; show ospf interface {{interface}} detail ;; show route protocol ospf ;; !clear ospf neighbor {{peer_ip}}
+pa show routing protocol ospf interface ;; show routing protocol ospf lsdb ;; [Logical routers] show advanced-routing ospf neighbor
+fo get router info ospf database brief ;; get router info ospf status ;; get router info routing-table ospf ;; !execute router clear ospf process
+ar show ip ospf ;; show ip ospf lsdb ;; show ip ospf neighbors detail ;; show ip route ospf ;; !clear ip ospf neighbors
+= ospfstuck | OSPF neighbour stuck | exstart init mismatch adjacency not full
+fo diagnose ip router ospf all enable ;; diagnose ip router ospf level info ;; diagnose debug enable ;; diagnose debug reset
+ju show ospf statistics ;; show ospf interface {{interface}} detail ;; show log messages | match ospf
+ci show ip ospf interface {{interface}} ;; show ip ospf events ;; show interfaces {{interface}} | include MTU ;; debug ip ospf adj ;; undebug all
+ci* Init: hellos arrive one way only. ExStart: usually an MTU mismatch. 2-Way is normal between two DROTHERs.
+ar show ip ospf interface {{interface}} ;; show ip ospf statistics
+pa show routing protocol ospf dumplsdb ;; tail lines 100 mp-log routed.log
+= eigrp | EIGRP | cisco neighbors topology
+ci show ip eigrp neighbors ;; show ip eigrp topology ;; show ip eigrp topology all-links ;; show ip eigrp interfaces ;; show ip route eigrp ;; show ip protocols
+= isis | IS-IS | adjacency lsp database
+fo get router info isis neighbor
+ju show isis adjacency ;; show isis database ;; show isis interface ;; show isis route
+ci show isis neighbors ;; show isis database ;; show clns neighbors ;; show clns interface
+= mpls | MPLS, LDP and L3VPN | label vpnv4 pseudowire l2vpn rsvp lsp
+ju show ldp neighbor ;; show ldp session ;; show mpls lsp ;; show route table mpls.0 ;; show route table bgp.l3vpn.0 ;; show l2circuit connections ;; show vpls connections ;; ping mpls ldp {{dst_net}}
+ci show mpls ldp neighbor ;; show mpls interfaces ;; show mpls forwarding-table ;; show bgp vpnv4 unicast all summary ;; show mpls l2transport vc ;; show xconnect all ;; ping mpls ipv4 {{dst_net}}
+= vrrp | VRRP, HSRP and gateway redundancy | hsrp glbp virtual ip active standby master backup
+fo get router info vrrp ;; show system interface {{interface}}
+fo> Network > Interfaces > select > VRRP (CLI on some versions)
+ju show vrrp ;; show vrrp detail ;; show vrrp summary
+ci show standby brief ;; show standby ;; show vrrp brief ;; show glbp brief ;; [NX-OS] show hsrp brief
+ar show vrrp ;; show vrrp brief ;; show active-gateway
+sp> Orchestrator: SD-WAN > Networking > VRRP
+sp show vrrp
+ve> Orchestrator: Configure > Edges > Device > VRRP Settings, or High Availability
+= bfd | BFD | fast failure detection
+fo get router info bfd neighbor
+pa show routing bfd summary ;; show routing bfd details
+ju show bfd session ;; show bfd session address {{peer_ip}} extensive
+ci show bfd neighbors ;; show bfd neighbors details ;; [NX-OS] show bfd neighbors vrf {{vrf}}
+ar show bfd ;; show bfd all-vrfs
+ve> Orchestrator: Remote Diagnostics > Show BFD/BFDv6 Peer Status, Show BFD/BFDv6 Peer Counters
+= track | IP SLA and link monitoring | track health check probe object failover ping
+fo diagnose sys link-monitor status ;; diagnose sys sdwan health-check status
+fo> Network > SD-WAN > Performance SLAs
+pa show routing path-monitor ;; show high-availability path-monitoring
+ju show services rpm probe-results ;; [SRX] show services ip-monitoring status
+ci show ip sla summary ;; show ip sla statistics ;; show ip sla configuration ;; show track ;; show track brief ;; [ASA] show sla monitor operational-state ;; [ASA] show track
+ar show ip-sla ;; show ip-sla {{policy_name}} results
+sp> Orchestrator: Monitoring > Performance > IP SLA Summary
+= multicast | Multicast | igmp pim snooping group stream iptv
+fo get router info multicast pim sparse-mode neighbor ;; get router info multicast table ;; get router info multicast igmp groups
+pa show routing multicast fib ;; show routing multicast igmp membership ;; show routing multicast pim neighbor
+ju show pim neighbors ;; show pim join extensive ;; show multicast route ;; show igmp group ;; show igmp snooping membership
+ci show ip mroute ;; show ip pim neighbor ;; show ip pim rp mapping ;; show ip igmp groups ;; show ip igmp snooping groups
+ar show ip mroute ;; show ip pim neighbor ;; show ip igmp ;; show ip igmp snooping vlan {{vlan_id}}
+= ipv6 | IPv6 addresses, routes and neighbours | nd neighbor discovery v6
+fo diagnose ipv6 address list ;; get router info6 routing-table ;; diagnose ipv6 neighbor-cache list ;; execute ping6 {{dst_ip}}
+pa show neighbor interface all ;; show routing route afi ipv6 ;; ping inet6 yes host {{dst_ip}}
+ju show interfaces terse | match inet6 ;; show route table inet6.0 ;; show ipv6 neighbors ;; ping inet6 {{dst_ip}} count 5
+ci show ipv6 interface brief ;; show ipv6 route ;; show ipv6 neighbors ;; show bgp ipv6 unicast summary ;; ping ipv6 {{dst_ip}}
+ar show ipv6 interface brief ;; show ipv6 route ;; show ipv6 neighbors ;; ping6 {{dst_ip}}
+= arp
+ci show ip arp ;; show ip arp {{dst_ip}} ;; show arp ;; ~clear ip arp {{dst_ip}} ;; [ASA] show arp
+ve> Orchestrator: Remote Diagnostics > ARP Table Dump
+ve diag ARP_DUMP --count 10
+sp> Orchestrator: SD-WAN > Networking > Routing > ARP
+ju show arp interface {{interface}} ;; ~clear arp hostname {{dst_ip}}
+pa ~clear arp interface {{interface}} ;; ~test arp gratuitous ip {{src_ip}} interface {{interface}}
+fo diagnose ip arp list ;; ~execute clear system arp table
+ar show arp all-vrfs ;; ~clear arp
+
+## SD-WAN
+= sdwan | SD-WAN status, members and rules | overlay path selection sla link steering
+fo> Network > SD-WAN > SD-WAN Zones / Rules / Performance SLAs
+fo diagnose sys sdwan member ;; diagnose sys sdwan health-check ;; diagnose sys sdwan service4 ;; diagnose sys sdwan intf-sla-log {{interface}} ;; get router info routing-table all
+fo* Versions before 7.4 use "service" instead of "service4".
+pa> Panorama > SD-WAN > Monitoring
+pa show sdwan connection all ;; show sdwan path-monitor stats vif all ;; show sdwan rule vif sdwan.901 ;; show sdwan session distribution policy-name {{policy_name}}
+ci [SD-WAN edge] show sdwan control connections ;; [SD-WAN edge] show sdwan bfd sessions ;; [SD-WAN edge] show sdwan omp peers ;; [SD-WAN edge] show sdwan omp routes ;; [SD-WAN edge] show sdwan system status ;; [SD-WAN edge] show sdwan policy service-path vpn {{vrf_id}} interface {{interface}} source-ip {{src_ip}} dest-ip {{dst_ip}} protocol 6 all
+sp> Orchestrator: SD-WAN > Overlays > Business Intent Overlays. Health: Monitoring > Tunnel Health
+sp show overlay ;; show tunnel ;; show interfaces tunnel {{tunnel}} summary
+ve> Orchestrator: Monitor > Edges > select the edge > Links, Paths and QoE
+= tunnels | SD-WAN overlay tunnels and paths | overlay path down loss latency jitter
+fo diagnose sys sdwan health-check ;; get vpn ipsec tunnel summary
+sp> Orchestrator: SD-WAN > Networking > Tunnels. Trends: Monitoring > Tunnel Health
+sp show tunnel ;; show interfaces tunnel ;; show interfaces tunnel {{tunnel}} fastfail ;; show interfaces tunnel {{tunnel}} ipsec status
+sp* "show tunnel" and "show interfaces tunnel" give the same information.
+ve> Orchestrator: Monitor > Edges > Paths. Live state: Remote Diagnostics > List Paths
+ve [Gateway] /opt/vc/bin/debug.py --path ;; [Gateway] /opt/vc/bin/debug.py --peer
+ci [SD-WAN edge] show sdwan bfd sessions ;; [SD-WAN edge] show sdwan tunnel statistics ;; [SD-WAN edge] show sdwan app-route stats
+= wanlink | WAN links: speed, loss and quality | circuit isp provider bandwidth latency jitter qoe
+fo> Dashboard > Network > SD-WAN, and Network > SD-WAN > Performance SLAs
+fo diagnose sys sdwan intf-sla-log {{interface}}
+sp> Orchestrator: Monitoring > Tunnel Health (loss, latency, jitter) and Monitoring > Bandwidth
+ve> Orchestrator: Monitor > Edges > Links and QoE. Test: Remote Diagnostics > WAN Link Bandwidth Test
+ve* The bandwidth test loads the link, so avoid busy hours.
+ci show interfaces {{interface}} | include rate|load|drops ;; [SD-WAN edge] show sdwan app-route stats
+= edgeconn | Edge or appliance offline in the orchestrator | disconnected offline unreachable activation management
+fo diagnose fdsm central-mgmt-status ;; get system central-management ;; ~execute central-mgmt register-device <serial> <password>
+pa show panorama-status ;; show logging-status
+sp> Orchestrator: appliance tree shows the state. Check the port, DNS and default route on the mgmt or WAN side
+ve> Orchestrator: Monitor > Edges (status), then Monitor > Events for "Edge Down" and "Link dead"
+ve* Out of reach: open the local web page of the edge from the LAN. Check power, link LEDs, WAN IP and gateway.
+ci [SD-WAN edge] show sdwan control connections ;; [SD-WAN edge] show sdwan control connection-history ;; [SD-WAN edge] show sdwan control local-properties
+ar show aruba-central ;; [AOS-S] show aruba-central
+= activate | Activate or replace an SD-WAN device | rma zero touch new site activation key swap
+sp> Orchestrator: SD-WAN > Overlays > Discovery > Discovered Appliances. Replacement: Support > Technical Assistance > RMA
+ve> Orchestrator: Configure > Edges > select the edge > Overview > Request RMA Reactivation, then send the activation email
+ve* An edge keeps its configuration in Orchestrator, so the replacement gets it after activation.
+= overlaypol | SD-WAN business policy | application steering priority overlay template
+fo> Network > SD-WAN > SD-WAN Rules
+sp> Orchestrator: SD-WAN > Overlays > Business Intent Overlays
+ve> Orchestrator: Configure > Profiles or Edges > Business Policy
+ve* An edge override wins over the profile. Look for the override check box.
+ci [SD-WAN edge] show sdwan policy from-vsmart ;; [SD-WAN edge] show sdwan policy app-route-policy-filter
+
+## Security
+= policy
+ci show access-lists ;; show ip access-lists {{acl}} ;; show ip interface {{interface}} | include access list ;; [ASA] show access-list {{acl}} ;; [ASA] show running-config access-group ;; [ASA] packet-tracer input {{interface}} tcp {{src_ip}} 12345 {{dst_ip}} {{dst_port}} detailed
+ci* On ASA, packet-tracer is the best tool: it shows NAT, ACL and routing in one go.
+sp> Orchestrator: Security > Appliance Security (firewall policies). Drops: Monitoring > Security
+ve> Orchestrator: Configure > Edges > Firewall. Hits: Monitor > Firewall Logs
+ju [SRX] show security policies hit-count ;; [SRX] show security policies from-zone {{src_zone}} to-zone {{dst_zone}} ;; [EX/MX] show firewall filter {{policy_name}}
+pa show running security-policy ;; show rule-hit-count vsys vsys-name vsys1 rule-base security rules all
+fo show firewall policy ;; diagnose firewall iprope show 100004 {{policy_id}}
+fo* The second command shows hit counters for one policy number.
+ar show access-list ;; show access-list hitcounts ip {{acl}} interface {{interface}}
+= objects | Address and service objects | group network object fqdn
+fo> Policy & Objects > Addresses / Services
+fo show firewall address ;; show firewall addrgrp ;; diagnose firewall fqdn list-ip ;; show firewall address | grep -f {{search}}
+pa> Objects > Addresses / Address Groups / Services
+pa request system fqdn show ;; ~request system fqdn refresh ;; show object registered-ip all ;; show running security-policy | match {{search}}
+ju [SRX] show configuration security address-book ;; [SRX] show security dns-cache
+ci [ASA] show running-config object ;; [ASA] show running-config object-group ;; show object-group
+ve> Orchestrator: Configure > Object Groups
+= zones | Security zones | zone interface trust untrust
+fo> Network > Interfaces (zones are listed at the bottom)
+fo show system zone
+pa> Network > Zones
+pa show zone-protection ;; show interface logical
+ju [SRX] show security zones ;; [SRX] show security zones detail
+ci show zone security ;; show zone-pair security ;; [ASA] show nameif
+sp> Orchestrator: Security > Appliance Security > Firewall Zone Definition
+= nat
+ci show ip nat translations ;; show ip nat statistics ;; show ip nat translations | include {{inside_ip}} ;; !clear ip nat translation * ;; [ASA] show nat detail ;; [ASA] show xlate ;; [ASA] show running-config nat
+ve> Orchestrator: Remote Diagnostics > NAT Table Dump. Port forwarding: Configure > Edges > Firewall > Port Forwarding & 1:1 NAT
+sp> Orchestrator: SD-WAN > Networking > Branch NAT
+fo diagnose firewall ippool-all list ;; diagnose firewall ippool-all stats ;; get system session list | grep {{src_ip}} ;; diagnose firewall vip realserver list
+pa show running ippool ;; show running global-ippool ;; show session all filter nat both source {{src_ip}}
+ju [SRX] show security nat source pool all ;; [SRX] show security nat source summary ;; [SRX] show security flow session nat
+= session
+ci [ASA] show conn address {{src_ip}} ;; [ASA] show conn count ;; [ASA] show local-host {{src_ip}} ;; show ip cache flow ;; show flow monitor name {{policy_name}} cache
+sp show flow-debug
+ve> Orchestrator: Remote Diagnostics > List Active Flows. History: Monitor > Edges > Flows
+ju [SRX] show security flow session summary ;; [SRX] show security flow session session-identifier <id>
+fo diagnose sys session stat ;; diagnose sys session filter dport {{dst_port}} ;; get system session status
+pa show session info ;; show session all filter application {{app}} ;; show session all filter state discard
+= killsession | Clear a session or flow | kill reset flush connection stuck
+fo diagnose sys session filter clear ;; diagnose sys session filter src {{src_ip}} ;; diagnose sys session filter dst {{dst_ip}} ;; diagnose sys session filter ;; !diagnose sys session clear
+fo* Show the filter before you clear. With no filter, the last command drops every session.
+pa show session all filter source {{src_ip}} destination {{dst_ip}} ;; !clear session id <id> ;; !clear session all filter source {{src_ip}} destination {{dst_ip}}
+ju [SRX] !clear security flow session source-prefix {{src_ip}} destination-prefix {{dst_ip}}
+ci [ASA] !clear conn address {{src_ip}} ;; [ASA] !clear xlate local {{src_ip}} ;; ~clear ip nat translation inside {{public_ip}} {{inside_ip}}
+sp> Orchestrator: Monitoring > Bandwidth > Flows > select > Reset
+ve> Orchestrator: Remote Diagnostics > Flush Flows, with a source or destination IP
+= drop
+ci show interfaces {{interface}} | include drops ;; show access-lists | include deny ;; [IOS-XE] show platform hardware qfp active statistics drop ;; [ASA] show asp drop ;; [ASA] capture CAP type asp-drop all ;; [ASA] show capture CAP ;; [ASA] no capture CAP
+ve> Orchestrator: Monitor > Firewall Logs, and Remote Diagnostics > List Active Flows
+fo diagnose debug flow filter saddr {{src_ip}} ;; diagnose debug flow filter clear
+pa show counter global filter severity drop delta yes ;; show session id <id> | match "end-reason|tracker"
+ju [SRX] show security flow statistics ;; [SRX] show security screen statistics zone {{src_zone}} ;; [EX/MX] show pfe statistics traffic ;; [SRX] monitor security packet-drop
+ar show copp-policy statistics ;; show interface {{interface}} | include drop
+= pcap
+ci [IOS-XE] monitor capture CAP interface {{interface}} both match ipv4 host {{src_ip}} host {{dst_ip}} ;; [IOS-XE] monitor capture CAP start ;; [IOS-XE] monitor capture CAP stop ;; [IOS-XE] show monitor capture CAP buffer brief ;; [IOS-XE] monitor capture CAP export flash:cap.pcap ;; [IOS-XE] no monitor capture CAP ;; [NX-OS] ethanalyzer local interface inband limit-captured-frames 50 ;; [ASA] capture CAP interface {{interface}} match ip host {{src_ip}} host {{dst_ip}} ;; [ASA] show capture CAP ;; [ASA] no capture CAP
+sp> Orchestrator: select 1 to 5 appliances > Support > Technical Assistance > Packet Capture
+sp tcpdump -nni {{interface}} host {{dst_ip}}
+ve> Orchestrator: Diagnostics > Diagnostic Bundles > Request PCAP Bundle
+ve tcpdump -nnpi {{interface}} -c 10 ;; pcap -nnpi {{interface}} -c 10
+ju monitor traffic interface {{interface}} no-resolve write-file /var/tmp/cap.pcap ;; monitor traffic read-file /var/tmp/cap.pcap no-resolve
+fo diagnose sniffer packet any 'host {{dst_ip}} and port {{dst_port}}' 4 0 l ;; diagnose sniffer packet any 'host {{dst_ip}}' 6 0 l
+fo* Level 6 includes the full packet, for conversion to pcap. Press Ctrl+C to stop.
+pa debug dataplane packet-diag show setting ;; ~debug dataplane packet-diag clear all ;; ~debug dataplane packet-diag set filter match source {{src_ip}} destination {{dst_ip}} ;; ~debug dataplane packet-diag set filter on ;; ~debug dataplane packet-diag set capture stage drop file drop.pcap ;; ~debug dataplane packet-diag set capture on ;; ~debug dataplane packet-diag set capture off
+ar ~diagnostics ;; diag utilities tcpdump command host {{dst_ip}}
+ar* The AOS-CX tcpdump sees traffic of the switch itself, not transit traffic.
+= utm | Web filter, IPS and antivirus | security profile threat blocked category url application control
+fo> Security Profiles, and Log & Report > Security Events
+fo diagnose test application urlfilter 1 ;; diagnose ips anomaly list ;; get system fortiguard ;; diagnose debug rating ;; ~execute update-now
+pa> Monitor > Logs > Threat / URL Filtering
+pa test url {{url}} ;; test url-info-cloud {{url}} ;; show system setting url-database ;; show url-cloud status ;; ~request content upgrade check ;; request anti-virus upgrade info
+ju [SRX] show security utm web-filtering status ;; [SRX] show security utm web-filtering statistics ;; [SRX] show security idp status ;; [SRX] show services application-identification version
+ci [ASA] show service-policy ;; show utd engine standard status
+sp> Orchestrator: Security > Appliance Security > IDS/IPS
+ve> Orchestrator: Configure > Security Services, and Monitor > Security Overview
+= signatures | Signature and content updates | dynamic update threat database version fortiguard
+fo diagnose autoupdate versions ;; diagnose autoupdate status ;; ~execute update-now
+pa> Device > Dynamic Updates
+pa show system info | match version ;; request content upgrade info ;; ~request content upgrade download latest ;; ~request content upgrade install version latest
+ju [SRX] show security idp security-package-version ;; [SRX] ~request security idp security-package download ;; [SRX] ~request services application-identification download
+= ssl | SSL inspection and certificates | decryption certificate expiry tls https cert
+fo> System > Certificates, and Security Profiles > SSL/SSH Inspection
+fo get vpn certificate local details ;; get vpn certificate ca ;; diagnose sys session stat
+pa> Device > Certificate Management > Certificates. Policies > Decryption
+pa show sslmgr-store config-certificate-info ;; show system setting ssl-decrypt certificate-cache ;; show counter global filter category proxy delta yes ;; show session all filter ssl-decrypt yes
+ju show security pki local-certificate ;; show security pki ca-certificate ;; [SRX] show services ssl proxy statistics
+ci show crypto pki certificates ;; show crypto pki trustpoints status ;; [ASA] show crypto ca certificates ;; [ASA] show ssl
+ar show crypto pki certificate ;; show crypto pki ta-profile
+= userid | User identity on the firewall | user-id fsso ldap active directory group mapping
+fo> Dashboard > Users & Devices > Firewall Users
+fo diagnose debug authd fsso list ;; diagnose debug authd fsso server-status ;; diagnose firewall auth list ;; ~diagnose debug authd fsso refresh-logons
+pa> Monitor > User-ID, and Device > User Identification
+pa show user ip-user-mapping all ;; show user ip-user-mapping ip {{src_ip}} ;; show user group list ;; show user group name "{{group}}" ;; show user user-id-agent state all ;; ~clear user-cache ip {{src_ip}} ;; ~debug user-id refresh group-mapping all
+ju [SRX] show services user-identification authentication-table authentication-source all
+ci [ASA] show user-identity user all ;; [ASA] show uauth
+= aaa | RADIUS, TACACS+ and LDAP login | authentication admin login server test
+fo> User & Authentication > LDAP / RADIUS Servers (Test Connectivity)
+fo diagnose test authserver ldap {{server_name}} {{user}} <password> ;; diagnose test authserver radius {{server_name}} mschap2 {{user}} <password> ;; diagnose debug application fnbamd -1 ;; diagnose debug enable ;; diagnose debug reset
+pa> Device > Server Profiles, and Device > Authentication Profile
+pa test authentication authentication-profile {{policy_name}} username {{user}} password ;; tail lines 50 mp-log authd.log
+ju show configuration system radius-server ;; show configuration system tacplus-server ;; show network-access aaa statistics radius ;; show log messages | match "login|auth"
+ci show aaa servers ;; show tacacs ;; show radius server-group all ;; test aaa group radius {{user}} <password> new-code ;; [ASA] test aaa-server authentication {{server_name}} host {{server_ip}} username {{user}} password <password>
+ar show aaa authentication ;; show aaa server-groups ;; show radius-server ;; show tacacs-server ;; show radius-server detail
+ar* Keep a local admin session open while you change AAA. It is easy to lock yourself out.
+= mgmtaccess | Management access: SSH, HTTPS and allowed IPs | trusted host admin access permitted lockout
+fo> System > Administrators (trusted hosts), Network > Interfaces (administrative access)
+fo show system interface {{interface}} ;; show system admin ;; get system global | grep admin
+pa> Device > Setup > Interfaces > Management, Network > Interface Mgmt profiles
+pa show interface management ;; show config running | match permitted-ip
+ju show configuration system services ;; show configuration interfaces lo0 ;; [SRX] show configuration security zones | display set | match host-inbound
+ci show ip ssh ;; show ssh ;; show line ;; show running-config | section line vty ;; show ip http server status ;; [ASA] show running-config ssh
+ar show ssh server all-vrfs ;; show https-server
+= dos | Attacks and connection floods | ddos syn flood scan screen anomaly
+fo> Policy & Objects > IPv4 DoS Policy
+fo diagnose ips anomaly list ;; show firewall DoS-policy ;; diagnose sys session full-stat
+pa show counter global filter category flow aspect dos delta yes ;; show dos-protection rule {{policy_name}} statistics ;; show zone-protection zone {{src_zone}} ;; show session info
+ju [SRX] show security screen statistics zone {{src_zone}} ;; [SRX] show security screen ids-option {{policy_name}} ;; [SRX] show security flow session summary ;; show ddos-protection protocols violations
+ci [ASA] show threat-detection rate ;; [ASA] show conn count ;; show policy-map control-plane
+
+## VPN
+= vpn
+ci show crypto ikev2 sa ;; show crypto ikev2 sa detailed ;; show crypto isakmp sa ;; show crypto ipsec sa peer {{peer_ip}} ;; show crypto session detail ;; show interfaces tunnel {{tunnel}} ;; [ASA] show vpn-sessiondb l2l ;; [ASA] show crypto ikev2 sa ;; [ASA] show crypto ipsec sa peer {{peer_ip}}
+ci* Look at "pkts encaps" and "pkts decaps". Only encaps rising means the other side is not answering.
+ve> Orchestrator: Monitor > Network Services (Non SD-WAN Destinations). Test: Remote Diagnostics > VPN Test
+ve [Gateway] /opt/vc/bin/debug.py --ike_sa
+ju [SRX] show security ike security-associations {{peer_ip}} detail ;; [SRX] show security ipsec statistics ;; [SRX] show security ipsec security-associations detail
+pa show vpn tunnel name {{tunnel}} ;; show vpn flow name {{tunnel}} ;; show vpn gateway ;; show running tunnel flow info
+fo get vpn ipsec tunnel details ;; diagnose vpn ike status ;; diagnose vpn ipsec status ;; show vpn ipsec phase1-interface {{tunnel}} ;; show vpn ipsec phase2-interface
+= vpnup
+ci !clear crypto session remote {{peer_ip}} ;; !clear crypto ikev2 sa remote {{peer_ip}} ;; [ASA] !clear crypto ipsec sa peer {{peer_ip}} ;; [ASA] !vpn-sessiondb logoff tunnel-group {{peer_ip}}
+ju [SRX] !clear security ipsec security-associations
+ju* The IPsec command without an index clears every tunnel. Use the index from the show command.
+fo !diagnose vpn tunnel down {{tunnel}} ;; ~diagnose vpn tunnel up {{tunnel}} ;; !diagnose vpn tunnel flush {{tunnel}}
+= vpndbg
+ci debug crypto condition peer ipv4 {{peer_ip}} ;; debug crypto ikev2 ;; debug crypto isakmp ;; debug crypto ipsec ;; undebug all ;; [ASA] debug crypto condition peer {{peer_ip}} ;; [ASA] debug crypto ikev2 protocol 127 ;; [ASA] undebug all
+ci* Set the condition first so you only see one peer. Always finish with "undebug all".
+ju [SRX] show security ike active-peer ;; [SRX] ~request security ike debug-enable local {{src_ip}} remote {{peer_ip}} ;; [SRX] ~request security ike debug-disable ;; [SRX] show security ipsec inactive-tunnels detail
+pa ~debug ike gateway {{gateway}} on debug ;; ~debug ike gateway {{gateway}} off ;; less mp-log ikemgr.log ;; show log system subtype equal vpn direction equal backward
+= ravpn | Remote access VPN users | sslvpn globalprotect anyconnect client dial-up forticlient
+fo> Dashboard > Network > SSL-VPN or IPsec, and VPN settings
+fo get vpn ssl monitor ;; execute vpn sslvpn list ;; !execute vpn sslvpn del-tunnel <index> ;; diagnose debug application sslvpn -1 ;; diagnose debug enable ;; diagnose debug reset
+fo* Newer versions drop SSL VPN tunnel mode in favour of IPsec. Check the release notes before an upgrade.
+pa> Network > GlobalProtect > Gateways > Remote Users
+pa show global-protect-gateway current-user ;; show global-protect-gateway statistics ;; show global-protect-gateway previous-user ;; !request global-protect-gateway client-logout gateway {{gateway}} user {{user}} reason force-logout ;; tail lines 100 mp-log authd.log
+ju [SRX] show security dynamic-vpn users ;; [SRX] show security ike active-peer
+ci [ASA] show vpn-sessiondb anyconnect ;; [ASA] show vpn-sessiondb summary ;; [ASA] show vpn-sessiondb detail anyconnect filter name {{user}} ;; [ASA] !vpn-sessiondb logoff name {{user}} ;; show crypto session
+= gre | GRE tunnels | tunnel interface keepalive
+fo show system gre-tunnel ;; diagnose sys gre list
+pa show interface {{tunnel}} ;; show running tunnel flow all
+ju show interfaces gr-0/0/0 ;; show interfaces gr-0/0/0 terse
+ci show interfaces tunnel {{tunnel}} ;; show ip interface brief | include Tunnel ;; show dmvpn ;; show ip nhrp ;; show dmvpn detail
+ar show interface tunnel {{tunnel}}
+
+## High availability
+= ha
+ci [ASA] show failover ;; [ASA] show failover state ;; [ASA] show failover history ;; show redundancy ;; show redundancy states ;; [NX-OS] show system redundancy status
+sp> Orchestrator: EdgeHA pairs show in the appliance tree and SD-WAN > Networking > Deployment
+ve> Orchestrator: Monitor > Edges (HA column), Configure > Edges > Device > High Availability
+ju [SRX] show chassis cluster interfaces ;; [SRX] show chassis cluster statistics ;; [SRX] show chassis cluster information ;; show system switchover
+pa show high-availability interface ha1 ;; show high-availability state-synchronization ;; show high-availability transitions ;; ~request high-availability sync-to-remote running-config
+fo diagnose sys ha status ;; diagnose sys ha history read ;; get system ha ;; execute ha manage <id> {{user}} ;; ~execute ha synchronize start
+fo* "execute ha manage" logs in to the other cluster member.
+= failover
+ci [ASA] !no failover active ;; [ASA] !failover active ;; !redundancy force-switchover ;; [NX-OS] !system switchover
+ve> Orchestrator: Diagnostics > Remote Actions > Force HA Failover
+ar !redundancy switchover
+ar* AOS-CX models with two management modules only.
+fo !execute ha failover set 1 ;; ~execute ha failover unset 1 ;; execute ha failover status
+fo* "execute ha failover set" keeps the unit in failover until you unset it.
+= hasync | HA members out of sync | checksum mismatch configuration synchronize
+fo diagnose sys ha checksum show ;; diagnose sys ha checksum cluster ;; ~diagnose sys ha checksum recalculate ;; ~execute ha synchronize start ;; diagnose debug application hasync -1
+pa> Dashboard > High Availability > Sync to peer
+pa show high-availability state | match -i sync ;; ~request high-availability sync-to-remote running-config ;; show jobs all
+ju [SRX] show chassis cluster information configuration-synchronization ;; [SRX] show chassis cluster status ;; ~commit synchronize
+ci [ASA] ~write standby ;; [ASA] show failover config-sync status ;; show redundancy config-sync failures mcl
+ar show vsx config-consistency ;; show vsx status config-sync ;; show running-config vsx-sync peer-diff
+
+## Services
+= ping
+ci ping {{dst_ip}} source {{src_ip}} repeat 20 ;; ping {{dst_ip}} source {{interface}} ;; traceroute {{dst_ip}} source {{src_ip}} ;; [NX-OS] ping {{dst_ip}} source {{src_ip}} ;; [ASA] ping {{interface}} {{dst_ip}} ;; [ASA] ping tcp {{dst_ip}} {{dst_port}}
+sp ping {{dst_ip}} ;; traceroute {{dst_ip}}
+ve> Orchestrator: Remote Diagnostics > Ping Test and Traceroute
+ve ping {{dst_ip}}
+ju ping {{dst_ip}} source {{src_ip}} rapid count 100 ;; ping {{dst_ip}} interface {{interface}} count 5
+fo execute ping-options repeat-count 20 ;; execute ping-options view-settings ;; execute ping-options reset ;; execute ping-options interface {{interface}}
+= tcptest | Test a TCP port | telnet port open reachable service check
+fo execute telnet {{dst_ip}} {{dst_port}} ;; execute ssh {{user}}@{{dst_ip}} {{dst_port}}
+pa ssh host {{user}}@{{dst_ip}} port {{dst_port}}
+pa* There is no plain port test. Use the traffic log and policy match for transit traffic.
+ju telnet {{dst_ip}} port {{dst_port}} source {{src_ip}}
+ci telnet {{dst_ip}} {{dst_port}} /source-interface {{interface}} ;; telnet {{dst_ip}} {{dst_port}} /vrf {{vrf}} ;; [ASA] ping tcp {{dst_ip}} {{dst_port}}
+= dhcp | DHCP leases and relay | dhcp server lease scope helper address conflict
+fo> Dashboard > Network > DHCP. Server: Network > Interfaces > select > DHCP Server
+fo execute dhcp lease-list {{interface}} ;; show system dhcp server ;; ~execute dhcp lease-clear {{dst_ip}} ;; diagnose debug application dhcps -1 ;; diagnose debug enable ;; diagnose debug reset
+pa> Network > DHCP > DHCP Server / DHCP Relay
+pa show dhcp server lease interface all ;; show dhcp server settings all ;; ~clear dhcp lease interface {{interface}} ip {{dst_ip}}
+ju show dhcp server binding ;; show dhcp server statistics ;; show dhcp relay binding ;; show dhcp relay statistics ;; ~clear dhcp server binding {{dst_ip}} ;; show dhcp-security binding
+ci show ip dhcp binding ;; show ip dhcp pool ;; show ip dhcp conflict ;; show ip dhcp snooping binding ;; show ip helper-address ;; ~clear ip dhcp binding {{dst_ip}} ;; [ASA] show dhcpd binding
+ar show dhcp-server leases all-vrfs ;; show ip helper-address ;; show dhcp-relay ;; show dhcpv4-snooping binding
+sp> Orchestrator: SD-WAN > Networking > DHCP leases and DHCP server defaults
+ve> Orchestrator: Configure > Edges > Device > VLAN > select > DHCP. Clients: Remote Diagnostics > List Clients
+= dns | DNS on the device | resolve name server lookup
+fo> Network > DNS
+fo execute ping {{hostname}} ;; diagnose test application dnsproxy 2 ;; diagnose test application dnsproxy 3 ;; ~diagnose test application dnsproxy 1 ;; show system dns
+fo* dnsproxy 1 clears the cache, 2 shows statistics, 3 shows the settings.
+pa> Device > Setup > Services, and Network > DNS Proxy
+pa show dns-proxy cache all ;; show dns-proxy statistics all ;; ping host {{hostname}} ;; ~clear dns-proxy cache all
+ju show host {{hostname}} ;; show configuration system name-server
+ci show hosts ;; ping {{hostname}} ;; show running-config | include name-server|domain ;; [ASA] show dns
+ar show domain-name ;; show ip dns
+ve> Orchestrator: Remote Diagnostics > DNS Test. Settings: Device > DNS Settings
+= qos | QoS, shaping and queue drops | bandwidth shaper priority voice queue policing
+fo> Policy & Objects > Traffic Shaping
+fo diagnose firewall shaper traffic-shaper list ;; diagnose firewall shaper per-ip-shaper list ;; diagnose netlink interface list {{interface}}
+pa> Network > QoS > Statistics, and Policies > QoS
+pa show qos interface {{interface}} counter ;; show qos interface {{interface}} throughput 0
+ju show class-of-service interface {{interface}} ;; show interfaces queue {{interface}} ;; show interfaces {{interface}} extensive | find "Queue counters" ;; show policer
+ci show policy-map interface {{interface}} ;; show policy-map ;; show class-map ;; show queueing interface {{interface}} ;; show mls qos interface {{interface}} statistics ;; [NX-OS] show queuing interface {{interface}} ;; [ASA] show service-policy police
+ar show qos trust ;; show qos queue-profile ;; show interface {{interface}} queues ;; show qos schedule-profile
+sp> Orchestrator: SD-WAN > Templates & Policies > Shaper
+ve> Orchestrator: Configure > Edges > Business Policy (priority, rate limit). Use: Monitor > QoS or Priorities
+= toptalkers | Top talkers and bandwidth use | netflow who is using traffic usage heavy
+fo> Dashboard > FortiView Sources / Destinations / Applications
+fo diagnose sys session full-stat ;; diagnose netlink interface list {{interface}}
+pa> ACC, and Monitor > App Scope
+pa show session all filter min-kb 10000 ;; show running resource-monitor ingress-backlogs
+ju monitor interface traffic ;; [SRX] show security flow session summary ;; [SRX] show services application-identification statistics applications
+ci show ip flow top-talkers ;; show flow monitor {{policy_name}} cache sort highest counter bytes top 10 ;; show ip nbar protocol-discovery top-n 10 ;; show interfaces | include is up|rate
+ar show interface statistics ;; show sflow
+sp> Orchestrator: Monitoring > Bandwidth > Top Talkers, Applications, Ports
+ve> Orchestrator: Monitor > Edges > Applications, Sources and Destinations
+= wifi
+ci [WLC] show ap summary ;; [WLC] show wireless client summary ;; [WLC] show wireless client mac-address {{mac}} detail ;; [WLC] show wlan summary ;; [WLC] show ap name {{hostname}} config general
+ju> Mist cloud: Access Points and Clients
+fo diagnose wireless-controller wlac -c wtp ;; diagnose wireless-controller wlac -d sta online ;; get wireless-controller wtp-status
+fo> Dashboard > WiFi. SSIDs: WiFi & Switch Controller > SSIDs
+ar [AOS 8] show ap essid ;; [AOS 8] show ap association ;; [AOS 8] show ap radio-summary ;; [AOS 8] show station-table mac {{mac}} ;; [AOS 8] show user-table mac {{mac}} ;; [AOS 8] show datapath session table {{src_ip}} ;; [AOS 8] show auth-tracebuf mac {{mac}} count 50 ;; [Instant] show aps ;; [Instant] show clients ;; [Instant] show ap bss-table
+ve> Orchestrator: Configure > Edges > Device > Wi-Fi Radio Settings, and the WLAN interfaces
+= clientfind | Find where a client is connected | locate user device ip mac port trace
+fo diagnose ip arp list | grep {{src_ip}} ;; diagnose user-device-store device memory list ;; diagnose netlink brctl name host <switch>
+fo> Dashboard > Users & Devices > Device Inventory
+pa show arp all | match {{src_ip}} ;; show mac all | match {{mac}}
+ju show arp no-resolve | match {{src_ip}} ;; show ethernet-switching table | match {{mac}} ;; show lldp neighbors
+ci show ip arp {{src_ip}} ;; show mac address-table address {{mac}} ;; show cdp neighbors ;; show device-tracking database
+ci* First IP to MAC on the gateway, then MAC to port on the switch. If the port leads to another switch, repeat there.
+ar show arp | include {{src_ip}} ;; show mac-address-table address {{mac}} ;; show lldp neighbor-info
+ve> Orchestrator: Remote Diagnostics > List Clients
+= vsys | Virtual systems and contexts | vdom vsys context logical system tenant
+fo> System > VDOM
+fo config vdom\nedit {{vdom}} ;; config global ;; diagnose sys vd list ;; sudo {{vdom}} get system status
+pa> Device > Virtual Systems
+pa show system info | match multi-vsys ;; ~set system setting target-vsys {{vdom}} ;; ~set system setting target-vsys none
+ju [SRX] show system security-profile all-resource ;; [SRX] ~set cli logical-system {{vdom}} ;; [SRX] ~clear cli logical-system
+ci [ASA] show context ;; [ASA] changeto context {{vdom}} ;; [ASA] changeto system ;; [NX-OS] show vdc
+= clitips | Useful CLI tricks | pager paging terminal length filter no more output
+fo ~config system console\nset output standard\nend ;; get system status | grep Version ;; diagnose debug reset
+pa ~set cli pager off ;; ~set cli config-output-format set ;; ~set cli scripting-mode on ;; find command keyword {{search}}
+pa* "find command keyword" lists every command that contains a word. Good when you half remember one.
+ju set cli screen-length 0 ;; show configuration | display set ;; show interfaces terse | match up ;; help apropos {{search}} ;; show log messages | last 20 ;; show system uptime | refresh 5
+ci terminal length 0 ;; show running-config | include {{search}} ;; show running-config | begin {{search}} ;; do show ip interface brief ;; show parser dump exec | include {{search}} ;; [ASA] terminal pager 0
+ar no page ;; show running-config | begin 20 {{search}} ;; list | include {{search}} ;; repeat
+sp* Type ? after a word to see what comes next. Enter "enable" first, then "configure terminal" to change settings.
+ve debug -h ;; diag -h ;; seainfo
+ve* The options depend on the release and on your access level, so start with -h.
+
+## Not confirmed
+// Commands that could not be found in the vendor's public documentation (checked December 2026).
+// The app marks them. Write them exactly as above, or a whole platform in [brackets]. Remove a line once you have seen it work.
+?fo fnsysctl ifconfig {{interface}} ;; fnsysctl killall httpsd ;; sudo {{vdom}} get system status
+?pa show user group list
+?ju show forwarding-options analyzer ;; [SRX] show chassis cluster information configuration-synchronization
+?ci configure terminal revert timer 10
+?ci [IOS-XR] ;; show switch virtual ;; show ip helper-address ;; show ip flow top-talkers ;; show utd engine standard status ;; [ASA] debug crypto ikev2 protocol 127
+?ci [NX-OS] ethanalyzer local interface inband limit-captured-frames 50 ;; [NX-OS] system switchover ;; [NX-OS] rollback running-config checkpoint {{backup_name}} ;; [NX-OS] tac-pac bootflash:
+?ar [AOS-S] ;; [AOS 8] ;; [Instant] ;; show ap database ;; show ap active ;; show user-table
+?ar show ip fib ;; show bgp all-vrf all summary ;; show arp all-vrfs ;; diagnostics ;; show access-list ;; show access-list hitcounts ip {{acl}} interface {{interface}} ;; show copp-policy statistics
+?ar show logging -r -n 50 ;; show clock ;; show ip interface brief ;; show ip mroute ;; show ip pim neighbor ;; show ipv6 interface brief ;; show https-server ;; clear bgp {{peer_ip}} soft out
+?ar no page ;; show running-config | begin 20 {{search}} ;; list | include {{search}} ;; repeat

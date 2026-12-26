@@ -1,0 +1,62 @@
+### HOST
+kvm-demo-01
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda2        98G   20G   73G  22% /
+/dev/sdb1       450G  409G   41G  91% /data
+### VMS
+ Id   Name         State
+-----------------------------
+ 1    fgt-edge     running
+ 2    ec-sdwan     running
+ -    old-router   shut off
+
+### VM fgt-edge
+Id:             1
+Name:           fgt-edge
+State:          running
+CPU(s):         4
+Max memory:     8388608 KiB
+Used memory:    8388608 KiB
+Autostart:      enable
+
+ Interface   Type     Source   Model    MAC
+-------------------------------------------------------
+ vnet0       bridge   br-wan   virtio   52:54:00:aa:00:01
+ vnet1       bridge   br-lan   virtio   52:54:00:aa:00:02
+
+ Target   Source
+------------------------------
+ vda      /data/vm/fgt.qcow2
+
+### VM ec-sdwan
+Name:           ec-sdwan
+State:          running
+CPU(s):         4
+Max memory:     8388608 KiB
+Autostart:      enable
+ Interface   Type     Source   Model    MAC
+-------------------------------------------------------
+ vnet2       bridge   br-wan   virtio   52:54:00:bb:00:01
+ -           hostdev  -        -        52:54:00:bb:00:02
+
+ Target   Source
+------------------------------
+ vda      /data/vm/ec.qcow2
+
+### VM old-router
+Name:           old-router
+State:          shut off
+CPU(s):         2
+Max memory:     4194304 KiB
+Autostart:      disable
+### BRIDGE
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 master br-wan state forwarding priority 32 cost 4
+7: eth1.200@eth1: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 master br-lan state disabled priority 32 cost 100
+9: vnet0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 master br-wan state forwarding priority 32 cost 100
+### LINK
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP>
+eth0             UP             3c:ec:ef:00:00:01 <BROADCAST,MULTICAST,UP,LOWER_UP>
+eth1             DOWN           3c:ec:ef:00:00:02 <NO-CARRIER,BROADCAST,MULTICAST,UP>
+eth1.200@eth1    LOWERLAYERDOWN 3c:ec:ef:00:00:02 <NO-CARRIER,BROADCAST,MULTICAST,UP>
+br-wan           UP             3c:ec:ef:00:00:01 <BROADCAST,MULTICAST,UP,LOWER_UP>
+### END

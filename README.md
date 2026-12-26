@@ -1,0 +1,62 @@
+# Cutover
+
+An offline toolkit for network changes, in one HTML file. Nothing to install.
+
+**Use it:** download `cutover.html` from the latest release on GitHub (or take `dist/cutover.html`) and open it in Edge or Chrome.
+
+- The notebook is encrypted in the browser with your password. There is no password reset.
+- Clearing browser data deletes the notebook. Set a backup file in Settings.
+- To update, replace the HTML file. The notebook stays, as long as you use the same browser.
+- Never commit a backup file or customer data to this repository.
+
+**Check commands before you use them.** Menu names and syntax differ between versions, and customised KVM hosts can behave differently.
+
+## Update the knowledge
+**In the app, without a build:** open *Knowledge*.
+
+- Fill in the form for one command or one error message, or paste several entries as text.
+- *Change* on a command, or *Change this* on a decoded message, opens the built-in entry. Your version replaces it. Delete yours and the built-in one is back.
+- *Let Claude write it* copies a request. Paste the answer into the field; every line is checked before you save.
+- *Save mine as a file* and *Open a file* move your entries to another computer or a colleague.
+
+Your entries are in the encrypted notebook. They stay when you replace the HTML file.
+
+**For everyone who gets the file:** put an exported file in `src/packs/` and build. A mistake in it stops the build with the reason.
+
+The code is in `src/kb.js`. It uses the formats of `src/library.txt` and `src/errors.txt`.
+
+## Harder requests
+Paste the whole ticket. Cutover picks out the known tasks, asks for what is missing and shows what it did not understand. For the rest, use *Work it out with Claude* on the Request tab: it removes client details, and turns the answer into your plan.
+
+## Build
+- `node build.mjs` makes `dist/cutover.html`
+- `./mac/build.sh` also makes `dist/Cutover.app`
+- `node --test test/` runs the tests
+
+Specific questions ("Which VRF is this interface in?") are in `src/questions.txt`, in the same format. Add a line there when the search misses something. The check packs are in `src/checks.js`: `PACKS` lists the commands per device, and `R` reads their output. The sample output in `test/checks.test.js` follows the documentation, not a real device, so replace it with real output when you have some.
+
+Most commands are in `src/library.txt`, one short line each; the top of the file explains the format. The commands were checked against the vendors' public documentation in December 2026, not on real devices. Those that could not be found there are listed at the end of the file and marked "Not confirmed" in the app. The first commands, guides, recipes, ticket keywords and bulk templates are in `src/data.js`.
+
+The config review is in `src/review.js`. `reviewConfig` reads the config, lists the findings (`stop`, `check`, `note`) and drafts the undo. The rule for the undo: a line is only written when it is certain, and everything else goes to "only if new" or "write these down". `test/review.test.js` applies hundreds of random changes and their undo to simple models of Juniper, Palo Alto, FortiGate and Cisco, and checks that the config comes back. These are models, not real devices.
+
+The error decoder reads its messages from `src/errors.txt` (the format is at the top of the file) and `src/decode.js` finds them. To teach it a new message, add a block with an example line. The test checks that every example finds its own block. A `?` after the vendor means the exact text was not found in the vendor documentation.
+
+## VPN builder
+
+`src/vpn.js` builds an IKEv2 tunnel for FortiGate, Palo Alto, Juniper SRX, Cisco IOS-XE and Cisco ASA, for one end or both, with several networks per side. To add a vendor, add its default names to `VPN_V`, its field checks to `vpnDevCheck` and its config to `VPN_MAKE`. `test/vpn.test.js` reads the settings back out of both configs and compares them for every vendor pair, so add a reader to `READ` as well.
+
+## Scrolling
+
+Only `.page` scrolls. `paint()` in `src/app.js` keeps that element when the page changes, because a rebuilt one loses the soft edge bounce in the Mac app.
+
+## Translator
+
+Paste a FortiGate, Palo Alto, Juniper, Cisco IOS, Cisco ASA or Aruba CX config and get it for another of these vendors.
+
+- `src/translate.js` reads each vendor into one common model. `src/translate-write.js` writes that model for the new vendor.
+- Translated: interfaces, VLANs, addresses, services, static routes, firewall rules and access lists.
+- Listed for you instead: NAT, VPN, dynamic routing, management access, security profiles, IPv6 and anything it does not recognise.
+- A rule it cannot express exactly is never written in a looser form. It shows as "Fix first".
+- Firewall rules are not written to routers or switches, because access lists there do not let answers back in.
+- After every translation the new config is read back and compared with the original. A difference shows as "Fix first".
+- Samples for the tests are in `test/translate.samples.js`. They are made up, and nothing was tested on real devices.
