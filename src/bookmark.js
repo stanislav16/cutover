@@ -14,7 +14,7 @@ function snCopy() {
     return put(o.join('\n'));
   }
   // Workspace. People, states and the reply boxes are left out.
-  const SKIP = /^(work notes|(additional )?comments.*|to|cc|bcc|from|subject|search.*|filter.*|is spotlight|spotlight.*|channel|escalation.*|customer selected form|e-?mail.*|.*contact.*|.*assign.*|state|priority|opened.*|closed.*|resol.*|actual.*|billing.*|case type|font.*|.*watch ?list.*)$/i;
+  const SKIP = /^(work notes|(additional )?comments.*|to|cc|bcc|from|subject|search.*|filter.*|is spotlight|spotlight.*|channel|escalation.*|customer selected form|e-?mail.*|.*contact.*|.*assign.*|(sub-? ?)?state|priority|opened.*|closed.*|resol.*|actual.*|billing.*|case type|font.*|.*watch ?list.*)$/i;
   const found = new Map(), clean = s => String(s == null ? '' : s).replace(/\s*\*\s*$/, '').replace(/^\s*\*\s*/, '').trim(), seen = e => e.getClientRects().length > 0;
   const add = (l, v, rank) => { l = clean(l).replace(/\s+/g, ' ').replace(/:$/, ''); v = clean(v); if (!l || l.length > 60 || SKIP.test(l) || !v || /^[-\u2013\u2014]+$/.test(v) || /^[0-9a-f]{32}$/.test(v)) return; const k = l.toLowerCase(), x = found.get(k); if (!x || x.rank < rank) found.set(k, { l, v, rank }); };
   const name = e => {

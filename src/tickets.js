@@ -1,11 +1,27 @@
 /* ---------- Reading a request ---------- */
 const SHARED_VARS = new Set(['device', 'vm', 'wan_if', 'vr', 'backup_name', 'cur_ver', 'new_ver', 'bridge']);
 const label = k => { const m = String(k).match(/^(.*)_(\d)$/); return VAR_LABELS[k] || (m && VAR_LABELS[m[1]] ? `${VAR_LABELS[m[1]]} (${m[2]})` : k); };
+// ServiceNow shows a customer's standing instructions on every ticket, as raw HTML. They are rules for us, not part of this request.
+const HTML = /<\/?(?:br|b|p|div|ul|ol|li|strong|span|font|em|i|u|a|h\d|table|tr|td)\b[^<>]*>/i;
+function htmlText(s) {
+  return unEsc(s.replace(/<(b|strong|h\d)\b[^>]*>([^<]{2,60})<\/\1>/gi, (_, t, x) => /:\s*$/.test(x) || !/[a-z]/.test(unEsc(x)) ? `\n\u0001${x}\n` : x).replace(/<(?:br|\/p|\/div|\/li|\/tr|\/h\d)\b[^<>]*>/gi, '\n').replace(/<li\b[^>]*>/gi, '\n- ').replace(new RegExp(HTML.source, 'gi'), '')).replace(/\s*\u2022\s*/g, '\n').replace(/[ \t\u00a0]+/g, ' ').split('\n').map(l => l.trim()).filter(l => /[^\s\/>.-]/.test(l));
+}
+function splitNotes(text) {
+  const REQ = /^\s*(description|justification|implementation plan|backout plan|test plan)\s*(:|\t|$)/i, OWN = /^\s*[A-Z][\w \/&()-]{1,40}:(\s|$)/, NOTE = /^\s*[\w \/&-]{0,30}\b(special|standing|handling|account|customer|support)\b[\w \/&-]{0,30}\b(instructions?|notes?|rules)\s*:/i;
+  const keep = [], raw = []; let cur = '';
+  for (const l of String(text || '').replace(/\r/g, '').split('\n')) {
+    const tags = (l.match(new RegExp(HTML.source, 'gi')) || []).length;
+    if (REQ.test(l)) cur = 'req'; else if (cur === 'req' ? tags > 3 && OWN.test(l) : NOTE.test(l) || tags > 1) { if (cur !== 'note') { cur = 'note'; raw.push(l.replace(/^\s*[A-Z][\w \/&()-]{1,58}:\s*/, '')); } else raw.push(l); continue; } else if (OWN.test(l) || /^\s*link\b/i.test(l)) cur = cur === 'req' ? cur : '';
+    if (cur === 'note') raw.push(l); else keep.push(HTML.test(l) ? htmlText(l).join('\n').replace(/\u0001/g, '') : unEsc(l));
+  }
+  const house = []; htmlText(raw.join('\n')).forEach(l => { if (l[0] === '\u0001') house.push({ h: l.slice(1).replace(/:\s*$/, '').trim(), items: [] }); else { if (!house.length) house.push({ h: '', items: [] }); house.at(-1).items.push(l.replace(/^[-*]\s*/, '')); } });
+  return { text: keep.join('\n'), house: house.filter(s => s.items.length) };
+}
 function readRequest(text) {
-  const t = String(text || ''), base = parseTicket(t), v = {}, first = re => (t.match(re) || [])[1] || '';
+  const { text: t, house } = splitNotes(text), base = parseTicket(t), v = {}, first = re => (t.match(re) || [])[1] || '';
   const set = (k, x) => { if (x && !v[k]) v[k] = x.replace(/[.,;:]+$/, ''); };
   const IP = '(\\d{1,3}(?:\\.\\d{1,3}){3})', NET = '(\\d{1,3}(?:\\.\\d{1,3}){3}(?:\\/\\d{1,2})?)', re = s => new RegExp(s, 'i');
-  if (base.device) v.device = base.device;
+  if (base.device) v.device = base.device; if (base.vendor === 'any' && house.length) base.vendor = parseTicket(house.flatMap(s => s.items).join('\n')).vendor; // a hint, it can be changed
   const tasks = INTENTS.filter(i => i.re.test(t) || (i.id === 'policy' && RULE.test(t))).map(i => i.id), has = id => tasks.includes(id);
   if (has('nat') && has('policy') && !/\b(outbound|internal|between)\b/i.test(t)) tasks.splice(tasks.indexOf('policy'), 1); // publishing already includes its rule
   if (has('vpn') && has('ip') && !/\b(change|replace|new) (the )?(wan |public )?(ip|isp|provider|circuit)/i.test(t)) tasks.splice(tasks.indexOf('ip'), 1);
@@ -27,9 +43,10 @@ function readRequest(text) {
   if (!base.num && link) base.num = (decodeURIComponent(link).match(/\b(CHG|CTASK|SCTASK|RITM|REQ|INC|PRB|CS)\d{4,}\b/i) || [''])[0].toUpperCase();
   const body = t.replace(/https?:\/\/\S+/g, ''), flags = [...(base.dateNote ? [base.dateNote] : []), ...HARD.filter(([r]) => r.test(body)).map(x => x[1])];
   // Lines that look like a request but match nothing we know: say so instead of guessing.
-  const META = /^(number|short description|company|customer|account|client|planned|start|end|scheduled|location|site|configuration item|cmdb|ci|device|assign|state|priority|risk|type|category|requested|opened|impact|subcategory|channel|case|service|due|contact|link|customer ticket)\b[^:\t]{0,20}(:|\t|$)|^(hello|hi|dear|thanks|thank you|kind regards|regards|best regards)\b/i;
-  const unknown = body.replace(/^\s*description\s*:?/gim, '').split(/\n|(?<=[.!?])\s+/).map(s => s.trim()).filter(s => s.split(/\s+/).length >= 4 && !META.test(s) && (!tasks.length || /\b(please|need|want|would like|should|must|configure|set ?up|change|add|remove|enable|make|ensure|move|connect|request|create|install|wants|needs)\b/i.test(s)) && !INTENTS.some(i => i.re.test(s)) && !(has('policy') && RULE.test(s)));
-  return { ...base, link, tasks, vars: v, flags, unknown };
+  const META = /^(number|short description|company|customer|account|client|planned|start|end|scheduled|location|site|configuration item|cmdb|ci|device|assign|state|priority|risk|type|category|requested|opened|impact|subcategory|channel|case|service|due|contact|link|customer ticket|sub-?\s?state)\b[^:\t]{0,20}(:|\t|$)|^(hello|hi|dear|thanks|thank you|kind regards|regards|best regards)\b/i;
+  const words = s => s.toLowerCase().match(/[a-z0-9]{3,}/g) || [], tw = new Set(words(base.title)), again = s => { const w = words(s); return tw.size > 1 && w.length <= tw.size * 2.5 && !/\b(please|need|want|would)\b/i.test(s) && [...tw].filter(x => w.includes(x)).length >= tw.size * .6; }; // the title, repeated
+  const unknown = body.replace(/^\s*description\s*:?/gim, '').split(/\n|(?<=[.!?])\s+/).map(s => s.trim()).filter(s => s.split(/\s+/).length >= 4 && !META.test(s) && !again(s) && (!tasks.length || /\b(please|need|want|would like|should|must|configure|set ?up|change|add|remove|enable|make|ensure|move|connect|request|create|install|wants|needs)\b/i.test(s)) && !INTENTS.some(i => i.re.test(s)) && !(has('policy') && RULE.test(s)));
+  return { ...base, text: t, house, link, tasks, vars: v, flags, unknown };
 }
 // "Please allow 10.1.1.0/24 to 10.2.2.5" is a firewall rule, also without the word
 const RULE = /\b(allow|permit|open|block|deny|access)\b[^\n]*\d{1,3}(?:\.\d{1,3}){3}/i;
@@ -111,7 +128,7 @@ function nextCell(prev, cur) {
   return p ? '' : s;
 }
 function extendRows(rows, n) { const out = rows.map(r => [...r]); for (let k = 0; k < n; k++) { const a = out.at(-2), b = out.at(-1); if (!b) break; out.push(b.map((c, i) => a ? nextCell(a[i], c) : /\d+\.\d+\.\d+\.\d+/.test(c) ? c : c.replace(/(\d+)(\D*)$/, (_, d, x) => (+d + 1) + x))); } return out; }
-const gridTable = g => ({ head: g.cols, rows: g.data.filter(r => r.some(c => String(c).trim())).map(r => Object.fromEntries(g.cols.map((c, i) => [c, r[i] ?? '']))) });
+const gridTable = g => ({ head: g.cols, rows: g.data.filter(r => r.some(c => String(c).trim())).map(r => { const o = Object.fromEntries(g.cols.map((c, i) => [c, r[i] ?? ''])); if (g.rules && r.no) o.no = r.no; return o; }) });
 function exampleToTemplate(body, picks) { // picks: [{name, value}] longest first so parts are not replaced twice
   return [...picks].filter(p => p.value).sort((a, b) => b.value.length - a.value.length).reduce((s, p) => s.split(/(\{\{[^}]*\}\})/).map(x => x.startsWith('{{') ? x : x.replace(new RegExp(`(?<![\\w])${esc(p.value)}(?![\\w])`, 'g'), `{{${p.name}}}`)).join(''), body);
 }

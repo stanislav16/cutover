@@ -58,3 +58,5 @@ dialog{border:0;border-radius:18px;background:var(--panel);color:var(--ink);padd
 .kbrow{border-top:1px solid var(--line);padding-top:.9rem}.kbprev{border-top:1px solid var(--line);padding-top:.9rem}.kbline{display:flex;gap:.5rem;align-items:center;padding:.6rem 0;border-top:1px solid var(--line)}.kbline:first-child{border-top:0;padding-top:0}.kbline small{display:block;color:var(--soft)}#kbform .g2{gap:.8rem}#kbform code{font:.8125rem var(--mono);overflow-wrap:anywhere}#kbform td:first-child{width:46%}
 .kbline .grow,.top>div:first-child{min-width:0}button,.tag{overflow-wrap:normal}.g2>*,.gc>*,.stack>*{min-width:0}
 .mean .chips { align-items: center; margin: 0 } .mean p { margin: 0 } .mean p + .chips { margin-top: 10px }
+.grid.wide td:nth-child(n+2):nth-child(-n+5) input{min-width:11.5rem}
+label.inline{white-space:nowrap}label.inline select{width:auto}

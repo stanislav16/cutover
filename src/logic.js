@@ -1,6 +1,8 @@
 // Pure logic: no page access here, so it can be tested with Node.
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
+const unEsc = s => s.replace(/&(?:#x([0-9a-f]+)|#(\d+)|(amp|lt|gt|quot|apos|nbsp));/gi, (_, x, d, n) => { if (n) return { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }[n.toLowerCase()]; const c = x ? parseInt(x, 16) : +d; return c > 0 && c < 0x110000 ? String.fromCodePoint(c) : ''; });
+
 /* ---------- IP helpers ---------- */
 const ipToInt = s => { const p = String(s).trim().split('.'); if (p.length !== 4) return null; let n = 0; for (const x of p) { if (!/^\d{1,3}$/.test(x) || +x > 255) return null; n = n * 256 + +x; } return n; };
 const intToIp = n => [24, 16, 8, 0].map(b => Math.floor(n / 2 ** b) % 256).join('.');
