@@ -1,0 +1,9 @@
+const { test } = require('node:test'), a = require('node:assert/strict'), fs = require('fs'), R = f => fs.readFileSync(__dirname + '/../' + f, 'utf8');
+const X = new Function('module', ['data', 'library', 'gui', 'topics', 'helper'].map(f => R(`src/${f}.js`)).join('\n') + ['library', 'questions'].map(f => ';addLibrary(' + JSON.stringify(R(`src/${f}.txt`)) + ',COMMANDS)').join('') + ';addGuides(GUIDES,COMMANDS);addTopics(' + JSON.stringify(R('src/topics.txt')) + ');return { COMMANDS, TOPICS, hpLists, hpPick, HP_URL }')(undefined);
+const L = X.hpLists(X.COMMANDS, X.TOPICS), say = content => async () => ({ choices: [{ message: { content } }] });
+test('the helper can only pick from the list', async () => {
+  a.equal(await X.hpPick(L.cmd, 'x', say('bgp')), 'bgp'); for (const bad of ['rm -rf /', '', 'bgp ospf', '<b>bgp</b>', 'constructor']) a.equal(await X.hpPick(L.cmd, 'x', say(bad)), null, bad); a.equal(await X.hpPick(L.cmd, 'x', async () => ({})), null);
+  let sent; await X.hpPick(L.topic, 'q'.repeat(5000), async (p, b) => { sent = b; return {}; }); a.equal(sent.messages.at(-1).content.length, 300); for (const t of X.TOPICS) a.ok(sent.grammar.includes(JSON.stringify(t.id)), t.id);
+});
+test('the examples in the instructions exist', () => { a.equal(L.cmd.head.length, 11); a.equal(new Set(L.cmd.ids).size, X.COMMANDS.length); });
+test('the page may only talk to the helper on this computer', () => { const c = R('dist/cutover.html').match(/connect-src ([^;]+);/)[1]; a.equal(c, X.HP_URL); a.match(c, /^http:\/\/127\.0\.0\.1:\d+$/); for (const f of ['helper/Start helper.bat', 'helper/Start helper.command']) { const t = R(f); a.ok(t.includes('--host 127.0.0.1 --port ' + c.split(':').pop()), f); a.ok(t.includes('--cors-origins null') && t.includes('--no-slots') && t.includes('--offline'), f); } });

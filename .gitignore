@@ -2,3 +2,5 @@
 dist/Cutover.app
 cutover-notebook-*.json
 .claude/
+dist/helper-windows.zip
+dist/helper-mac/

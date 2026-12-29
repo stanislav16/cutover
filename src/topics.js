@@ -62,7 +62,7 @@ function addTopics(text) {
   text.split('\n').forEach((l, n) => {
     if (!l.trim() || l.startsWith('//')) return; const [id, t, q, say] = l.split(' | ').map(x => x.trim()); if (!say || TOPICS.some(x => x.id === id)) throw Error(`topics.txt line ${n + 1}: needs a new id, a name, a search and descriptions`);
     const [any, ...own] = q.split(';').map(x => x.trim()), by = {}; own.forEach(x => { const m = x.match(/^(\w\w): (.+)$/); if (!m || !LIB_V[m[1]]) throw Error(`topics.txt line ${n + 1}: unknown vendor in "${x}"`); by[LIB_V[m[1]]] = m[2]; });
-    TOPICS.push({ id, t, q: any, by, say: say.split(';').map(x => plainWords(x)).concat([plainWords(t)]) });
+    TOPICS.push({ id, t, q: any, by, eg: say.split(';').slice(0, 2).map(x => x.trim()).join('; '), say: say.split(';').map(x => plainWords(x)).concat([plainWords(t)]) });
   });
   TOPICS.df = {}; TOPICS.forEach(t => new Set(t.say.flat().map(x => x.w)).forEach(w => { TOPICS.df[w] = (TOPICS.df[w] || 0) + 1; }));
 }
