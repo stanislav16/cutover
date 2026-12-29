@@ -92,6 +92,8 @@ function parseTicket(text) {
 // Every country ending except .sh .py .md .ps .so .do, which are file names far more often.
 const DOMAINS = new RegExp('(?<![\\w/.-])(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+(?:com|net|org|info|biz|gov|edu|mil|int|io|app|dev|tech|online|site|shop|cloud|global|group|network|systems|services|solutions|local|lan|corp|internal|intra|intranet|home|ad|ae|af|ag|ai|al|am|ao|ar|at|au|az|ba|bd|be|bf|bg|bh|bj|bn|bo|br|bs|bw|by|bz|ca|cd|cg|ch|ci|cl|cm|cn|co|cr|cu|cv|cy|cz|de|dj|dk|dz|ec|ee|eg|es|et|eu|fi|fj|fo|fr|ga|ge|gg|gh|gi|gl|gm|gn|gr|gt|gy|hk|hn|hr|ht|hu|id|ie|il|im|in|iq|ir|is|it|je|jm|jo|jp|ke|kg|kh|kr|kw|kz|la|lb|li|lk|lr|ls|lt|lu|lv|ly|ma|mc|me|mg|mk|ml|mm|mn|mo|mr|mt|mu|mv|mw|mx|my|mz|na|ne|ng|ni|nl|no|np|nz|om|pa|pe|ph|pk|pl|pr|pt|py(?=/)|qa|re|ro|rs|ru|rw|sa|sc|sd|se|sg|si|sk|sl|sm|sn|sr|sv|sy|sz|td|tg|th|tj|tm|tn|to|tr|tt|tv|tw|tz|ua|ug|uk|us|uy|uz|va|ve|vn|ws|ye|za|zm|zw)(?![\\w-]|\\.\\w)', 'gi');
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// Will is a person and will is a word, so a name that is also an ordinary word counts only as it is written.
+const nameRe = n => new RegExp(`(?<![A-Za-z0-9])${esc(n)}(?![A-Za-z0-9])`, typeof NM !== 'undefined' && /^\p{Lu}\p{Ll}+$/u.test(n) && nmKnown(n) ? 'g' : 'gi');
 function sanitize(text, o = {}) {
   const map = [], idx = {}, count = {}; let secrets = 0;
   const lab = (kind, val) => { const key = kind + '|' + val.toLowerCase(); if (!idx[key]) { count[kind] = (count[kind] || 0) + 1; idx[key] = `${kind}_${count[kind]}`; map.push([idx[key], val]); } return idx[key]; };
@@ -117,7 +119,7 @@ function sanitize(text, o = {}) {
   sec(/((?:snmp-server\s+community|set\s+snmp\s+community|snmp\s+community|community-string|rocommunity|rwcommunity)[ \t]+(?:[0-9]\s+(?=\S+\s*(?:\n|$|r[ow]\b)))?)("[^"\n]+"|[^\s;<{]+)/gi);
   sec(/(\bset\s+community\s+)(?!\d+:\d+|no-export|no-advertise|internet|additive)("[^"\n]+"|[^\s;<]+)/gi);
   sec(/()(\$(?:1|5|6|8|9)\$[^\s";<]+)/g); sec(/()(-AQ==[^\s"<]+)/g);
-  (o.names || []).map(n => n.trim()).filter(n => n.length > 1).sort((a, b) => b.length - a.length).forEach(n => { s = s.replace(new RegExp(`(?<![A-Za-z0-9])${esc(n)}(?![A-Za-z0-9])`, 'gi'), () => lab('NAME', n)); });
+  (o.names || []).map(n => n.trim()).filter(n => n.length > 1).sort((a, b) => b.length - a.length).forEach(n => { s = s.replace(nameRe(n), () => lab('NAME', n)); });
   const hosts = new Set(); [/^\s*(?:set\s+)?(?:system\s+|deviceconfig\s+system\s+)?host-?name\s*[:=]?\s+"([^"\n]*\s[^"\n]*)"/gim, /^\s*(?:set\s+)?(?:system\s+|deviceconfig\s+system\s+)?host-?name\s*[:=]?\s+(?!"[^"\n]*\s)"?([\w.-]{3,})"?/gim, /<hostname>([^<]+)<\/hostname>/gi, /^([\w.-]{3,63})(?:\s*\([\w .-]+\))?\s*[#$]\s/gm, /^[\w.-]+@([\w.-]{3,63}?)(?:\([\w-]+\))?[>#:]/gm].forEach(re => { for (const m of s.matchAll(re)) if (!/^(NAME|HOST)_\d+$/.test(m[1]) && !/^\d+$/.test(m[1])) hosts.add(m[1]); });
   [...hosts].sort((a, b) => b.length - a.length).forEach(h => { s = s.replace(new RegExp(`(?<![A-Za-z0-9.])${esc(h)}(?![A-Za-z0-9])`, 'gi'), () => lab('HOST', h)); });
   s = s.replace(/\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b/g, m => lab('EMAIL', m));
@@ -134,7 +136,7 @@ function sanitize(text, o = {}) {
   const legend = Object.values(groups).filter(g => g.length > 1).map(g => g.join(', ') + ' are in the same /24.');
   return { text: s, map, secrets, review, legend };
 }
-const restore = (text, map) => { const m = new Map(map); return text.replace(/\b(?:NAME|HOST|EMAIL|TICKET|SERIAL|MAC|PUBLIC_IPV6|PUBLIC_IP|PRIVATE_IP|DOMAIN)_\d+\b/g, x => m.get(x) ?? x); };
+const restore = (text, map) => { const m = new Map(map); return text.replace(/(?<![A-Za-z0-9])(?:NAME|HOST|EMAIL|TICKET|SERVICE|SERIAL|MAC|PUBLIC_IPV6|PUBLIC_IP|PRIVATE_IP|DOMAIN)_\d+(?![A-Za-z0-9])/g, x => m.get(x) ?? x); };
 
 /* ---------- Before / after ---------- */
 const BAD = /\b(down|idle|active|connect|opensent|openconfirm|failed?|error|inactive|not-?ready|unreachable|disabled|expired|init|exstart|suspended|shut off|paused|crashed|out-of-sync)\b/i;

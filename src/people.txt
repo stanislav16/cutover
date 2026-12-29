@@ -1,0 +1,90 @@
+// First names and common surnames, then places. The Sanitizer offers these as possible names.
+people: aaron adam adlai adrian agatha agnes agnieszka ahmed ahmet aimee aisha alain alan alastair albert alberto alejandro aleksandar aleksandra alessandro
+alex alexander alexandra alexandru alexei alexis alf alfred ali alice alicia alina alison allan allen alvin amanda amarth amedeo amelia ami amigo amir
+amos amy ana anastasia anatole anatoly anders anderson andersson andre andrea andreas andrei andrej andrew andrey andries andrzej andy angel angela
+angus anita ann anna annard anne annie annika anthony antoine anton antonella antonio antony archie ariel arjun arlene arne arnold art arthur arun asen
+ashley astrid audrey avery axel barbara barbra barney barrett barrio barry bart barton bartosz bauer bea beata beatrice beckie becky belinda ben
+benjamin benson bernard bernd bernie bert bertrand beth betsy betty beverly bianchi bill billie billy birgit bjorn bjorne blaine blair blake blayne bob
+bobbie bobby bogdan bonnie boris boyan boyce boyd brad bradford bradley brandi brandon brandy brenda brendan brender brent bret brett brian briggs
+brodie brooke brown bruce bruno bryan bryce bucky bud butler byron caleb calvin camille carisa carl carla carlo carlos carmen carol carole caroline
+carolyn carsten carter cary casey casper catherine cathrin cathryn cathy cecilia celeste celia charleen charlene charles charley charlie charlotte chet
+chiara chloe chris christian christie christina christine christofer christophe christopher chuck cindie cindy claire clara clare clarence clarissa
+clark claude claudia claudio clay clayton clem cliff clifford clyde cole coleen colin collin connie conrad corey corinne cory courtney craig cris
+cristi cristian cristina cristopher curt curtis cynthia cyrus dagmar dale dalton damon damone dan dana dani daniel daniela daniele danielle dannie
+danny darci daren darin dariusz darrell darren darryl daryl dave david davide davies dawn dawson dean deb debbie debi deborah deepak deirdre del
+delbert denis dennis derek desislava devon dewey diana diane dick diego dieter dimetry dimitar dimitri dimitris dimitrov dimitry dion dirk dmitri
+dmitry dominic dominick dominik don donal donald donn donna donne donnie donovan dori dorian dorota dorothy dory doug douglas doyle dragan drew duane
+dubois duke duncan durand dustin dwayne dwight dylan earl earle earnie eddie eddy edgar edith edmond edmund eduardo edward edwin eileen ekaterina
+elaine elena eli elias elijah eliot elisabeth elizabeth ella ellen elliot elliott elric elsa elvis elwood emil emilia emily emma emmett eric erick erik
+ernest ernie ernst erwin esther ethan eugene eva evan evelyn everett ewa fabian fabio farouk fatima fay federico felix fernando ferrari filip fischer
+fletcher floria florian floyd frances francesca francesco francis francisco francois frank franklin franz fred frederic frederick fredrik fritz gabriel
+gabriela gail gale galen garcia gary gene geoff geoffrey george georgi georgiev gerald gerard gerhard gideon gigi gil giles gill gilles ginny giorgio
+giovanni giulia giuseppe glen glenn glynn gonzalez gordana gordon gosia grace graeme graham grant granville greg gregg gregge gregor gregory gretchen
+griff guido guillaume guillermo gunnar gunter gustav guy gypsy hal hamilton hank hannah hans hansen harald harmon harold harris harry hartmann harv
+harvey hassan hazel heather hector heidi hein heinrich heinz helen helena helga helge henrik henry herb herbert herman herve hienz hilda hillary hillel
+himawan hirofumi hirotoshi hiroyuki hitoshi hoffmann hohn holly hon honzo horak horst horvat hotta howard hristo hsi hsuan huashi hubert huey hugh
+hughes hugo hui hume hunter hurf hwa ian ibrahim igor ilya ima indra ines ingrid ira irena irene irfan irina irvin irving irwin isaac isabel isabella
+isabelle isidore israel ivan ivana ivanov ivanova ivaylo ivo izchak izumi izzy jack jackye jacob jacobson jacques jagath jaime jakob jakub james jamie
+jan jana jane janet janice janos janusz jared jarl jarmo jarvis jason javier jay jayant jayesh jean jean-christophe jean-pierre jeanette jeanne
+jeannette jeannie jeany jef jeff jeffery jeffie jeffrey jelena jelske jem jenine jennie jennifer jens jensen jerald jeremy jerome jerrie jerry jesper
+jess jesse jessica jesus jianyun jill jim jimmy jin jinchao jingbai jinny jiri jisheng jitendra joachim joanna joanne joao jochen jock joe joel johan
+johann johanna johansson john johnathan johnnie johnny johnson jon jonas jonathan jones jong joni joon jordan jorge jos jose josef joseph josh joshua
+josip joubert joyce juan judith judy juergen juha julia julian juliane julianto julie juliet julius jun june jurevis jurgen juri jussi justin jwahar
+kaj kamel kamil kamiya kanthan karen kari karin karl katarina katarzyna kate katherine kathleen kathrin kathryn kathy katja kay kayvan kazuhiro kee
+kees keith kelly kelvin kemal ken kenn kenneth kent kenton kerri kerry kevan kevin kevyn khalid khan kieran kiki kikki kim kimberly kimmo kinch king
+kiril kirk kirsten kitty klaudia klaus knapper knudsen knut knute kolkka konrad konstantinos kory kowalska kowalski krasimir kris kristen kristi
+kristian kristin kristina kriton krzysztof kuldip kumar kurt kusum kyle kylo kyu kyung lana lance lang lanny lar larry lars laszlo laura laurel lauren
+laurence laurent laurianne laurie lawrence lea lee leif leigh leila leith len lena lenny lenora leo leon leonard leonardo leora les leslie lester leung
+lewis lex liber lidia lievaart lila lina linda linder lindsay lindsey linley lisa liyuan liz liza lloyd lois lonhyn lopez lord loren lorenzo lori
+lorien lorraine lou louie louiqa louis louise loukas lowell loyd luc luca lucas lucia lucifer lucius lucy ludmila lui luigi luis lukas lukasz luke lum
+lydia lyndon lynn lynne lynnette lyubomir maarten mac maciej magdalena magnus mah mahesh mahmoud major malaclypse malcolm malgorzata malloy malus
+manavendra manjeri mann manny manolis manuel mara marc marcel marci marcia marcin marco marcos marcus marek margaret margie margot marguerite maria
+mariam marian marie marija marilyn marina mario marion mariou marius mark marko markus marla marlena marnix marsh marsha marshall marta martha martin
+martina martinez marty martyn marvin mary masanao masanobu mason mat mateusz mats matt matteo matthew matthias matthieu matti maureen maurice max maxim
+mayo mechael meehan meeks mehmet mehrdad melanie melinda merat merril merton metin micah michael michal micheal michel michele michelle michiel mick
+mickey micky miek miguel mihai mikael mike mikey mikhail miki milan milena miles milner milo miltos miriam miriamne miroslav mitch mitchell moe mohamed
+mohammad mohammed molly mongo monica monika monty moore moran moreau morgan morris morton moses mosur mott mueller muller murat murph murray murthy
+mustafa mwa myrick myron mysore nadeem nadia nagy naim nancy nanda naomi naoto naren narendra naresh natalia nate nathalie nathan nathaniel natraj neal
+ned neil nelken neville nguyen nhan niall nichael nicholas nici nick nicola nicolas nicole nicolette nicolo niels nielsen nigel nikola nikolai nikolay
+nikolov nils nina ning ninja noam noemi nora norbert norm norma norman nou novak novo novorolsky ofer olaf ole oleg olga oliver olivier olof olson omar
+orville oscar oskar otto owen ozan pablo page pamela panacea pandora panos pantelis panzer paola paolo pascal pat patel patrice patricia patricio
+patrick patrik patty paul paula paulina pavel pedro peggy penny perry pete peter petr petra phil philip philippe phill phillip phiroze pia piercarlo
+pierce pierette pierre piet piete pieter pilar pim piotr pitawas plamen plastic polly pontus popov pradeep prakash pratap pratapwant pratt pravin
+presley pria priya raanan rabin rachel radek radoslav radu rafael rafik raghu ragnar rahul raif rainer raj raja rajarshi rajeev rajendra rajesh rajiv
+rakhal ralf ralph ramadoss raman ramanan ramesh ramiro ramneek ramon ramsey rand randal randall randell randolph randy ranjit raphael rathnakumar raul
+ravi ravindran ravindranath ray rayan raymond rebecca rees reid reiner reinhard renata renate rene renu rex rhonda ric ricardo rich richard rick ricky
+rik rita ritalynne ritchey rob robbin robert roberta roberto robin rod rodent roderick rodger rodney rodriguez roger roland rolf rolfe romain roman ron
+ronald ronni rosa ross rossi roxana roxane roxanne roxie roy rudolf rudolph rudy rui rupert russ russell russo rusty ruth ryan saad sabine sabrina
+saify saiid sal sally sam samantha samir samuel sanand sanche sandeep sandip sandra sandy sanford sangho sanjay sanjeev sanjib santa saqib sara sarah
+sassan saul saumya schmidt schneider scot scott sean sebastian sedat sedovic seenu sehyo sekar serdar sergei sergey sergio sergiu seth seymour shahid
+shai shakil shamim shane shankar shannon sharada sharan shari sharma sharon shatter shaw shawn shean sheila shel sherman sherri shirley sho shutoku
+shuvra shyam sid sidney siegurd sigurd silvia simon simona simone singh siping sir sjaak sjouke skeeter skef slartibartfast slavica smith socorrito
+sofia sofie sofoklis son sonia sonja sonny soohong sophie sorrel space spass spencer spock spudboy spy spyros sri sridhar sridharan srikanth srinivas
+srinivasan sriram srivatsan ssi stacey stacy stagger stan stanislav stanislaw stanley stanly starbuck steen stefan stefano stephan stephanie stephe
+stephen stevan steve steven stewart stoyan straka stu stuart subra sue sugih sumitro sundar sundaresan sunil suresh surya susan susanne susumu suu
+suwandi suyog suzan suzanne svante sven svetlana svoboda swamy syd syed sylvan sylvia syun szymon tad tahsin tai tait takao takayuki takeuchi tal
+tamara tammy tanaka tandy tanja tanya tao tareq tarmi tatiana taurus taylor ted teresa teri teriann terrance terrence terri terry teruyuki thad tharen
+theo theodore theresa thierry thomas thuan tiefenthal tigger tim timo timothy tina tobias toby todd todor toerless toft tollefsen tom tomas tomasz
+tommy tony tor torsten toufic tovah tracey tracy tran travis trent trevor trey triantaphyllos tricia troy tsvetan tuan tuna turkeer tyler ulrich uri
+urs ursula uwe vadim val valentin valentina valeria valerie van vance vanessa varda vasil vassos vaughn venkata vera vern vernon veronica veronika vic
+vice vick vicki vickie vicky victor victoria vidhyanath vijay viktor vilhelm vince vincent vincenzo vinod viola vishal vistlik vivek vivian vladimir
+vladislav wade wagner walt walter warren wayne weber wendell wendi wendy werner wes wilhelm will william williams willie wilmer wilson win winnie
+winston wojciech wolf wolfgang woody xavier yana yasmin yordan yuri yusuf yves yvonne zdravko zoltan zuzana
+places: aachen aarhus aberdeen accra adelaide albania algeria algiers alicante almaty amman amsterdam andorra angola ankara antwerp argentina armenia athens
+atlanta auckland australia austria azerbaijan baghdad bahrain baku baltimore bangalore bangkok bangladesh barcelona bari basel bavaria beijing beirut
+belarus belfast belgium belgrade berlin bern bilbao birmingham bogota bologna bombay bonn bordeaux boston bratislava brazil bremen brescia brighton
+brisbane bristol brno brussels bucharest budapest bulgaria burgas bydgoszcz cairo calgary california cambridge canada cardiff casablanca catania
+chennai chicago chile cologne colombia colombo constanta copenhagen cracow croatia cyprus czechia dakar dallas damascus debrecen delhi denmark denver
+detroit dhabi dhaka doha dortmund dresden dubai dublin duisburg dusseldorf ecuador edinburgh egypt eindhoven england espoo essen estonia ethiopia
+finland florence florida france frankfurt freiburg gdansk gdynia geneva genoa georgia germany ghana ghent glasgow gothenburg granada graz greece
+hamburg hannover hanoi hanover helsinki holland houston hungary hyderabad iasi iceland india indonesia innsbruck iran iraq ireland israel istanbul
+italy izmir jakarta japan jeddah jerusalem johannesburg karachi karlsruhe katowice kaunas kazakhstan kenya kiel kiev kolkata kosice kosovo krakow
+kuwait kyiv lagos lahore latvia lausanne lebanon leeds leicester leipzig libya lima linz lisbon lithuania liverpool ljubljana lodz london lublin
+luxembourg lviv lyon macedonia madrid malaga malaysia malmo malta manchester manila mannheim maputo maribor marseille melbourne mexico miami milan
+milano minsk moldova monaco mongolia montenegro montreal morocco moscow mumbai munich muscat nairobi nantes naples netherlands newcastle nicosia
+nigeria nis norway nottingham nuremberg odessa oman osaka oslo ostrava ottawa oxford pakistan palermo panama paris perth peru philadelphia philippines
+phoenix ploiesti plovdiv poland porto portugal poznan prague pristina qatar quebec riga riyadh romania rome rotterdam ruse russia salzburg santiago
+sarajevo saudi scotland seattle seoul serbia seville shanghai sharjah sheffield shenzhen singapore skopje slovakia slovenia sofia southampton spain
+split stavanger stockholm strasbourg stuttgart sweden switzerland sydney szczecin taipei taiwan tallinn tampere tashkent tbilisi tehran thailand
+thessaloniki timisoara tirana tokyo toronto toulouse trieste tunis tunisia turin turkey ukraine uruguay utrecht valencia valletta vancouver varna
+venezuela venice verona vienna vietnam vilnius wales warsaw wellington wiesbaden wroclaw yemen yerevan zagreb zaragoza zimbabwe zurich

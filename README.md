@@ -76,3 +76,7 @@ Paste a FortiGate, Palo Alto, Juniper, Cisco IOS, Cisco ASA or Aruba CX config a
 ## Search helper (optional)
 
 `src/helper.js` asks a small language model on the same computer which command and which topic a search is about. The model runs from its own folder, made by `helper/build.sh` (llama.cpp and Qwen3.5-2B, about 1.3 GB, not in git). Its answer is limited to names from the list, so it cannot write a command. Without the helper the search works as before. The page may only connect to `127.0.0.1:8017`, and the helper refuses other websites.
+
+## Possible names in the Sanitizer
+
+`src/names.js` offers words that may be a customer, person, place, phone number or circuit. A word counts as ordinary when it is in `src/english.txt` or anywhere in the app's own texts, which `known.cjs` collects during the build. To stop a harmless word from being offered to everyone, add it to `src/english.txt`. First names and places are in `src/people.txt`.
