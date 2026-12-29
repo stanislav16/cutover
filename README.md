@@ -8,7 +8,7 @@ An offline toolkit for network changes, in one HTML file. Nothing to install.
 - Clearing browser data deletes the notebook in the browser, so turn on the automatic backup: choose a folder once on the Today page. Cutover then keeps an encrypted copy there, plus one per day for 14 days. The Mac app does this by itself, in `~/Library/Application Support/Cutover/Backups`.
 - In a new or cleared browser, choose *Open a backup* and pick the file that ends in `latest`.
 - Browsers without folder access, or a company policy that blocks it, get one copy a day in Downloads instead.
-- To update, replace the HTML file. The notebook stays, as long as you use the same browser.
+- To update, press *Check for updates* in Settings, or replace the HTML file yourself. The button reads the latest release of this repository, compares the file with its checksum, and writes it over the file you choose. It needs `dist/cutover.html` at the release tag to be the released file. The notebook stays, as long as you use the same browser.
 - Never commit a backup file or customer data to this repository.
 
 **Check commands before you use them.** Menu names and syntax differ between versions, and customised KVM hosts can behave differently.
