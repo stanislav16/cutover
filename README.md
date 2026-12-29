@@ -5,7 +5,9 @@ An offline toolkit for network changes, in one HTML file. Nothing to install.
 **Use it:** download `cutover.html` from the latest release on GitHub (or take `dist/cutover.html`) and open it in Edge or Chrome.
 
 - The notebook is encrypted in the browser with your password. There is no password reset.
-- Clearing browser data deletes the notebook. Set a backup file in Settings.
+- Clearing browser data deletes the notebook in the browser, so turn on the automatic backup: choose a folder once on the Today page. Cutover then keeps an encrypted copy there, plus one per day for 14 days. The Mac app does this by itself, in `~/Library/Application Support/Cutover/Backups`.
+- In a new or cleared browser, choose *Open a backup* and pick the file that ends in `latest`.
+- Browsers without folder access, or a company policy that blocks it, get one copy a day in Downloads instead.
 - To update, replace the HTML file. The notebook stays, as long as you use the same browser.
 - Never commit a backup file or customer data to this repository.
 
@@ -26,7 +28,7 @@ Your entries are in the encrypted notebook. They stay when you replace the HTML 
 The code is in `src/kb.js`. It uses the formats of `src/library.txt` and `src/errors.txt`.
 
 ## Harder requests
-Paste the whole ticket. Cutover picks out the known tasks, asks for what is missing and shows what it did not understand. For the rest, use *Work it out with Claude* on the Request tab: it removes client details, and turns the answer into your plan.
+Paste the whole ticket, on any page. *New change* has a bookmark button that copies an open ServiceNow ticket. Cutover picks out the known tasks, asks for what is missing and shows what it did not understand. For the rest, use *Work it out with Claude* on the Request tab: it removes client details, and turns the answer into your plan.
 
 ## Build
 - `node build.mjs` makes `dist/cutover.html`

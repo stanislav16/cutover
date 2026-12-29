@@ -75,9 +75,9 @@ function parseDate(s, us = false) {
 }
 function parseTicket(text) {
   const lines = text.replace(/\r/g, '').split('\n').map(l => l.trim());
-  const LABELS = /^(short description|description|company|customer|account|client|planned start( date)?|planned end( date)?|start date|end date|scheduled start|scheduled end|location|site|configuration item|cmdb ci|ci|device|assignment group|assigned to|state|priority|risk|type|category|number|impact|justification|implementation plan|backout plan|test plan|requested by)\s*[:\t]?\s*(.*)$/i;
+  const LABELS = /^(customer ticket reference|short description|description|company|customer|account|client|planned start( date)?|planned end( date)?|start date|end date|scheduled start|scheduled end|location|site|configuration item|cmdb ci|ci|device|assignment group|assigned to|state|priority|risk|type|category|number|impact|justification|implementation plan|backout plan|test plan|requested by|case type|channel|category|subcategory|service type|due date|opened|contact|link)\s*[:\t]?\s*(.*)$/i;
   const get = (...names) => { for (const n of names) for (let i = 0; i < lines.length; i++) { const m = lines[i].match(LABELS); if (!m || m[1].toLowerCase() !== n) continue; if (m[m.length - 1]) return m[m.length - 1].replace(/^[:\s]+/, ''); const nx = lines.slice(i + 1).find(Boolean); if (nx && !LABELS.test(nx)) return nx; } return ''; };
-  const num = (text.match(/\b(CHG|CTASK|RITM|REQ|INC|PRB)\d{4,}\b/i) || [''])[0].toUpperCase();
+  const NUM = /\b(CHG|CTASK|SCTASK|RITM|REQ|INC|PRB|CS)\d{5,}\b/i, num = ((get('number').match(NUM) || text.match(NUM) || [''])[0]).toUpperCase();
   const t = text.toLowerCase(), v = /forti/.test(t) ? 'forti' : /palo|pan-?os|\bpa-\d{3}/.test(t) ? 'palo' : /juniper|junos|\bsrx|\bex\d{4}|\bmx\d/.test(t) ? 'junos' : /silver ?peak|edgeconnect/.test(t) ? 'sp' : /velo ?cloud/.test(t) ? 'velo' : /aruba|aos-cx/.test(t) ? 'aruba' : /\bcisco\b|\bcatalyst\b|\bnexus\b|\bios[- ]?xe\b|\bnx-?os\b|\basa ?\d{4}/.test(t) ? 'cisco' : /\bkvm\b|virsh/.test(t) ? 'kvm' : /esxi|vmware/.test(t) ? 'esxi' : 'any';
   const when = [get('planned start date', 'planned start', 'start date', 'scheduled start'), get('planned end date', 'planned end', 'end date', 'scheduled end')], parts = when.map(x => x.match(/(\d{1,2})\/(\d{1,2})\/\d{4}/)).filter(Boolean);
   // 01/14 in one of the dates tells how to read the other one too
@@ -119,7 +119,8 @@ function sanitize(text, o = {}) {
   const hosts = new Set(); [/^\s*(?:set\s+)?(?:system\s+|deviceconfig\s+system\s+)?host-?name\s*[:=]?\s+"([^"\n]*\s[^"\n]*)"/gim, /^\s*(?:set\s+)?(?:system\s+|deviceconfig\s+system\s+)?host-?name\s*[:=]?\s+(?!"[^"\n]*\s)"?([\w.-]{3,})"?/gim, /<hostname>([^<]+)<\/hostname>/gi, /^([\w.-]{3,63})(?:\s*\([\w .-]+\))?\s*[#$]\s/gm, /^[\w.-]+@([\w.-]{3,63}?)(?:\([\w-]+\))?[>#:]/gm].forEach(re => { for (const m of s.matchAll(re)) if (!/^(NAME|HOST)_\d+$/.test(m[1]) && !/^\d+$/.test(m[1])) hosts.add(m[1]); });
   [...hosts].sort((a, b) => b.length - a.length).forEach(h => { s = s.replace(new RegExp(`(?<![A-Za-z0-9.])${esc(h)}(?![A-Za-z0-9])`, 'gi'), () => lab('HOST', h)); });
   s = s.replace(/\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b/g, m => lab('EMAIL', m));
-  s = s.replace(/\b(?:CHG|CTASK|INC|RITM|REQ|PRB)\d{4,}\b/gi, m => lab('TICKET', m));
+  s = s.replace(/\b(?:CHG|CTASK|SCTASK|INC|RITM|REQ|PRB|CS)\d{4,}\b/gi, m => lab('TICKET', m));
+  s = s.replace(/\b[A-Z]{2,6}\/\d{6,}\b/g, m => lab('SERVICE', m));
   s = s.replace(/\b((?:serial(?:[ -]?number)?|S\/N)\s*[:=]?\s*)([A-Z0-9]{8,})\b/gi, (_, a, b) => a + lab('SERIAL', b));
   s = s.replace(/\bFG[A-Z0-9]{2,6}T[A-Z0-9]{8,12}\b/g, m => lab('SERIAL', m));
   s = s.replace(/\b(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}\b|\b[0-9a-f]{4}\.[0-9a-f]{4}\.[0-9a-f]{4}\b/gi, m => lab('MAC', m));

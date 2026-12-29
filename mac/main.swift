@@ -2,11 +2,32 @@
 import Cocoa
 import WebKit
 
+// Writes the encrypted backups the page makes. File names are checked, so the page cannot reach anything else.
+final class Backups: NSObject, WKScriptMessageHandlerWithReply {
+  let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Cutover/Backups", isDirectory: true)
+  func userContentController(_ c: WKUserContentController, didReceive m: WKScriptMessage, replyHandler reply: @escaping (Any?, String?) -> Void) {
+    guard m.frameInfo.isMainFrame, let b = m.body as? [String: Any], let op = b["op"] as? String else { reply(nil, "Not understood"); return }
+    let name = b["name"] as? String ?? "", ok = name.range(of: "^cutover-[a-z0-9-]+\\.json$", options: .regularExpression) != nil, file = dir.appendingPathComponent(name), fm = FileManager.default
+    do {
+      try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+      switch op {
+      case "list": reply(try fm.contentsOfDirectory(atPath: dir.path), nil)
+      case "read" where ok: reply(fm.fileExists(atPath: file.path) ? try String(contentsOf: file, encoding: .utf8) : NSNull(), nil)
+      case "write" where ok: try (b["text"] as? String ?? "").write(to: file, atomically: true, encoding: .utf8); reply(true, nil)
+      case "remove" where ok: try fm.removeItem(at: file); reply(true, nil)
+      case "show": NSWorkspace.shared.open(dir); reply(true, nil)
+      default: reply(nil, "Not allowed")
+      }
+    } catch { reply(nil, error.localizedDescription) }
+  }
+}
+
 final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
   var win: NSWindow!, web: WKWebView!, tint: NSKeyValueObservation?
   func applicationDidFinishLaunching(_ n: Notification) {
     let page = Bundle.main.url(forResource: "cutover", withExtension: "html")!
-    web = WKWebView(frame: .zero, configuration: WKWebViewConfiguration())
+    let conf = WKWebViewConfiguration(); conf.userContentController.addScriptMessageHandler(Backups(), contentWorld: .page, name: "backup")
+    web = WKWebView(frame: .zero, configuration: conf)
     web.navigationDelegate = self; web.uiDelegate = self
     win = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1280, height: 860), styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
     win.title = "Cutover"; win.titleVisibility = .hidden; win.titlebarAppearsTransparent = true; win.minSize = NSSize(width: 760, height: 520); win.contentView = web; win.center(); win.setFrameAutosaveName("main"); win.makeKeyAndOrderFront(nil)

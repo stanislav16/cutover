@@ -6,7 +6,7 @@ function readRequest(text) {
   const set = (k, x) => { if (x && !v[k]) v[k] = x.replace(/[.,;:]+$/, ''); };
   const IP = '(\\d{1,3}(?:\\.\\d{1,3}){3})', NET = '(\\d{1,3}(?:\\.\\d{1,3}){3}(?:\\/\\d{1,2})?)', re = s => new RegExp(s, 'i');
   if (base.device) v.device = base.device;
-  const tasks = INTENTS.filter(i => i.re.test(t)).map(i => i.id), has = id => tasks.includes(id);
+  const tasks = INTENTS.filter(i => i.re.test(t) || (i.id === 'policy' && RULE.test(t))).map(i => i.id), has = id => tasks.includes(id);
   if (has('nat') && has('policy') && !/\b(outbound|internal|between)\b/i.test(t)) tasks.splice(tasks.indexOf('policy'), 1); // publishing already includes its rule
   if (has('vpn') && has('ip') && !/\b(change|replace|new) (the )?(wan |public )?(ip|isp|provider|circuit)/i.test(t)) tasks.splice(tasks.indexOf('ip'), 1);
   if (has('vlan')) { set('vlan_id', first(/\bvlan(?:\s*(?:id|number|no\.?|:|#))*\s*(\d{1,4})\b/i)); set('vlan_name', first(/\b(?:vlan name|named|called)\s*[:=]?\s*["']?([\w-]{2,30})/i)); }
@@ -22,15 +22,18 @@ function readRequest(text) {
   if (has('wifi')) set('ssid', first(/\bssid\s*(?:name)?\s*[:=]?\s*["']?([\w-]{2,32})/i));
   if (has('url')) set('url', first(/\b((?:[a-z0-9-]+\.)+(?:com|net|org|io|eu|co|gov|edu)(?:\/\S*)?)/i));
   if (has('qos')) set('limit', first(/\b(\d+\s*(?:mbps|gbps|mbit|gbit|mb\/s|m|g))\b/i));
-  set('interface', first(/\b(port\d{1,2}|wan\d?|internal\d?|ethernet\d+\/\d+(?:\.\d+)?|(?:ge|xe|et)-\d+\/\d+\/\d+|\d\/\d\/\d{1,2})\b/i));
+  set('interface', first(/(?<![\w-])(port\d{1,2}|wan\d?|internal\d?|ethernet\d+\/\d+(?:\.\d+)?|(?:ge|xe|et)-\d+\/\d+\/\d+|\d\/\d\/\d{1,2})\b/i));
   const link = (t.match(/https?:\/\/\S+/) || [''])[0].replace(/[)>\].,]+$/, '');
-  if (!base.num && link) base.num = (decodeURIComponent(link).match(/\b(CHG|CTASK|RITM|REQ|INC|PRB)\d{4,}\b/i) || [''])[0].toUpperCase();
+  if (!base.num && link) base.num = (decodeURIComponent(link).match(/\b(CHG|CTASK|SCTASK|RITM|REQ|INC|PRB|CS)\d{4,}\b/i) || [''])[0].toUpperCase();
   const body = t.replace(/https?:\/\/\S+/g, ''), flags = [...(base.dateNote ? [base.dateNote] : []), ...HARD.filter(([r]) => r.test(body)).map(x => x[1])];
   // Lines that look like a request but match nothing we know: say so instead of guessing.
-  const META = /^(number|short description|company|customer|account|client|planned|start|end|scheduled|location|site|configuration item|cmdb|ci|device|assign|state|priority|risk|type|category|requested|opened|impact)\b[^:\t]{0,20}(:|\t|$)|^(hello|hi|dear|thanks|thank you|kind regards|regards|best regards)\b/i;
-  const unknown = body.replace(/^\s*description\s*:?/gim, '').split(/\n|(?<=[.!?])\s+/).map(s => s.trim()).filter(s => s.split(/\s+/).length >= 4 && !META.test(s) && (!tasks.length || /\b(please|need|want|would like|should|must|configure|set ?up|change|add|remove|enable|make|ensure|move|connect|request|create|install|wants|needs)\b/i.test(s)) && !INTENTS.some(i => i.re.test(s)));
+  const META = /^(number|short description|company|customer|account|client|planned|start|end|scheduled|location|site|configuration item|cmdb|ci|device|assign|state|priority|risk|type|category|requested|opened|impact|subcategory|channel|case|service|due|contact|link|customer ticket)\b[^:\t]{0,20}(:|\t|$)|^(hello|hi|dear|thanks|thank you|kind regards|regards|best regards)\b/i;
+  const unknown = body.replace(/^\s*description\s*:?/gim, '').split(/\n|(?<=[.!?])\s+/).map(s => s.trim()).filter(s => s.split(/\s+/).length >= 4 && !META.test(s) && (!tasks.length || /\b(please|need|want|would like|should|must|configure|set ?up|change|add|remove|enable|make|ensure|move|connect|request|create|install|wants|needs)\b/i.test(s)) && !INTENTS.some(i => i.re.test(s)) && !(has('policy') && RULE.test(s)));
   return { ...base, link, tasks, vars: v, flags, unknown };
 }
+// "Please allow 10.1.1.0/24 to 10.2.2.5" is a firewall rule, also without the word
+const RULE = /\b(allow|permit|open|block|deny|access)\b[^\n]*\d{1,3}(?:\.\d{1,3}){3}/i;
+const looksLikeTicket = t => /\b(CHG|CTASK|SCTASK|RITM|REQ|INC|PRB|CS)\d{4,}\b/i.test(t) || /^\s*short description\b/im.test(t);
 const recipeFor = (intent, vendor) => { const id = intent.r[vendor] || intent.r.any; return id ? RECIPES.find(r => r.id === id) : null; };
 // Join several recipes into one plan. The backout runs in reverse order.
 function mergeRecipes(list) {
