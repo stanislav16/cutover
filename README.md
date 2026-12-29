@@ -4,8 +4,8 @@ An offline toolkit for network changes, in one HTML file. Nothing to install.
 
 **Use it:** download `cutover.html` from the latest release on GitHub (or take `dist/cutover.html`) and open it in Edge or Chrome.
 
-- The notebook is encrypted in the browser with your password. There is no password reset.
-- Clearing browser data deletes the notebook in the browser, so turn on the automatic backup: choose a folder once on the Today page. Cutover then keeps an encrypted copy there, plus one per day for 14 days. The Mac app does this by itself, in `~/Library/Application Support/Cutover/Backups`.
+- The notebook can have a password of any length, or none. With one it is encrypted, and there is no password reset. Without one it opens by itself, and anyone with the browser profile or a backup file can read it. Settings changes or removes it.
+- Clearing browser data deletes the notebook in the browser, so turn on the automatic backup: choose a folder once on the Today page. Cutover then keeps a copy there, plus one per day for 14 days. The Mac app does this by itself, in `~/Library/Application Support/Cutover/Backups`.
 - In a new or cleared browser, choose *Open a backup* and pick the file that ends in `latest`.
 - Browsers without folder access, or a company policy that blocks it, get one copy a day in Downloads instead.
 - To update, press *Check for updates* in Settings, or replace the HTML file yourself. The button reads the latest release of this repository, compares the file with its checksum, and writes it over the file you choose. It needs `dist/cutover.html` at the release tag to be the released file. The notebook stays, as long as you use the same browser.
