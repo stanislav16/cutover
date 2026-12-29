@@ -188,7 +188,12 @@ function nextCell(prev, cur) {
   return p ? '' : s;
 }
 function extendRows(rows, n) { const out = rows.map(r => [...r]); for (let k = 0; k < n; k++) { const a = out.at(-2), b = out.at(-1); if (!b) break; out.push(b.map((c, i) => a ? nextCell(a[i], c) : /\d+\.\d+\.\d+\.\d+/.test(c) ? c : c.replace(/(\d+)(\D*)$/, (_, d, x) => (+d + 1) + x))); } return out; }
-const gridTable = g => ({ head: g.cols, rows: g.data.filter(r => r.some(c => String(c).trim())).map(r => { const o = Object.fromEntries(g.cols.map((c, i) => [c, r[i] ?? ''])); if (r.no) o.no = r.no; if (r.net) o.net = r.net; return o; }) });
+// A name for the new rule when the ticket has no list: from the names in its text, else from the addresses
+function ticketRule(q) {
+  const v = q.vars, d = v.dst_net || v.inside_ip; if (v.policy_name || !d || !q.tasks.some(x => /^(?:policy|nat)$/.test(x))) return null; const s = q.tasks.includes('nat') && !v.src_net ? { items: [{ any: 1 }] } : rqAddrs(v.src_net), t = rqAddrs(d), p = rqSvc(v.service || 'any'); if (s.why || t.why || p.why || (q.tasks.includes('nat') && q.tasks.includes('policy'))) return null;
+  const lab = txNames(`${q.title || ''}\n${q.text || ''}`).by, all = [...s.items, ...t.items].filter(x => x.v && lab.has(x.v)); return { name: rqTitle({ own: '', said: '', src: s.items, dst: t.items, svc: p.items, act: /\b(?:block|deny|drop)\b/i.test(q.text || '') ? 'deny' : 'allow' }, lab, rqStyle(), 35, { prefix: q.num }), objs: [...new Map(all.map(x => [x.v, rqTidy(lab.get(x.v))])).entries()].filter(x => x[1]).map(([a, n]) => `${n} = ${a.replace(/\/32$/, '')}`) };
+}
+const gridTable = g => ({ head: g.cols, rows: g.data.filter(r => r.some(c => String(c).trim())).map(r => { const o = Object.fromEntries(g.cols.map((c, i) => [c, r[i] ?? ''])); if (r.no) o.no = r.no; if (r.net) o.net = r.net; if (r.lab) o.lab = r.lab; return o; }) });
 function exampleToTemplate(body, picks) { // picks: [{name, value}] longest first so parts are not replaced twice
   return [...picks].filter(p => p.value).sort((a, b) => b.value.length - a.value.length).reduce((s, p) => s.split(/(\{\{[^}]*\}\})/).map(x => x.startsWith('{{') ? x : x.replace(new RegExp(`(?<![\\w])${esc(p.value)}(?![\\w])`, 'g'), `{{${p.name}}}`)).join(''), body);
 }

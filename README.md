@@ -80,3 +80,7 @@ Paste a FortiGate, Palo Alto, Juniper, Cisco IOS, Cisco ASA or Aruba CX config a
 ## Possible names in the Sanitizer
 
 `src/names.js` offers words that may be a customer, person, place, phone number or circuit. A word counts as ordinary when it is in `src/english.txt` or anywhere in the app's own texts, which `known.cjs` collects during the build. To stop a harmless word from being offered to everyone, add it to `src/english.txt`. First names and places are in `src/people.txt`.
+
+## Lists done by hand
+
+A client's list always opens as "By hand in the GUI": the objects to create and every field of every rule, with the menu path. The switch at the top changes it to config. Rows that differ only in source, destination or service become one rule (`rqJoin`), when that rule allows exactly the same traffic. "One rule per row" turns this off. Both come from the same rows, in `rqRender`. The menu paths are in `RQ_GUI` (`src/request.js`) and `LS_GUI` (`src/app.js`). Names come from the client's hostnames in the file, then from the text of the open change (`txNames` in `src/request.js`), then from the patterns under "How new names look", which are kept per customer.

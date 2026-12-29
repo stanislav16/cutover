@@ -60,3 +60,7 @@ dialog{border:0;border-radius:18px;background:var(--panel);color:var(--ink);padd
 .mean .chips { align-items: center; margin: 0 } .mean p { margin: 0 } .mean p + .chips { margin-top: 10px }
 .grid.wide td:nth-child(n+2):nth-child(-n+5) input{min-width:11.5rem}
 label.inline{white-space:nowrap}label.inline select{width:auto}
+
+.val{font:.8125rem/1.5 var(--mono);padding:.12rem .5rem;border-radius:7px;text-align:left;overflow-wrap:anywhere;font-weight:400}.scroll{overflow-x:auto}.objs input{min-width:13rem}.objs td{vertical-align:middle}
+.byhand{border-top:1px solid var(--line);padding:.9rem 0 .2rem}.byhand dl{display:grid;grid-template-columns:minmax(7rem,12rem) minmax(0,1fr);gap:.4rem .8rem;margin:.7rem 0 .4rem;font-size:.875rem;align-items:baseline}.byhand dt{color:var(--soft)}.byhand dd{margin:0;display:flex;flex-wrap:wrap;gap:.3rem}.byhand.done dl{display:none}.byhand.done input:not([type=checkbox]){opacity:.55}
+.fold>.stack>.card{box-shadow:none;padding:0}
