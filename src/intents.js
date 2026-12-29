@@ -384,7 +384,7 @@ function sayModel(sentence, r = sayRules(sentence)) {
   return { ...l[0], known, words: w.size, l };
 }
 // The rules decide first. A pattern that fits almost completely is surer than they are, and the model helps where they found nothing or are clearly off.
-const PAT = { sure: .86, help: .45, over: .6, none: .85, known: .6, trouble: .6, text: .85, firm: .9, doubt: .4, calm: .8 };
+const PAT = { sure: .86, help: .45, over: .6, none: .85, known: .6, trouble: .6, text: .85, firm: .9, doubt: .4, calm: .8, maybe: .55, lost: .8, keep: .95 };
 function sayIntents(sentence, taught) {
   const known = sayTaught(sentence, taught); if (known) return { ids: known.ids, taught: true };
   let m = null; const r = sayRules(sentence); if (sentence.length > 400 || r.sure) return r; const c = sayClose(sentence), use = id => id === 'none' ? { ids: [], none: true } : { ids: [id], like: true, p: m?.p, rule: r.ids, check: m?.p < PAT.calm || r.ids.length > 0 };

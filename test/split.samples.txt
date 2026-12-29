@@ -1,0 +1,74 @@
+info,policy,wifi|Open port 8443 from 10.1.1.8 to 10.2.2.9, and the Wi-Fi in Graz is weak, and who has VPN access?
+port,vlan|The camera on port 12 has no power, besides that we need a separate network for the building control.
+replace,uservpn|My colleague can't dial in from home and the switch on the second floor smells burnt.
+dhcp,qos|The label printer keeps changing its address, oh and calls stutter as soon as a backup runs.
+url,wifi|Guests can't find the wireless in the lobby; on top of that our marketing people need Instagram unblocked.
+policy,rulemod|Delete the rule for the old mail server and instead allow 10.1.1.60 to send mail out on port 25.
+route,vpn|We need an encrypted connection to our new partner, plus traffic to 10.80.0.0/16 currently ends up at the wrong site.
+admin,confbackup|The former admin still has an account on all switches, get rid of it, and nobody seems to be saving the configurations.
+bgp,sdwan|If the first line fails the second should take over, and the carrier wants to set up a BGP session with us.
+size,upgrade|The virtual firewall is short of memory, give it 8 GB, and in the same window you could install the newest release.
+ha,reboot|Is the standby firewall really taking over? Test that on Sunday, and restart the access controller while you're there.
+ip,vpn|New provider from March, new public address, so the tunnel to the factory will need its other end changed as well.
+lag,port|Join the two links to the storage and set port 7 to a gig, please.
+policy|Please allow the accounting team, that's 10.3.0.0/24, to open the archive on 10.1.1.12, both the web page and the file share.
+trouble|Since the storm neither telephones nor internet nor the tills work in Porto.
+upgrade|Please update the firewalls in Bonn, Cologne and Essen, one after the other, and tell us when you're done.
+uservpn|I got a new phone, the old one is broken, and now I can't confirm the login for the home office connection.
+nat|Please make 10.1.6.6 available from outside on 203.0.113.44, only port 443, and only for our partner at 198.51.100.7.
+wifi|The scanners in hall 3 lose the wireless all the time, near the gate and also at the back.
+decom|Our branch in Ghent closes on 30 June, please switch everything off, delete the settings and pick up the devices.
+none|Thanks for the quick help yesterday, the Wi-Fi is great and the VPN is running again.
+cert|The certificate for vpn.example.com is about to run out, here's the new one, please swap it before Thursday.
+policy|The tills need to get to 10.1.1.90 on 5005, and the cameras must no longer get onto the internet.
+info|Which firmware do the firewalls have, how old are they and who looks after them?
+cert,policy|Please allow 10.4.1.0/24 to reach 10.1.1.80 on 443, and the certificate on that server has expired as well.
+dhcp,vlan|We need VLAN 220 for the scanners, plus a fixed address for the printer in the office.
+admin,uservpn|Anna can't connect to the VPN from home, and Paul needs read access to the firewall.
+license,upgrade|The firewalls should get the latest firmware, also our support contract ends in April.
+nat,policy|Publish 10.1.2.3 on 203.0.113.20 port 443, and let 10.9.0.0/24 talk to 10.1.2.3 on 22.
+decom,rulemod|The old proxy can be removed, and please delete rule 44 too.
+bgp,route|Add a route for 10.66.0.0/16 via 10.0.0.2, and the BGP session with our carrier is down.
+monitor,time|Send the logs to 10.1.1.200, by the way the clock on the firewall is an hour off.
+secprof,url|YouTube should be blocked for the trainees, and the antivirus on the firewall deletes our PDFs.
+reboot,replace|The switch in room 3 is broken and needs replacing, and could you restart the access point in the lobby?
+confbackup,upgrade|Back up the configuration of the core switch, then upgrade it to the current version.
+monitor,size|Give the virtual firewall 4 more GB of memory, and warn us when a tunnel goes down.
+policy,vpn|Set up a site-to-site VPN to our partner at 198.51.100.20, and allow 10.1.1.0/24 to 10.7.7.7 on 1433.
+port|Port 3 gives no power to the phone.
+nat,snat|Outgoing mail should use 203.0.113.33, and our web server 10.1.1.44 must be reachable from the internet.
+admin,uservpn|Please delete the admin account of Mr Example and also disable the VPN access of Mrs Sample.
+lag,vlan|Bundle ports 1 and 2 on the core switch, and add VLAN 80 to the trunk.
+ha,license|Please test the failover to the second firewall, and tell us when the licence runs out.
+rulemod,url|Add 10.3.3.9 to rule 12, and unblock example.org for everyone.
+dhcp,wifi|The tablets don't get an address any more, and we'd like a separate Wi-Fi for visitors.
+cert,uservpn|Renew the certificate for vpn.example.com, and two new colleagues need VPN access.
+port,replace|Our router is broken, and please activate port 14 for the new desk.
+info,policy|Block 192.0.2.77 on the firewall, and could you send us a list of all rules?
+confbackup,monitor|We want an alert when a switch is offline, and the configurations should be backed up every night.
+admin,time|The switches show the wrong time, and we forgot the password of the router.
+bgp,qos|Please set up BGP with AS 64500, and limit the guest network to 20 megabits.
+policy|Please allow 10.1.1.1, 10.1.1.2 and 10.1.1.3 to reach 10.2.2.2 on 80, 443 and 8443.
+policy|Our accounting team got new laptops, and they need to reach the server 10.1.1.9 on 1433.
+upgrade|Please upgrade the firewall in Oslo, check that everything works afterwards and send us a short confirmation.
+wifi|The Wi-Fi in the warehouse is weak, and the scanners lose the connection.
+nat|Please publish our web server 10.1.1.10 on 203.0.113.10, ports 80 and 443, and let us know when it's reachable.
+decom|We're closing the Bergen office, and all devices there can be switched off and collected.
+replace|The switch in Rome is broken, and we need a new one as soon as possible.
+cert|Our certificate expires on Friday, and customers will get a warning if it isn't renewed.
+vlan|Please create VLAN 70, name it CAMERAS and add it to all switches.
+port|Please activate port 22, put it in VLAN 30 and set the description to Printer.
+uservpn|Tom has a new phone and can't log in to the VPN any more, please reset his token.
+route|Please add a route to 10.40.0.0/16, the next hop is 10.0.0.7 and the interface is port3.
+dhcp|The printer needs a fixed address, its MAC is 00:11:22:33:44:55 and it should get 10.1.1.50.
+trouble|The internet is slow, pages don't load and video calls break up.
+url|Please unblock example.com and example.net, our designers need both sites and can't work without them.
+rulemod|Please add 10.1.1.77 to rule 15 and remove 10.1.1.70 from it.
+admin|Our new administrator Eva starts on Monday and needs a login for the firewalls and switches.
+ip|We're changing our internet provider on 3 May, and the new address will be 203.0.113.200.
+license|Our licence ends in June, and we'd like to extend it by three years.
+qos|Calls are choppy when somebody downloads large files, and voice should always have priority.
+none|Everything works now, thank you and have a nice weekend.
+none|Thanks, the tunnel is up again and the certificate is fine too.
+deploy|We're opening a new office in Tallinn, with 20 people, and need internet, Wi-Fi and phones there.
+info|Could you tell us which firewalls we have, which version they run and how old they are?
