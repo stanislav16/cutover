@@ -86,3 +86,5 @@ function understand(q, vendors = [], cover = 1) {
   return { topic: use ? t : null, search: t.by[v] || t.q, others: l.filter(x => (use ? x.t !== t : true) && x.score >= Math.max(.36, top.score * .55)).slice(0, use ? 3 : cover < .7 ? 4 : 0).map(x => x.t) };
 }
 if (typeof module !== 'undefined' && module) module.exports = { TOPICS, addTopics, findTopics, understand };
+// Only our own words, so a client text with "constructor" or "toString" finds nothing.
+[PLAIN].forEach(o => Object.setPrototypeOf(o, null));

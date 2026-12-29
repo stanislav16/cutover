@@ -19,7 +19,7 @@ function addGuides(guides, list) { guides.forEach(g => list.push({ id: `vm-${g.h
 function guiIndex(p) { return p.i ||= { S: p.seg.map(guiTok), F: p.f.map(x => guiTok(x.t)), K: guiTok(p.k) }; }
 const GUI_VOCAB = {};
 // Returns { hits: [{ p, score, fields, cover }], vendors, asked }. fields are the settings on the page that match.
-function searchGui(q, vendors = []) {
+function searchGui(q, vendors = []) { q = q.slice(0, 300);
   const raw = wordsOf(guiNorm(q.replace(/\b(?:\d{1,3}\.){3}\d{1,3}(\/\d+)?\b/g, ' '))), named = [...new Set(raw.map(w => VENDOR_WORDS[w]).filter(Boolean))], vs = named.length ? named : vendors;
   let words = raw.filter(w => !VENDOR_WORDS[w]); const useful = words.filter(w => !FILLER.has(w)); if (useful.length) words = useful; const place = words.filter(w => !GUI_VERB.has(w)); if (place.length) words = place; words = [...new Set(words.map(guiStem))];
   if (!words.length) return { hits: [], vendors: vs, asked: [] };

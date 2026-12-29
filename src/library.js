@@ -65,7 +65,7 @@ function indexOf(x) { let e = INDEX.get(x); if (!e) INDEX.set(x, e = { T: tokens
 // How well a word fits a list of words: whole word 1, start of a word .75.
 const fits = (w, L) => L.includes(w) ? 1 : w.length > 2 && L.some(y => y.startsWith(w)) ? .75 : 0;
 // Returns { hits, exact, vendors, words, values }. The best match comes first. exact is false when some words were not found.
-function searchTasks(q, list, vendors = [], notes = {}) {
+function searchTasks(q, list, vendors = [], notes = {}) { q = q.slice(0, 300);
   const { v: values, t: text } = questionValues(q), raw = wordsOf(norm(wordsOf(text).map(w => w.length > 5 && SPELL.find(y => y !== w && stem(w) !== y && near(stem(w), y)) || w).join(' '))), named = [...new Set(raw.map(w => VENDOR_WORDS[w]).filter(Boolean))], vs = named.length ? named : vendors;
   let words = raw.filter(w => !VENDOR_WORDS[w]); const useful = words.filter(w => !FILLER.has(w)); if (useful.length) words = useful; words = [...new Set(words.map(stem))];
   // "find", "which" and "why" ask for one fact. A bare topic asks for the whole overview.
@@ -102,3 +102,5 @@ function bestCommands(cli, words, asked = words) {
   const l = s.filter(x => x.n === top); return top && l.length <= Math.max(3, cli.length / 3) ? l.slice(0, 3).map(x => x.z) : [];
 }
 if (typeof module !== 'undefined' && module) module.exports = { addLibrary, searchTasks, bestCommands, questionValues };
+// Only our own words, so a client text with "constructor" or "toString" finds nothing.
+[LIB_V, VENDOR_WORDS].forEach(o => Object.setPrototypeOf(o, null));

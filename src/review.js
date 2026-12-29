@@ -9,7 +9,7 @@ function reviewVendor(t) {
   t = t.replace(/\r/g, '').split('\n').map(rvStrip).join('\n');
   if (/^\s*config \w/m.test(t) && /^\s*(edit|set|next|end|delete|unset|purge)\b/m.test(t)) return 'forti';
   if (/^\s*(set|delete|rename|move) (address|address-group|service|service-group|rulebase|network|deviceconfig|zone|vsys|shared|tag|device-group|template|mgt-config|application-group|external-list|import)\b/m.test(t)) return 'palo';
-  if (/^\s*(set|delete|deactivate|activate|insert) (interfaces|protocols|routing-options|routing-instances|vlans|policy-options|firewall|system|chassis|security|access|snmp|class-of-service|applications|groups|apply-groups|forwarding-options|switch-options|bridge-domains|poe|virtual-chassis|services|event-options)(?![\w-])/m.test(t) || /^\s*[\w-]+[^\n;]*\{\s*$/m.test(t)) return 'junos';
+  if (/^\s*(set|delete|deactivate|activate|insert) (interfaces|protocols|routing-options|routing-instances|vlans|policy-options|firewall|system|chassis|security|access|snmp|class-of-service|applications|groups|apply-groups|forwarding-options|switch-options|bridge-domains|poe|virtual-chassis|services|event-options)(?![\w-])/m.test(t) || /^\s*[\w-][^\n;]*\{\s*$/m.test(t)) return 'junos';
   if (/^\s*(nameif|security-level|tunnel-group|access-group \S+ (in|out|global)|object network|access-list \S+ extended)\b/m.test(t)) return 'asa';
   if (/^\s*(interface (lag )?\d+(\/\d+\/\d+)?\s*$|vlan (access|trunk)|vrf attach|apply access-list|vsx)\b/m.test(t)) return 'aruba';
   return /^\s*(no |interface|router|vlan|ip |line |access-list|route-map|hostname|snmp-server|crypto|configure|username|ntp|logging|spanning-tree|feature|vrf )/m.test(t) ? 'cisco' : '';

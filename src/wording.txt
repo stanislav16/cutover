@@ -1,0 +1,599 @@
+// Many ways to say each task. {a|b} means one of them, so one line is many sentences. The first word is the task. All made up.
+policy|{Our developers|The accounting team|The users in 10.60.2.0/24|Our colleagues} {cannot get to|can no longer reach|are unable to connect to|have no access to} {the test database|the ERP server|our file server} {on 10.4.4.12|10.4.4.12} {on port 5432|on TCP 5432|via HTTPS}, {please open the firewall|please allow it|could you permit this}.
+policy|The firewall {eats|drops|rejects|discards|blocks|stops|denies} {our traffic|the packets|the connection|everything} from 10.1.1.8 to 10.9.9.8 {on port 8000|on TCP 443}, {could you let it pass|please let it through|can this be permitted|please allow it|it should be allowed}?
+policy|{Machines|Hosts|Computers|Devices|Clients} in 10.22.0.0/16 {should not be able to see|must not reach|may not talk to|are not allowed to connect to|should never access} 10.33.0.0/16.
+policy|{Give|Grant|Allow} {the probe|the server|the host|our scanner} 10.5.5.5 {ICMP and SNMP|HTTPS|SSH|RDP|SMB} access to {10.6.0.0/24|10.6.0.7}.
+policy|{Our supplier|Our partner|The vendor|An external company} {will connect|needs to connect|connects|has to connect} from 203.0.113.8 to {our SFTP server|the server|our system} 10.1.8.22, {please make that possible|please allow this|please open the firewall for it}.
+policy|{The new ERP|The application|Our new software|The backup} needs {these connections|the following connection|this communication}: 10.1.1.50 to 10.1.2.50 on {1521|TCP 1521|port 1521}.
+policy|{SMB|RDP|SSH|HTTPS|SQL traffic} between {the two servers|the servers|the hosts} 10.1.1.21 and 10.2.1.21 {gets blocked|is being blocked|is denied|is dropped|does not get through} {somewhere on your side|by the firewall|on the firewall}.
+nat|{People|Customers|Users|Our clients|Anyone} on the internet {have to get to|must be able to open|should reach|need to access} {our test shop|our website|our portal|the booking tool}, {internal address|internal IP|private IP} 10.8.8.80, {external one|public address|external IP|public IP} 203.0.113.80.
+nat|{Could|Can|Should} {the address|the public IP|the external address} 198.51.100.33 {point to|lead to|be mapped to|be translated to|be forwarded to} {our mail gateway|our web server|the server} 10.1.1.33?
+nat|{We'd like to|We want to|Please|We need to} {expose|publish|make public|open up} {our API|our web server|the portal|the shop} {10.4.1.10|(10.4.1.10)} {to the internet|to the outside world|to the public|for external users} on 198.51.100.40.
+nat|{The camera recorder|Our web server|The new portal|The API} 10.5.0.20 {should be visible|must be available|should be accessible|has to be reachable} from {the outside world|the internet|outside} {at|on|under|via} 203.0.113.20.
+vlan|{IT wants|We want|We need|We would like} to separate {the printers|the cameras|the guests|the phones} from {the PCs|the office|the servers}, please {make|create|add|set up} {a segment 45|VLAN 45|a new VLAN 45} for them.
+vlan|{Please get rid of|Please remove|Please delete|You can delete|We no longer need} VLAN 330{, nobody uses it|, it is empty|, it is not used any more}.
+vlan|VLAN 18 should be {called|named|renamed to} WAREHOUSE{| and not STORAGE| instead of STORAGE}.
+vlan|{The tag 55|VLAN 55|The VLAN 55} is missing on {the uplink|the trunk|the trunk between the two switches|the uplink between the switches}.
+vlan|{Can|Could} {the voice network|the guest network|the camera network} be {extended|carried over|brought|stretched} to the {new building|second floor|warehouse}? It is {VLAN|vlan} 70.
+port|{The desk by the window|The PC in room 4|Our new printer|The meeting room} has no {network|link|connection}, {the cable goes to|it is connected to|it is patched to|it is plugged into} {Gi1/0/12|port Gi1/0/12|ge-0/0/12}.
+port|{Please switch on|Please activate|Please enable|Can you turn on|Could you activate} {the network sockets|the wall sockets|the data points|the network outlets|the switch ports} in {room 204|the new office|the meeting room}.
+port|{Interface|Port} {ge-0/0/17|Gi1/0/17|1/1/17} {keeps going up and down|is flapping|goes down all the time|shows errors|is in err-disabled}, please {reset it|have a look|check it|bounce it}.
+port|{The new projector|The camera|The phone|The access point} {wants|needs|gets no} {power|PoE} from the switch, port Gi2/0/3.
+port|{Lock down|Disable|Shut down|Turn off|Deactivate|Please close} all {unused|free|empty} switch ports in the {reception|lobby|canteen}.
+port|{Our camera|The server|The printer} only gets 100 Mbit although {the port|the switch port|the interface} should do {1 Gbit|1 Gbps|1000 Mbit}.
+port|{Two PCs|Three printers|Some desks} {moved to the lab|were moved}, {their ports|the ports} 1/1/14 and 1/1/15 {need|must get|should get|have to be in} {the lab VLAN|VLAN 30}.
+route|{The office in Lyon|Our branch|The data centre} cannot {find|reach} the network 10.77.0.0/16, {a route seems to be missing|there is no route|the route is missing|we think a route is missing}.
+route|{Everything|All traffic|Traffic|Packets} {that goes to|for|to|destined for} 172.16.40.0/24 {should take|should use|must go through|has to go via|should be sent to} {the router|the MPLS router|the gateway} 10.0.0.2.
+route|{Please take out|Please remove|Please delete|You can remove} the {static entry|static route|route} {for|to} 10.61.0.0/16{|, that site is closed|, we do not need it any more}.
+route|192.168.200.0/24 {must be sent to|should go to|has to be routed to|should be routed via} 10.1.255.4 instead of {the old router|the current gateway}.
+route|{Packets|Traffic} for 10.200.0.0/16 {end up at|go to|are sent to} the wrong {router|gateway}. The right one is 10.0.5.1.
+bgp|{Our upstream|The provider|Our carrier} {says|tells us|reports that} the BGP session {has been idle|is down|flaps|is not established} {since the maintenance|since yesterday}.
+bgp|{Please advertise|Please announce|Can you advertise|Could you announce} {203.0.113.0/24|our prefix 203.0.113.0/24} to {the second provider|both carriers|our new upstream}.
+bgp|{The carrier|Our provider} {is going to use|will use|gets|has} a new AS number, 64999, {please adapt the peering|please change the peering|please update the neighbour}.
+bgp|We only want to {receive|get|accept} a default route from {provider B|our carrier|the upstream}.
+vpn|{The tunnel|The site-to-site VPN|The IPsec tunnel|The VPN tunnel} to {our partner in Oslo|our supplier|the data centre|the head office} {went down|is down|dropped|has been down since|broke} at midnight.
+vpn|{One more subnet|Another network|An additional network}, 10.45.0.0/24, {has to go through|must be added to|should be included in|has to be reachable through} the {existing tunnel|VPN tunnel|site-to-site VPN|IPsec tunnel} to {the data centre|our partner}.
+vpn|{We need to link|We want to connect|Please connect} our {new warehouse|branch|shop} {to headquarters|with the head office|to the main site} over the internet, {encrypted|with an encrypted tunnel|with a VPN}.
+vpn|{Can you delete|Please remove|Please shut down|You can remove} the {IPsec connection|VPN tunnel|site-to-site tunnel} to {the former supplier|our old partner}.
+vpn|{The other company|Our partner|The customer|Our supplier} {asks for|wants|needs} {the phase 1 settings to be|phase 1 with|a proposal with} {SHA-512 and DH group 21|AES-256 and DH group 20}.
+vpn|{Our supplier|The partner} {is going to change|will change|wants to change} the {pre-shared key|PSK|shared secret} of the tunnel on Thursday.
+uservpn|{I am|I will be|My boss is} {abroad|travelling|on a business trip} next week and {need|needs} to {get into|connect to|reach|access} the company network {with my laptop|from the hotel|remotely}.
+uservpn|{Two external auditors|Three consultants|Our new colleague|A contractor} {require|requires|need|needs} access {from home|from outside|remotely} until the end of March.
+uservpn|{GlobalProtect|FortiClient|The VPN client|AnyConnect} {asks for the password again and again|does not accept the password|gives an error|does not connect|hangs at 40 percent}.
+uservpn|Please make sure that {Peter|our new colleague|the consultant} can {dial in|connect|log in|work} from {outside|home|abroad}.
+uservpn|{Remote workers|People at home|VPN users} should have to enter {a code|a token|a second factor} when they {connect|log in}.
+uservpn|{Lisa|Our colleague|The contractor} {left the company|has left us}, {so her VPN access has to be taken away|please remove her VPN access|please block the VPN account}.
+upgrade|There is a {security hole|serious bug|vulnerability|critical flaw} in {our firewall software|the FortiOS version|PAN-OS|the switch firmware}, please {patch it|fix it|update it|install the fix} {this weekend|as soon as possible}.
+upgrade|{Please bring|Can you bring|Please move} {all switches|the firewalls|our routers|the cluster} {in Vienna |}to the {latest|newest|recommended|current} {software|firmware|release|version}.
+upgrade|{Can|Could|When will} the {firewall|switch|cluster|router} {get|receive} the {newest|latest|new} {release|firmware|software|version}{ before our audit|}?
+upgrade|{FortiOS|PAN-OS|Junos|The firmware} on our {cluster|firewall|switches} is {out of support|end of support|very old|out of date|no longer supported}, {please update it|what is the plan|we should update}.
+cert|{The browser|Chrome|Edge} {complains about|shows a warning on|does not trust} the {VPN page|VPN portal|login page of the firewall}, {the padlock is red|it says not secure|the certificate has expired}.
+cert|{Our wildcard certificate|The SSL certificate|The certificate} {was renewed|has been renewed|expires soon|runs out next week|is about to expire}, {please put it on the firewall|please install the new one|please replace it}.
+cert|{The CA changed|We have a new CA}, so the firewall needs the new {intermediate certificate|root certificate|CA certificate}.
+admin|{My login|My account|My password|My admin user} for the {FortiGate|firewall|switch|Palo Alto} {does not work|is locked|stopped working|has expired|was rejected}.
+admin|{Our new team member|The auditor|Our security officer|A colleague} should be able to {look at|see|view|read} {the firewall|the firewall settings|the switch configuration}, but not change anything.
+admin|{Please remove|Please delete|Please disable|Please block} {Kevin's login|the account of Kevin|Kevin's admin account} {from all network devices|on the firewalls|on all switches}.
+admin|{We want to|We would like to|Can we} {sign in|log in|log on} to the {switches|firewalls|routers} with our {Active Directory accounts|domain accounts|Microsoft accounts|RADIUS users}.
+admin|The {management page|web interface|GUI|admin interface|management access} of the {firewall|switch} should only be {open|reachable|accessible|possible} from 10.1.0.0/28.
+dhcp|{New laptops|Some PCs|Our phones|Clients|Visitors} {in the office |on the second floor |}{get no IP address|do not get an IP address|receive no address|do not receive an IP|cannot obtain an address}.
+dhcp|{The printer|Our scanner|The camera} {has to keep|must always have|should always get|needs to have} the same {address|IP|IP address}{ all the time|}, its MAC is 00:11:22:33:44:55.
+dhcp|{Please hand out|Please use|Please give out|Please distribute} 10.1.1.53 as DNS server {to all clients|for all PCs|for the office network}.
+dhcp|{Devices|Phones|Guests|Clients} in the {warehouse|canteen|guest network} {run out of addresses|ran out of IP addresses|have no free addresses left}.
+dhcp|The {lease time|DHCP lease|lease} in the guest network is too {long|short}, {one hour is enough|please change it to one hour}.
+wifi|{In the canteen|In the meeting room|On the third floor|In the warehouse} the {wireless|Wi-Fi|WLAN|wifi} is {terrible|very slow|bad|weak|unusable} {at lunchtime|all day|since Monday}.
+wifi|{Please change|Can you change|Could you reset|Please renew} the {key|password|passphrase} of the {guest wireless|guest Wi-Fi|visitor WLAN|guest wifi}.
+wifi|{We would like|We need|Please set up|Can we get} a {separate|new|second|hidden} {wireless network|Wi-Fi|SSID|WLAN} for {our own phones|guests|the scanners|tablets}.
+wifi|{Visitors|Guests} should {see|get} a {welcome page|login page|captive portal} before they can {surf|use the internet|go online}.
+url|{The marketing team|Our HR department|A colleague} {is blocked from|cannot open|has no access to|cannot get on} {an online design tool|the website www.example.com|a website they need|the page of our bank}, please {let them through|unblock it|allow it}.
+url|{Employees|Users|Students|Our staff} should not {be able to |}{watch streaming sites|open gambling sites|visit social media|use Facebook} during {working hours|the day}.
+url|https://portal.example.org {shows a block page|is blocked|is blocked by your filter|gives a block message|is classified as malware}.
+url|Please {put|add} example.net {on the list of allowed sites|to the whitelist|to the allowed websites|to the blocked sites|on the blacklist}.
+url|{The filter|Your web filter|The proxy} {says it is malware|blocks the website of our bank|blocks www.example.com|categorises www.example.com wrongly}.
+monitor|{You should get|We should get|Please send us|We want} {an alarm|an alert|a notification|an email} when {the backup line|the internet line|a firewall|a switch} {fails|goes down|is down}.
+monitor|{Please include|Please add|Can you add|Could you include} {our two new switches|the new firewall|the router|these devices} {in your monitoring|to the monitoring|to the monitoring system}.
+monitor|{Our SOC|Our security team|The SIEM} {wants|needs|should get|has to receive} {a copy of all firewall logs|all firewall logs|the logs of the firewall} on 10.3.3.30.
+monitor|{Please stop|Please turn off|Can you silence|Please mute} the {alerts|alarms|notifications} for {the site in Graz|this switch|the Leeds office}.
+monitor|{Can we get|Please send|We would like} a {monthly|weekly|regular} report {on how busy our internet line is|about the usage of our internet line|on the bandwidth usage}.
+time|The {clock|time|system time} on {the firewall|our switches|the router} is {seven minutes behind|wrong|five minutes ahead|one hour off|not correct}.
+time|Please use {pool.ntp.org|10.1.1.123|our own NTP server|the time server 10.1.1.123} for the {time|clock} on all {switches|devices|firewalls}.
+qos|{Calls|Phone calls|Video meetings|Teams calls|Voice calls} {break up|stutter|are choppy|get bad} {as soon as|when|whenever} someone {starts a big download|uploads large files|downloads something}.
+qos|The {backup|file sync|Windows updates} should {never take|not use|not take} more than 200 {Mbps|Mbit/s|Mbps of the line}.
+qos|{Voice|Video|Teams|Telephony} {has to come first|should have priority|must be preferred|should be prioritised} on the {WAN link|line|internet line}.
+sdwan|{Office 365|Cloud traffic|Teams|Web traffic} should {leave through|use|go over|go out through} the {fibre line|first line|DSL line} and {everything else|the rest|all other traffic} {through|over|via} the {cable line|second line|backup line}.
+sdwan|When the main line {gets slow|has packet loss|has problems|is overloaded}, traffic should {move over|switch|move} to the {other one|second line|backup line} {by itself|automatically}.
+sdwan|{Our second line|The backup line|The LTE line} {sits idle|is not used|does nothing|is never used}, can both {be used|lines be used} at the same time?
+ip|{Our provider|The ISP|Our carrier} {gives us|assigns us|will give us|has given us} {new public addresses|a new public IP range|a new public subnet}{ on Friday|}, 203.0.113.48/29.
+ip|{The firewall|Our router|The WAN interface} {must get|gets|needs} {another|a new|a different} {address|IP|IP address} on the WAN side: 198.51.100.18/30, gateway 198.51.100.17.
+ip|{We are switching|We will change|We change|We are moving} from {Telecom|our current provider|the old ISP} to {another internet company|a new internet provider|another ISP|a different provider} next month.
+deploy|{We are opening|We will open|We open} a {small|new|second} {office|branch|shop|warehouse} in {Ghent|Porto|Leeds} {and need everything for the network|and need a firewall and switches|and need network equipment}.
+deploy|{Please prepare|Please deliver|We need|Please set up} a firewall and two switches for our new {warehouse|office|site}.
+deploy|Our {Hamburg branch|Leeds office|shop} {moves|is moving|will move} to {a new building|a new address|new premises} in May.
+decom|The {shop in Linz|office in Leeds|warehouse} {is shut for good|has closed|will be closed|closes at the end of the month}, please {pick up|collect|remove|take back} the {equipment|devices|hardware}.
+decom|We {do not need|don't need|no longer need|no longer use} the {old router|old switch|old firewall|router in rack 3}{ any longer| any more|}.
+decom|The {contract|agreement} for the {Zurich line|line in Bern|internet line in Rome} {ends in June|was cancelled|will not be extended|has been terminated}.
+replace|The {switch|router|firewall} in {the basement|rack 2|the server room} {is making loud noises|smells burnt|has a broken fan|has a broken power supply|does not turn on any more|is dead}{, we need a new one|, please send a new one|}.
+replace|Our {firewall|switch|router} is {seven|eight|ten} years old, we {want|need|would like} a {newer model|new one|newer one}.
+replace|{Lightning|Water|A power surge} {destroyed|damaged|killed} the {access point on the roof|switch|router}, we need {another one|a new one|a replacement}.
+reboot|{Could someone give|Please give|Can you give} the {switch|access point|router} on floor 2 a {quick restart|restart|reboot|power cycle}?
+reboot|The {access point|switch|router} {froze|hangs|is stuck}, {turning it off and on helped last time|please restart it|a reboot should help|please turn it off and on again}.
+ha|{Please test|Can you test|We want to test} {tonight |}if the {second firewall|other firewall|standby unit|backup firewall} takes over when the {first one|main one|active one} {is switched off|fails|goes down}.
+ha|We have two firewalls but only one is {in use|connected|active}, can the {other one|second one} {act as standby|be a backup|take over in case of a failure}?
+ha|After the failover the wrong {unit|firewall|node} is active, please {switch back|fail back|change it back}.
+lag|{Both cables|The two links|Both uplinks|The two cables} between {switch A and switch B|the switches|the core and the server} should {work as one connection|be bundled|be combined|act as one link|be one logical link}.
+lag|Please add {a third link|another port|a second cable} to the {port channel|LAG|bundle|aggregate|trunk group} to the server room.
+size|The {VM firewall|virtual firewall|firewall VM|virtual router} {has too little memory|needs more RAM|needs more memory|is short of memory}, please {give it 16 GB|increase it to 16 GB}.
+size|{CPU|The CPU} on the {virtual router|firewall VM|virtual firewall} is at 100 percent, please add {two cores|two vCPUs|more cores}.
+license|The {support contract|licence|subscription|maintenance} of our {Palo Alto|FortiGate|firewall|Silver Peak} {runs out|expires|ends} next month.
+license|The firewall says that the {threat prevention subscription|FortiGuard licence|URL filtering licence|support licence} {is no longer valid|has expired|is missing|will expire soon}.
+confbackup|{Please save|Can you save|Please back up|We want you to back up} the {configuration|configs|config} of {all our devices|the firewalls|our switches} {once a week|every night|before the change}.
+confbackup|Before we {touch|change} anything we want a {copy|backup} of the current {firewall setup|firewall config|configuration}.
+rulemod|{Rule 54|Policy 54|The rule "Office"} is too {wide|open|broad}, only 10.1.1.4 should be in the {source|source addresses}.
+rulemod|{The rule for the old mail server|Rule 12|Rule 12 and 13|The old test rule} can be {removed|deleted|taken out|disabled}.
+rulemod|{Please add|Can you add|Please put} 10.4.4.9 {to the group used in|to the source of|to the destinations of|into} the rule "Web servers".
+rulemod|The {temporary|old|test} rule from ticket CS0012345 should {now be taken out|be removed|be deleted|be disabled}.
+info|{Who|How many people|Which people} {has|have} access to our {firewall|switches|network devices}{ at the moment|}?
+info|{We would like to know|Please tell us|Can you tell us|I want to know} which {ports are open to the internet|rules we have|software version is running|devices are at our site}.
+info|{Could we have|Can you send us|Please send|We need} {a drawing of our network|a network diagram|an overview of our network|a list of all our devices|a list of all rules}.
+info|Is {port 3389|RDP|SSH} open from outside?
+trouble|The {internet|network|connection} in our {Rome|Milan|Leeds} office {has been dead|has been down|is down|has not worked} since {this morning|yesterday|lunchtime}.
+trouble|{Nobody|No one|None of us} in {Krakow|the warehouse|our office} can {work|do anything|go online}, the {whole network|internet|entire network} is {gone|down|dead}.
+trouble|{Since the storm|Since last night|Since this morning} {nothing works|everything is down|we are offline|there is no network} in {our warehouse|the Gdansk office|our shop}.
+trouble|{We|Our users|The colleagues} {lose|keep losing} the connection to {the file server|the internet|the server} several times {a day|an hour}.
+none|{Thanks|Thank you} for {the quick help yesterday|your help|the fast reply}, {all good now|everything works now|it is solved}.
+none|Please {ignore|disregard} my last {mail|message|ticket}, {it was sent by mistake|it is solved|it was a mistake}.
+none|I am {on holiday|out of the office|on leave} until 12 January{, my colleague will answer|}.
+policy|{Wir benötigen|Bitte erlauben Sie|Bitte öffnen Sie} {den Zugriff|die Verbindung} von 10.1.1.0/24 {auf den Server|zum Server|nach} 10.2.2.2 {über Port 443|auf Port 443}.
+policy|{Merci d'autoriser|Pouvez-vous autoriser|Veuillez ouvrir} {l'accès|le flux} {de|depuis} 10.1.1.0/24 vers {le serveur |}10.2.2.2 sur le port 443.
+policy|{Por favor permitir|Necesitamos permitir|Por favor abrir} el acceso {desde|de} 10.1.1.0/24 {al servidor|hacia} 10.2.2.2 por el puerto 443.
+vlan|{Bitte|Können Sie bitte} {ein neues VLAN 50 anlegen|VLAN 50 anlegen|das VLAN 50 erstellen}.
+reboot|{Bitte den Switch neu starten|Bitte starten Sie den Router neu|Merci de redémarrer le switch|Por favor reiniciar el router}.
+wifi|{Bitte das WLAN-Passwort ändern|Merci de changer le mot de passe du wifi|Por favor cambiar la contraseña del wifi}.
+cert|Das Zertifikat {läuft bald ab|ist abgelaufen}, bitte erneuern.
+cert|Le certificat {expire bientôt|a expiré}, merci de le renouveler.
+cert|El certificado {caduca pronto|ha caducado}, por favor renovar.
+policy|{The application|Our CRM|The clock system|The new tool} {no longer talks to|does not talk to|cannot talk to|has no contact with|gets no answer from} {the database|the server|the HR system} {10.1.4.4|at 10.1.4.4}, {it uses|they use|it needs} {TCP 4370|port 4370}.
+policy|{Everyone|All users|All employees|The whole office} in 10.20.0.0/16 {has to open|must be able to use|needs to open|should have access to} {it|the application|the CRM} on {10.1.30.8|the server 10.1.30.8} in the browser.
+policy|{Stop|Prevent|Block|Keep} 10.66.0.0/24 from {reaching|accessing|connecting to|talking to} {anything in|the servers in|} 10.1.0.0/16.
+policy|{Files|Reports|Backups|Mails|Data} from 10.3.3.3 {must arrive at|have to get to|are sent to|must be copied to} 10.4.4.4 {by SFTP|over port 22|via FTPS}, {the connection is refused|but it is blocked|please allow this}.
+policy|{Open|Unblock|Enable} {port 8443|TCP 8443|the port 8443} {on the firewall|in the firewall|} {for|towards|to} {our server|the server|the application} 10.1.2.3.
+policy|We need a {firewall opening|firewall rule|firewall exception|new rule|hole in the firewall} for {the new application|our supplier|the backup server|the cash registers}.
+policy|{The connection|Traffic|Communication} {from|between} {the shop|the office|the DMZ} {to|and} {the data centre|the servers} on {port 1433|port 443} {is blocked|must be allowed|has to be opened}.
+policy|{The two systems|Both servers|The two applications} {must be able to talk to each other|need to communicate|should reach each other} {on port 5000|over HTTPS}.
+nat|{Requests|Connections|Traffic} that {arrive on|come in on|hit|reach} 198.51.100.12:443 should {land on|go to|be passed to|be forwarded to|end up at} 10.1.7.7.
+nat|{Our server|The portal|The intercom|The new site} {is not reachable|cannot be reached|must be reachable|should be reachable} from {the internet|outside|home}, {it needs a public address|please publish it|it is only internal}.
+nat|{Customers|Suppliers|Our users|Patients} should be able to {log in to|open|use} {the portal|the booking page|our service} from home, the server is 10.2.2.80 and the public address is 203.0.113.81.
+nat|{We need|Please make|Please configure|Set up} a {port forwarding|port forward|destination NAT|static NAT} {for|to} {the server|our web server|the camera} {10.1.1.5|} {on port 8080|}.
+nat|{The old web server|The old mail server} is {history|gone|switched off}. 203.0.113.41 should {from now on|now} {lead|point|go} to the new {one|server}, 10.8.0.15.
+vlan|{The robots|The cameras|Visitors|The machines|The phones} should {not be in the same network as|be kept apart from|be isolated from|have a different network than} {the office PCs|our computers|the servers}.
+vlan|{Could we have|We need|Please create|Can we get} {an extra|a separate|its own|a new|another} {network|segment|VLAN|subnet} for {the cameras|the machines|the test lab|building management}.
+vlan|VLAN 412 {does not arrive at|is not available in|does not work in|is missing in|must also be available in} {the second building|the new hall|the other switch}.
+vlan|{Retire|Drop|Clean up|Take away} {the unused VLANs|VLAN 77|the old VLANs}.
+vlan|{Extend|Stretch|Trunk|Carry} VLAN 30 {to|over to} {the other switch|the second floor|building B}.
+port|The {wall jack|wall socket|network socket|data outlet|LAN socket} {behind the desk|in room 3|at desk 14} {is dead|does not work|has no signal|must be connected|needs to be active}.
+port|{Nothing lights up|There is no light|I get no link} when I {plug my laptop into|connect my PC to} {the socket|the wall port|the network socket}.
+port|{Gi1/0/40|Port 40|ge-0/0/40|1/1/40} {should be set to|must be moved to|has to go into|belongs in} VLAN 12{ because the printer moved there|}.
+port|{Configure|Set|Set up} port {Gi1/0/5|ge-0/0/5|1/1/5} {as an access port|for a phone and a PC|for a printer|as a trunk}.
+port|{We connected|We plugged in|We installed} a {new printer|new camera|server|phone} {on|to} {port 12|port Gi1/0/12}, please {configure|activate|enable} {it|the port}.
+port|{Close|Block|Switch off} the {ports|network ports|sockets} {that nobody uses|in the lobby|in the public area}.
+port|{Please change|Set} the {speed|duplex} of port {Gi1/0/9|ge-0/0/9|9} to {100 Mbit full duplex|1 Gbit|auto}.
+route|{Our new subnet|The network|The subnet} 10.88.0.0/16 {sits behind|is behind|is located behind|is reachable via} 10.0.8.1, {the firewall does not know that|please add it|please add a route}.
+route|{Send|Route|Forward|Steer} {whatever is meant for|everything for|traffic for|packets for} 172.20.0.0/16 {to|via|through|over} 10.1.1.254.
+route|{The default route|The default gateway|The standard route} {must be changed|should point|has to point|must point} to {10.0.0.1|the new router|the new firewall}.
+route|{The firewall|The router|The switch} {has no route to|does not know the way to|does not know} {the new network|10.5.0.0/16|our new site}.
+route|{We need|Please add|Create} {a static route|a route|two routes} {for the new network|to the partner network|to 10.5.0.0/16}.
+bgp|{Our neighbour|The provider|The peer} {AS 65010|} does not {see|receive|learn} our {prefixes|routes|networks} any more.
+bgp|{Could you|Please} {prepend our AS|use AS path prepending|change the local preference|lower the MED} {towards the backup carrier|for the second provider}.
+bgp|{Set up|Configure|Create} {a BGP session|BGP|a BGP peering|a new neighbour} with {our new provider|AS 65020|the carrier}.
+vpn|The {connection|link|tunnel} between our {two companies|two sites|offices} {keeps breaking|breaks all the time|is unstable|drops every hour}, {phase 2 fails|the tunnel is down|IPsec shows errors}.
+vpn|{We signed a contract with|We start working with} a {payment company|new partner|supplier} and they {require|need|want} {an encrypted site-to-site link|a site-to-site VPN|an IPsec tunnel}.
+vpn|10.9.0.0/24 {is missing in|must be added to|is not part of|has to be in} the tunnel to {Porto|our partner|the head office}.
+vpn|{Our partner|The other side|The customer} {has a new firewall|changed their firewall|has a new public IP|got a new gateway}, please {adapt|change|update} the tunnel.
+vpn|{Set up|Build|Create|Configure} {a tunnel|an IPsec tunnel|a VPN tunnel|a site-to-site connection} {to|with|between us and} {Azure|AWS|our partner|the new branch}.
+uservpn|{From Monday|Next month|Starting tomorrow} I {will be working from|will work from|am working from} {home|another country|my parents' place}, {how do I get my files|I need access to the network|I need the VPN}.
+uservpn|The VPN {app|client|software} on my {laptop|phone|computer} {says the server is unreachable|does not connect|shows an error|no longer starts}.
+uservpn|{The new employee|Maria's replacement|Our intern|The new accountant} {starts on Monday|starts tomorrow} and {must be able to|should be able to|needs to} work from home.
+uservpn|I have a new phone and {the code for the VPN no longer arrives|the token does not work any more|I need a new token for the VPN}.
+uservpn|{I cannot|My colleague cannot|She cannot} {log in to|connect to|get into} the {VPN|company VPN|remote access} {from home|from the hotel|any more}.
+uservpn|{Please create|We need|Please set up} {a VPN account|VPN access|remote access|a VPN user} for {the new employee|our consultant|John|five people}.
+upgrade|{The vendor|The manufacturer|Fortinet|Palo Alto} {published|released|has issued} {a fix|a patch|an update|a security advisory} for {a critical bug|a vulnerability}, {when will we get it|are we affected|please install it}.
+upgrade|We are {three versions|two releases|far} behind on the {switches|firewalls|routers}.
+upgrade|{The software|The firmware|The operating system} {of|on} our {switches|firewalls|access points} is {old|outdated|too old|obsolete}.
+upgrade|{Install|Apply|Roll out} the {security patches|latest patch|new firmware|updates} on {all devices|the firewalls|our switches}.
+cert|{Visitors|Users|People|Customers} of the {VPN page|portal} {get a message|see a warning|get a warning} that the connection is not {private|secure|trusted}.
+cert|The certificate {on the firewall|of the VPN|for the portal} is {only good for two more weeks|valid until March|not valid any more|out of date|self-signed}.
+cert|{Attached you find|Here is|We bought|We ordered} {the new certificate|a new SSL certificate|a certificate}, {please install it|please upload it|please use it}.
+admin|{Our auditors|The new admin|My manager} {want|wants|needs} to {have a look at|see} the {firewall settings|configuration} without being able to {break something|change anything}.
+admin|{Tom|A colleague|Our former admin} {moved to another department|has left} and must not be able to log in to the {switches|firewalls} any longer.
+admin|I {have forgotten|forgot|lost} {the password|my password|the login} for the {firewall|switch|FortiGate}.
+admin|{Create|Add|Set up} {an admin account|an administrator|a read-only user|a login} {on the firewall|for the switches} for {Anna|our new engineer}.
+dhcp|My {laptop|PC|phone} {says it has a limited connection|shows 169.254.10.3|gets the wrong address|gets a wrong IP}.
+dhcp|{Could|Can|Should} the {label printer|scanner|camera} always {be|have|get} 10.1.5.50?
+dhcp|There are no {more free addresses|addresses left|free IPs} in the {guest network|office network|pool}.
+dhcp|{Please enlarge|Please extend|Please increase|Make} the {address pool|DHCP range|DHCP scope|IP pool} {for the guests|of the office|bigger|}.
+dhcp|{Reserve|Fix|Keep} {an address|10.1.1.60|the IP address} for {the printer|the new scanner|the door controller}.
+wifi|Our {tablets|scanners|phones|laptops} lose the {wireless|Wi-Fi|WLAN} when {we walk from one hall to the next|we move around|people walk around}.
+wifi|There is no {Wi-Fi signal|wireless|Wi-Fi|WLAN reception} in the {basement|attic|warehouse|car park}.
+wifi|We have an {event|open day|exhibition} next week and need {a wireless network|Wi-Fi|guest Wi-Fi} for 200 {visitors|people|guests}.
+wifi|{Turn off|Switch off|Disable|Rename|Hide} the {guest Wi-Fi|old SSID|wireless network} {at night|in the shop|}.
+wifi|{My laptop|The scanner|My phone} {does not find|cannot see|does not connect to} the {Wi-Fi|wireless network|SSID}.
+url|{Your filter|The web filter|The firewall|The proxy} {stops us from opening|does not let us open|prevents us from opening} the {site|website|page} of our {supplier|customer|bank}.
+url|{Can you stop|Please stop|Prevent} {people|employees|our staff} from {watching YouTube|using TikTok|playing games online|opening social media} at work.
+url|{Block|Unblock|Allow|Forbid} {YouTube|TikTok|Facebook|Dropbox|www.example.com|the domain example.com} {for all users|for the marketing team|in the office|}.
+monitor|If the {line|firewall|switch|router} in Bergen {breaks|goes down|fails}, {somebody should call me|please call us|send us a text message}.
+monitor|We {never received|did not get|got no} {a warning|an alarm|an alert} when the {firewall|line|switch} was {offline|down}, please {set that up|check the monitoring}.
+monitor|Your {alarm mails|alerts|notifications|warnings} {go to|are sent to} {a colleague who left|the wrong person|the wrong address}, please send them to noc@example.com.
+monitor|{Send|Forward|Export} the {logs|firewall logs|syslog messages|events} to {our SIEM|the log server|10.1.1.200}.
+monitor|{Please check why|Why does} the {switch|firewall} {is|show as} {red|unknown|down} in the monitoring{ although it works|}.
+time|All log entries are {one hour|two hours|ten minutes} {off|late|early} since {the clocks changed|the summer time change|last week}.
+time|The {firewall|switch|router} shows the wrong {time|date|time zone}.
+qos|{Every time|Whenever|As soon as} the backup {starts|runs}, our {phone calls|calls|video meetings} {sound like robots|get choppy|break up}.
+qos|{Limit|Restrict|Cap|Throttle} the {guests|guest network|backup|downloads} to 20 Mbps.
+qos|{Guests|Downloads|Updates} {use up|eat|take} all the bandwidth, {please limit them|please restrict it}.
+sdwan|{Teams|Video calls|Our ERP|SAP} should {go out over|use|run over} the {fast line|fibre|MPLS|better line}, the {slow one|DSL|other line} is {enough|fine} for the rest.
+sdwan|{Balance|Spread|Distribute|Split} the traffic {over|across|between} {both lines|our two internet lines|the two circuits}.
+sdwan|{The traffic|Teams traffic} {goes over the wrong line|uses the backup line|takes the slow line} although the {main line|fast line} is {fine|up}.
+ip|We {signed|have a contract} with a new {internet provider|ISP|carrier}, they {install|deliver|activate} the line {on 3 May|next week}.
+ip|{Here are|These are|Please find} the {details|IP details|data} of our new {line|internet line|circuit}: 203.0.113.18/29, gateway 203.0.113.17.
+ip|{Our public IP|Our internet address|The WAN IP} {changes|will change|has to be changed} {on Friday|next week|from 198.51.100.2 to 203.0.113.6}.
+deploy|{In September|Next month|Soon} we move into a {second floor|new building|bigger office} and need {network|internet and network} there {from scratch|from day one}.
+deploy|We {bought|took over|acquired} a company with 30 people, their site {has to be equipped|needs to be equipped|must be connected} with your {standard devices|firewall and switches}.
+deploy|{Install|Mount|Configure|Set up} the new {firewall|switch|router|access points} {in our new office|at the new site|we received yesterday}.
+decom|Our {branch|office|shop} in Turku {closes for ever|closes|shuts down} on Friday.
+decom|The old {firewall|router|switch} is still in the rack, {could you come and take it away|please collect it|please remove it}.
+decom|{Cancel|Terminate|Disconnect} the {circuit|line|MPLS line|internet line} in {Turku|Bern|our old office}.
+replace|The {switch|firewall|router} has a {red lamp|red light|fault light} and one of its {fans no longer turns|power supplies is dead}.
+replace|{A lorry drove into|Somebody broke|A storm damaged} {the cabinet|the outdoor access point|the antenna}, please send {another|a new one|a replacement}.
+replace|The {access point|switch|phone gateway} {in room 12|on floor 3} has no {lights|power} any more, {even with another cable|even with another power supply}, {could you send a new one|we need a replacement}.
+replace|{Swap|Exchange|Replace} the {old switches|faulty firewall|broken router|end-of-life devices} {with new ones|for a new one|for the new model|}.
+reboot|{Please turn|Turn|Could you turn} the {router|switch|firewall|access point} off and on{ again|}.
+reboot|The {switch|router|access point} in the attic does not {react|respond} any more, please {restart it|reboot it}.
+ha|What happens if the {primary firewall|main firewall|active node} {dies|fails|breaks}? We want to {try it out|test it} on Saturday.
+ha|The two {firewalls|cluster members|nodes} are {no longer in sync|not synchronised|out of sync}.
+ha|{Test|Do|Carry out|Perform} {a failover|a failover test|a switchover} {of the firewalls|of the cluster|} {on Saturday|tonight}.
+lag|One {cable|link|uplink} to the {storage|server|core switch} is not enough, please {combine two of them|bundle two|add a second one as LACP}.
+lag|{Create|Configure|Build} {a LAG|a port channel|an LACP bundle|an aggregate} {of ports 1 and 2|between the two switches|to the server}.
+size|The {virtual firewall|firewall VM|virtual router} {needs|should get|must have} more {memory|RAM|CPU|disk space}.
+size|The disk of the {virtual firewall|log server VM|firewall VM} is {full|almost full|too small}.
+license|{You sent us a note that|We were told that|I see that} our {Fortinet|Palo Alto|firewall} {subscription|licence|support} {ends|expires} on 1 March, please {extend|renew} it.
+license|The {web filter|antivirus|IPS|threat prevention} stopped working because the {licence|subscription} {is over|has expired|ran out}.
+license|{Install|Activate|Add|Upload} the {new licence|licence key|licence file} on {the firewall|the FortiGate}.
+confbackup|Is there a {copy|backup} of our {switch settings|firewall configuration|configs}? If not, please make one.
+confbackup|{Restore|Roll back|Go back to} {the configuration from yesterday|the old config|the last backup}.
+rulemod|In {rule 17|policy 17|the rule "Web"}, {replace 10.1.1.8 by 10.1.1.9|change the source to 10.1.1.9|change the port to 8443}.
+rulemod|The {access|rule|permission} for the {consultants|old server|former supplier} is no longer needed, please {delete that rule|remove the rule|close it}.
+rulemod|Please also {allow|add} port 8443 {in|to} the existing {rule|policy} for the web shop.
+rulemod|{Clean up|Remove|Delete} {the unused rules|all unused firewall rules|the old rules|expired rules}.
+info|Which of our {sites|offices|devices} still {has|have|use} the old {switches|firmware|routers}?
+info|{Please send us|We need|Can we have} {the list of firewall rules|an export of the rules|a rule export|a report of all rules}, {our auditor asked for it|it is for the audit}.
+info|{What|Which} {IP addresses do we have|bandwidth do we have|internet speed do we have|firewall do we use} {in Leeds|at our site}?
+info|{How|Where} can I {see|find} {the status of our lines|our firewall logs|our tickets}?
+trouble|Our {cash registers|tills|phones|machines} have been {offline|down} since {ten o'clock|this morning}.
+trouble|{The web shop|Our website|The application} {is reachable for some people, but not for others|works sometimes and sometimes not|is very slow|loads forever}.
+trouble|{Printing|Saving files|Opening mails|Logging in} takes {ages|minutes|forever} since yesterday.
+trouble|{Phones|Computers|Terminals} {keep losing the network|lose the connection|drop off the network} {every few minutes|all day|again and again}.
+trouble|{Something is wrong with|There is a problem with|There are issues with} {the network|our internet|the connection} {in the shop|today|}.
+none|{Great|Perfect|Super}, that {did the trick|works|helped}. Many thanks!
+none|You can {close this one|close the ticket}, we {found the problem ourselves|solved it|do not need it any more}.
+none|{Just to let you know|For your information}, {our office is closed on Friday|we are closed next week|I am the new contact person}.
+none|{Any news|Is there any news|What is the status|Any update} {on this|on my ticket|here|on the request below}?
+none|{Best regards|Kind regards|Many thanks in advance|Have a nice weekend}.
+policy|{Contractors|Guests|External staff} in 10.77.7.0/24 {have too much freedom|can see too much}, they {should not|shouldn't|must not} {get into|see|enter} 10.1.1.0/24.
+policy|{Is it possible|Is it feasible|Would it be possible} to let 10.2.2.2 and 10.8.8.8 {exchange data|talk|communicate} {through|over|on} port 6000?
+policy|{The machines|Our terminals|The kiosks} on 10.40.3.0/24 cannot {fetch|load|download|pull} {data|files|updates|recipes} from 10.1.12.12{, your firewall is in between|, the firewall blocks it|}.
+policy|{The print server|The licence server|The file server} 10.1.6.60 {ought to be|should be|has to be} {usable|reachable|available} from 10.44.0.0/16 on {9100|port 445}.
+policy|{Please whitelist|Whitelist} {the IP 203.0.113.9|203.0.113.9 and 203.0.113.10} {for our server 10.1.1.5|on the firewall|for the access to 10.1.1.5}.
+policy|We {see|get} {denied packets|dropped packets|deny entries} {in the log|on the firewall} for 10.1.1.4 to 10.2.2.2, {please add a rule|please allow it|is a rule missing}?
+nat|{Would you mind mapping|Please map|Map|Translate} 198.51.100.77 {onto|to} 10.6.6.6.
+nat|{A doctor wants|Our staff want|Customers want} to {look at|open|use} {the images|the viewer|the portal} from {the train|outside|home}, the {viewer|server} runs on 10.3.0.14 and 203.0.113.14 is {still unused|free|available}.
+nat|{Which|Is there a} free public {address|IP} {can we use for|for} {our new web server|the new portal}? It {must be|should be} {online|public|reachable from the internet}.
+vlan|{Accounting|Finance|The lab} {is moving into|should get|gets} {its own|a separate} {network|VLAN|world}: {number 640|ID 640|VLAN 640}, please, on {both switches|all switches}.
+vlan|The {maintenance company|external technician} {brings|connects} two devices that {must not|mustn't|should not} {sit among|be with|be in the same network as} our office machines.
+vlan|{The number of the VLAN|The VLAN ID} {should be|is} {640|120} and the name {LAB|FINANCE}.
+port|Somebody {unplugged things|pulled a cable} and now {1/0/7|port 7|Gi1/0/7} {stays dark|is down|has no link}.
+port|{Jack|Socket|Outlet} 3-117 in the {conference room|corridor}, can you {make it live|activate it|switch it on|patch it} {before Tuesday|this week}?
+port|The {Cisco phone|phone|camera} on {Gi1/0/22|port 22} keeps {losing power|restarting because of PoE|dropping off}.
+port|{Port security|MAC limit} {blocked|shut down} {port 12|Gi1/0/12}, please {unlock|clear|open} it.
+route|{To get to|To reach} 10.150.0.0/16 {one has to|you must|we have to} {pass|go through|use} 10.0.9.9, {please teach the core that|please add it to the core switch|please tell the router}.
+route|{Internet traffic of the lab|The traffic of the shop} {leaves via|uses|goes through} the wrong {box|router|gateway|firewall}, it {ought to|should} {leave via|use} 10.0.0.77.
+route|{Traceroute shows|We see in the traceroute} that {the packets|traffic} for 10.50.0.0/16 {loop|go in circles|stop at the firewall}.
+route|{OSPF|The OSPF neighbour|The routing protocol} {is down|does not come up|has no neighbours} {between the core and the firewall|on the router|}.
+bgp|{Upstream|The carrier|Our provider} {reports|says} that they only {get|receive|see} two of our three {prefixes|networks|routes}.
+bgp|{Peering|The peering|Neighbour} with {AS 65010|the internet exchange|the provider} {must be set up|is down|needs a password}.
+vpn|Since {the Danish colleagues|our partner|the customer} {swapped|replaced|changed} their {box|firewall|router} the {encrypted link|tunnel|VPN} to them {will not establish|does not come up|is down}.
+vpn|{Both ends|The tunnel|The VPN} {should move|must change|has to be changed} from IKEv1 to IKEv2.
+vpn|{Change|Update|Raise} the {encryption|phase 2 lifetime|crypto settings} {of|on} the tunnel to {our partner|Porto}.
+vpn|{The proxy IDs|The traffic selectors|The encryption domains} {do not match|must be changed|are wrong}{ on the tunnel|}.
+uservpn|I {cannot|can't|still can't} open {anything|my files|the shared drive} from my laptop {outside the building|outside the office|when I am at home}.
+uservpn|{GlobalProtect|FortiClient|The VPN client} just {spins|keeps connecting|stays at connecting|closes again}.
+uservpn|{Six temps|Two students|Five new people} {begin|start} on the 1st, all {from home|working remotely|from their own homes}.
+uservpn|{Is it possible to|How can I|Can I} work {from home|from my hotel|remotely} {next week|with my own computer|}?
+uservpn|{The home office|Remote access|Working from home} {does not work|is not possible|has stopped working} for {our team|me|three users}.
+upgrade|I read {in the news|online} about a {FortiGate|Palo Alto|Cisco} {hole|vulnerability|bug} being exploited. {Are we patched|Is our firewall safe|Do we have the fix}?
+upgrade|{Get|Bring} the {Junipers|switches|firewalls} off that {ancient|old} release.
+upgrade|{Is CVE-2026-1234|The advisory CVE-2026-1234 is} {relevant for us|fixed on our firewall|critical}, {please patch|please update}.
+cert|{Firefox|Safari|The browser} {shows|says|displays} "potential security risk" when I open the {remote access page|portal|VPN site}.
+cert|{DigiCert|The certificate authority|Our supplier} sent us the {renewed file|new certificate|PFX file}, {who puts it in place|please install it|can you upload it}?
+cert|{We need|Please generate|Please create} a {CSR|certificate request} for {vpn.example.com|the portal|the firewall}.
+admin|The {night shift lead|service desk|new engineer} should get a {look-only|read-only|view-only} {login|account} for the {switches|firewalls}.
+admin|{Kick out|Remove|Lock} the {old supplier's|former admin's|unused} {account|login} {from|on} the firewall.
+admin|{Change|Rotate|Reset} the admin {password|passwords} {on|of} {all devices|the firewall|the switches}.
+admin|{Turn on|Enable|Enforce} {two-factor|MFA|multi-factor authentication} for {admins|the firewall login|all administrators}.
+dhcp|{Half of the|Some of the|All} {scanners|phones|PCs} {woke up|came up|started} this morning without {an address|an IP}.
+dhcp|Please {pin|tie|bind} the {coffee machine|printer|door controller} to 10.1.7.70.
+dhcp|{Computers|Clients|Phones} {cannot resolve names|do not find names|use the wrong DNS server}.
+dhcp|{The DHCP server|DHCP} {is moving to|will be|changes to} 10.1.1.9, please {change the relay|adjust the helper address|update the IP helper}.
+wifi|{Conference attendees|Visitors|Our guests} {complain|say} that {nothing loads on the wireless|the Wi-Fi is slow|they cannot connect to the wireless}.
+wifi|The {guest code|Wi-Fi code|wireless password} {on the poster|on the wall|in the lobby} is {old|from 2019|known to everyone}, {we need a new one|time for a fresh one|please change it}.
+wifi|{The signal|Reception|Coverage} is {weak|poor|bad} in {the hall|the back office|room 9}, {can we get another access point|please improve it}.
+url|{Purchasing|Accounting|Our school} {cannot get into|can't open} the {tender portal|bank page|government site}, {a block page pops up|the firewall shows a red page|it says category blocked}.
+url|{Kids|Pupils|Students|Children} {should not|shouldn't|must not} {end up on|open|see} {betting pages|adult sites|gambling pages}.
+url|{The category|The site} {"Newly registered domains"|"File sharing"|"Gaming"} {should be blocked|should be allowed|is blocked by mistake}.
+monitor|{Why did nobody|How come nobody} {call us|tell us|notice it} when {Aarhus|the shop|the site} was {dark|offline|down} all night? {Make sure it is noticed next time|Please set up an alarm}.
+monitor|Please {keep an eye on|watch|monitor} the {new boxes|new devices|new firewall|line in Aarhus} from now on.
+monitor|{SNMP|SNMPv3|NetFlow} {must be configured|should be enabled|is needed} on the {switches|firewalls} for our {monitoring tool|monitoring server}.
+time|{Timestamps|The dates} on the {switch|firewall} {say 1970|are wrong|do not match}.
+time|{NTP|The time synchronisation} {does not work|is not synchronised|has failed} on {the switch|two firewalls|the router}.
+qos|When {accounting|someone|the server} {uploads|copies|sends} {its archive|big files|a backup}, nobody can {hear each other|make a call|use Teams}.
+qos|{One user|The guest network|A backup job} {fills|saturates|blocks|hogs} the {whole line|internet line|bandwidth}.
+qos|{Reserve|Guarantee|Keep free} 10 Mbps for {voice|the cash registers|our ERP}.
+sdwan|We pay for two {circuits|lines|connections} and only {ever see one of them busy|use one of them|one carries traffic}.
+sdwan|{Send|Move|Steer} {Teams|SAP|guest|backup} traffic {over|to|through} the {second line|LTE line|cheaper line|broadband line}.
+ip|Our {ISP|provider} is {migrating us|changing our address} and {handed over|gave us|sent} a {fresh|new} {/29|range|IP range}.
+ip|{The line|The new circuit} {has been delivered|is ready|was installed}, please {move us over|migrate to it|switch over to it}.
+deploy|A {pop-up store|temporary shop|new kiosk} opens in the mall, it needs {tills, Wi-Fi and a line|network and internet|a firewall and Wi-Fi}.
+deploy|{The new office|Our new site} {opens on|goes live on|starts on} 1 March, {what do you need from us|please plan the network|the equipment has to be there}.
+decom|We {hand back the keys of|give up|leave|vacate} the {Odense office|warehouse|shop} on the 30th.
+decom|{Site Odense|The Odense location|Our Odense branch} {no longer exists|has been sold|is history}, {please switch everything off|please remove it from the network|please clean up}.
+replace|The {core switch|firewall|router} reports a {failed supervisor|failed power supply|hardware error}, {how long does a spare take|please send a spare part|we need a spare}.
+replace|{Coffee|Water} {went|was spilled} into the {firewall|switch|router}, {it is dead now|it does not start any more|we need another one}.
+replace|{RMA|Please open an RMA|We need an RMA} for the {broken switch|firewall|access point}.
+reboot|The {access switch|firewall} on floor 4 {answers ping but nothing else|does not let us log in|has hung}, {a restart would probably help|please kick it|please power cycle it}.
+reboot|{Schedule|Plan|Do} a {reboot|restart} of the {firewall|switch|router} {tonight|on Sunday|after 22:00}.
+ha|We {would like|want|need} proof that the {spare|second|backup} firewall {really jumps in|really takes over|works}.
+ha|{HA|The HA status|The cluster} {shows an error|is broken|is degraded|reports a mismatch}.
+lag|{10 gig|One link|The connection} to the backup server is not enough, can a second {leg|cable|link} be added to the {bond|LAG|bundle}?
+lag|One {member|link|leg} of the {port channel|LAG|bond} is {down|missing|not active}.
+size|The virtual {FortiGate|firewall|Palo Alto} {swaps all the time|is out of memory|runs out of memory}, {4 GB is not enough|give it more|it needs 8 GB}.
+size|{Double|Increase|Raise|Expand} the {memory|RAM|CPU|disk} of the {firewall VM|virtual router|log server}.
+license|{FortiGuard|The support licence|WildFire} {shows a countdown of 14 days|expires in 14 days|has 14 days left}.
+license|{How long|Until when} is our {licence|support contract|subscription} {valid|good for}? {Please renew it in time|We want to extend it}.
+confbackup|If the {core|firewall|switch} {burned down|died} tonight, would we have its {settings|configuration} {somewhere|saved}?
+confbackup|{Save|Download|Store} {a copy of the running config|the configuration files|the config} of {the core switch|the firewall}.
+rulemod|The {exception|opening|rule} we {made|created|opened} for the {auditors|supplier|project} {in spring|last year|} can {go|be removed|be closed}.
+rulemod|In "Allow-ERP" the {destination|source} is still the old {box|server|address}, it {ought to be|should be|must be} 10.1.1.90.
+rulemod|{Move|Put} rule {12|"Allow-ERP"} {above|before|below} rule {15|"Deny all"}.
+rulemod|{Turn on|Enable} logging {on|for} {rule 12|the rule "Allow-ERP"|the last rule}.
+info|How {fast|big} is our {line|internet line|connection} {in Aarhus|at the head office}{, according to the contract|}?
+info|{Management|Our auditor|The security team} wants to {see|know} who can {get through the firewall|get to payroll|access the servers}.
+info|{Do we|Does our site|Does the firewall} {have|support} {a backup line|IPv6|redundant power|geo blocking}?
+info|{When|At what time} {was the last change|is the maintenance|will the line be installed|did you restart the firewall}?
+trouble|Everything {froze|stopped|went down} {at 9:14|this morning} and came back {at 9:20|ten minutes later}, {third time this week|it happens often|what happened}.
+trouble|From {Aarhus|the shop|the warehouse} nobody {gets anywhere|can reach anything|gets online} today.
+trouble|{Large attachments|Big files|Large downloads} never {make it|arrive|finish}, small ones do.
+trouble|{Our remote desktop sessions|The ERP|Citrix|SAP} {keeps freezing|disconnects all the time|hangs every few minutes|drops us out}.
+trouble|{The packet loss|Latency|The delay} to {the data centre|the head office|the cloud} is {very high|too high|over 200 ms}.
+none|{Forget it|Never mind|False alarm}, {a cable was loose|it was our fault|it works again}.
+none|{Lovely|Wonderful|Excellent}, thanks to the whole team!
+none|{Please order|We ordered} {lunch|flowers|paper} for {the team|the office}.
+none|{The meeting|Our call} is on {Monday at 10|Tuesday afternoon}.
+none|{Please find|Attached is|See} the {signed form|quote|invoice|purchase order}{ attached|}.
+none|{I will call you|Please call me|You can reach me} {tomorrow|after lunch|on my mobile}.
+none|{Our contact on site|The contact person} is {Ann|the caretaker|John Sample}.
+none|{Regarding|About} {our phone call|the last meeting|our conversation}.
+admin|I {cannot|can't} {log in to|sign in to|get into} the {firewall|switch|FortiGate}{ any more|}, it says {wrong password|access denied|account locked}.
+ha|Please {check whether|test whether|verify that} the {failover|switchover} between the {two firewalls|cluster nodes} works.
+nat|{Please open|We must open} our {mail server|web server|portal} to the internet, the {external address|public address|public IP} will be 198.51.100.5.
+replace|Our {switches|firewalls|routers|access points} are {too old|worn out|end of life} and should be {replaced|exchanged|renewed} this {year|summer}.
+route|We {can't|cannot} reach 192.168.77.0/24 {from the head office|any more}, the route is {probably gone|missing|wrong}.
+rulemod|Please add {the new server|the address|the network} 10.1.1.77 to {rule 12|policy 12|the existing rule}.
+vlan|The {printers|cameras|phones|guests} {are to be|should be|must be} moved into a {network|VLAN|segment} of their own.
+vpn|The {tunnel|VPN tunnel|site-to-site VPN} to {the bank|our partner} has been {going up and down|flapping|unstable|dropping} since {last night|Monday}.
+qos|Our {video conferences|calls|Teams meetings} are {bad|terrible|choppy} whenever {somebody|someone} {downloads|uploads} something.
+trouble|The {phones|computers|terminals} in the {call centre|shop|office} keep {cutting out|dropping|losing the connection}.
+admin|My login for the {FortiGate|firewall|switch} {does not work|stopped working} since I {changed my name|got married|moved to another team}.
+rulemod|{Please also allow|Please add|Also open} {port 8443|10.4.4.9} in the {existing rule|same rule|rule we already have}.
+confbackup|{Would we have|Do we have} {the settings|the configuration|the config} of {the core|the firewall|our switches} {saved|stored} somewhere?
+vpn|{Our customer|Our partner} {wants to replace|is replacing|will replace} their firewall, the {far end|other end|remote end} of the tunnel will {have|get} the address 198.51.100.9.
+trouble|Everything is {extremely|very|so} slow {today|this morning}, {web pages|websites|programs} take {a minute|ages} to open.
+uservpn|{Our sales people|Our users|My colleagues} complain that the VPN client {kicks them out|disconnects them|logs them off} {every ten minutes|all the time}.
+replace|The switch in the {basement|cellar|server room} is making loud noises and smells burnt.
+nat|{Our customers|Our partners} should be able to {log in to|use} the {service portal|web portal} from home; the server is 10.2.2.80 and you gave us 203.0.113.81 for it.
+policy|Since you installed the new firewall, {the time clocks|the terminals|the tills} at 10.7.1.20 {no longer talk to|cannot reach} {the HR system|the server} at 10.1.4.4.
+upgrade|The vendor published a fix for a {critical bug|security hole} in our firewall's software. When will ours get it?
+replace|The {core switch|firewall} reports a {failed supervisor|failed power supply}, what's the {lead time|delivery time} for a spare?
+uservpn|{Six temps|Three interns} {begin|start} on the 1st, all from their {kitchens|homes}.
+snat|{The guest network|Our office network|The warehouse} should {go out|surf|go online|appear on the internet} with {a different|its own|another} public {IP|address}.
+snat|{Traffic|Internet traffic|Connections} from 10.8.0.0/24 {should leave|must go out|has to leave|should be sent out} {with|using|behind} {the public IP|the address} 203.0.113.44.
+snat|{Our mail server|The server} 10.1.1.25 must {send mails|go to the internet|be seen outside} {with|from|using} {the address|the public IP} 203.0.113.25.
+snat|{Hide|NAT|Masquerade} 10.40.0.0/16 {behind|to} 203.0.113.40 {for internet access|when they go to the internet|}.
+snat|{Our partner|The bank|The supplier} only accepts {connections|traffic} from 203.0.113.50, so {our server|10.1.1.9|the ERP} must {go out|come from there|use that address} {when it connects to them|as source}.
+snat|{Which public IP do we use|With which address do we go out}? It {must be changed|should be changed} to 203.0.113.51 for {outgoing traffic|the whole office}.
+snat|{Outgoing|Outbound} {traffic|connections|mail} {uses|leaves with|goes out with} the wrong {public IP|source address|external address}.
+secprof|{Enable|Turn on|Activate|Switch on} {IPS|antivirus|intrusion prevention|SSL inspection|anti-spyware|malware protection} {on the firewall|on the internet rule|for all users|for the guest network}.
+secprof|{Exclude|Exempt|Leave out} {our bank|the site bank.example.com|health sites} from {SSL inspection|SSL decryption|deep inspection}.
+secprof|{The antivirus|The IPS|Threat prevention} {blocks|stops|removes} a {harmless file|legitimate download|good program}, {it is a false positive|please make an exception|please add an exception}.
+secprof|{Block|Stop|Drop} {traffic|connections|access} {from|to} {Russia and China|certain countries|foreign countries|all countries outside Europe}.
+secprof|{Block|Forbid|Filter} {executable files|exe downloads|zip attachments|dangerous file types} {on the firewall|for all users|}.
+secprof|{Block|Stop|Limit} {TeamViewer|BitTorrent|remote control tools|Tor|file sharing apps} {with application control|on the firewall|in our network}.
+secprof|{SSL inspection|Decryption} {breaks|causes problems with|disturbs} {our banking app|the update service|an application}.
+secprof|Please {use a stricter|apply a stronger|assign the strict} {security profile|IPS profile|protection profile} {to|on|for} {the internet rule|the server rules}.
+nic|{Add|Attach|Connect|Give} {a second network card|another NIC|an additional interface|a new vNIC} {to|for} the {firewall VM|virtual firewall|virtual router|VM}.
+nic|The {virtual firewall|firewall VM|virtual router} {needs|gets|should have} {one more network adapter|a third interface|another network card|an extra vNIC} {for the DMZ|for the new line|}.
+nic|{Connect|Attach|Bridge} the {firewall VM|virtual router|VM} to {the bridge br2|port group DMZ|the new virtual switch|a second bridge}.
+vmops|{Move|Migrate|Shift} the {virtual firewall|firewall VM|VM} to {another host|the new ESXi server|a different hypervisor|the other KVM host}.
+vmops|{Take|Make|Create} a snapshot of the {virtual firewall|firewall VM|VM} {before the update|before the change|tonight}.
+vmops|{Delete|Remove} the {old snapshots|snapshot} of the {firewall VM|virtual router|VMs}.
+vmops|{Start|Power on|Boot} the {virtual firewall|VM|virtual router} {again|on the KVM host|after the maintenance}.
+vmops|The {VM|virtual firewall|virtual router} should {start automatically|come up by itself|autostart} {when the host boots|after a power cut|with the host}.
+vmops|{Clone|Copy|Export} the {firewall VM|virtual router|VM} {to another host|as a template|}.
+vmops|{Update|Install} the VMware tools {on|in} the {virtual firewall|VM}.
+policy|The {backup appliance|scanner|camera server} {10.1.9.20|at 10.1.9.20} has to {pull data from|read data from|collect data from|contact} {all servers in|} 10.1.2.0/24, port 10000.
+policy|{Colleagues in Leeds|Users in the branch|Our sales team} get {an error|a timeout|no answer} when {opening|calling up|starting} {the intranet|the application|the site} {at|on} 10.1.3.3, {it looks like the firewall drops it|probably the firewall blocks it}.
+policy|From the {DMZ|guest network|lab} it must not be possible to {open connections to|reach|get into} the {internal network|servers|office network}.
+policy|{Our developers|The consultants|Two admins} need {SSH|RDP|HTTPS|SQL} to 10.8.1.0/24 {for the migration|for two weeks|for the project}.
+policy|Please check why 10.2.7.7 is {denied|blocked|dropped|stopped} when it {contacts|calls|connects to} 10.1.4.9:8080 and {let it through|allow it|open it}.
+policy|{Temporary|Short-term} access {from|for} 203.0.113.70 to 10.1.1.8 {is needed|please} {until Friday|for one day|for the vendor}.
+policy|{Isolate|Quarantine|Cut off} {the PC|the host|the server} 10.1.5.66 {from the network|from everything|}, it {is infected|may be infected|has a virus}.
+policy|{The cloud service|Our monitoring provider|The payment service} {publishes|uses|has} new {IP addresses|ranges}: 203.0.113.0/28. Please {allow them|open the firewall for them}.
+nat|The {supplier|customer|bank} wants to {send us orders|send us data|deliver files}, so 10.1.5.15 has to be reachable from the internet {under|on} 203.0.113.99.
+nat|{Can we have|We need|Could we get} a public {IP|address} for our {new video server|web shop|new server|VoIP system}?
+nat|{Take|Remove|Withdraw} {our old server|the portal|10.1.1.80} {from the internet|off the internet}, it {should no longer be public|must not be reachable from outside}.
+nat|{External|Outside} port {8443|2222} {should|must} {map|translate|go} to internal port {443|22} {of|on} 10.1.1.80.
+vlan|{Create|Build|Establish} a separate network for the {heating system|lifts|alarm system|cash registers|production machines}, VLAN 310.
+vlan|The name of VLAN 25 is {misspelled|wrong|not right}, it should be LOGISTICS.
+vlan|VLAN 60 {has to be available|must exist|is needed|should also be there} on the switches in {hall 4|building C|the annex}{ too| as well|}.
+vlan|{Which VLAN IDs are free|Is VLAN 90 free}? We {need one|want to use it} for the {new cameras|new machines}.
+vlan|{Allow|Permit|Add|Let through} {VLAN 70|VLANs 70 to 75} on the {trunk|uplink} {between SW-1 and SW-2|to the ESX host|towards the core}.
+vlan|{The gateway|The interface} for VLAN 80 {should be|is} 10.80.0.1, {please create both|please create the VLAN too}.
+port|We {moved|relocated|carried} a {printer|PC|phone} to another room, it is now {plugged into|connected to|on} port 17 on SW-02 and needs the {printer|office|phone} VLAN.
+port|Port 8 on the switch {in Leeds|upstairs} was {disabled|shut down|switched off} by mistake, please {bring it back up|enable it again|turn it on again}.
+port|{Could you|Please} {label and activate|activate|patch|connect} the {four new|new|two} network sockets in the {meeting room|kitchen|corridor}.
+port|{Add|Set|Write} a description {to|on} port {12|Gi1/0/12}: {"Printer hall 2"|"Uplink to SW-3"}.
+port|{The ports|All ports} {1 to 24|Gi1/0/1-24} {should be|must be} {in VLAN 20|access ports|enabled}.
+port|The {patch panel|patch cabinet} was {rewired|reorganised}, please {check the port settings|adapt the switch ports}.
+port|{Enable|Disable|Turn on|Turn off} PoE on {port 7|Gi1/0/7|ports 1 to 8}.
+port|{Mirror|Copy|SPAN} the traffic of port {5|Gi1/0/5} to port {6|Gi1/0/6} {for a trace|for an analysis|}.
+route|The new {lab|branch|site} uses 10.120.0.0/16. Its {router|gateway} is 10.0.4.4, please {make the network known|add the route|announce it internally}.
+route|{After the change|Since yesterday}, traffic to 10.44.0.0/16 {takes the internet|goes to the internet|takes the wrong way} instead of the MPLS.
+route|{Redistribute|Advertise|Announce} {the static routes|10.60.0.0/16|the new network} {into|in|via} OSPF.
+route|{Change|Replace|Correct} the next hop {of|for} {the route to|} 10.70.0.0/16 {from 10.0.0.1 to 10.0.0.2|to 10.0.0.2}.
+bgp|The BGP {neighbour|peer|session} {203.0.113.1|to the carrier|} {is stuck in Active|stays in Idle|does not come up|keeps resetting}.
+bgp|{Accept|Filter|Receive} only {the default route|our own prefixes|routes longer than /24} {from|on} {the peer|the neighbour|AS 65010}.
+bgp|{The MD5 password|The BGP password} for {the neighbour|the peer} {has changed|must be changed}.
+bgp|{Shut|Disable|Stop} the {BGP session|peering} {to|with} {the old provider|AS 65010|the backup carrier}.
+vpn|The tunnel to Leeds is up but {no traffic passes|nothing goes through|we cannot ping the other side}.
+vpn|{Our customer in Spain|A new partner|The hospital} asks for a VPN between {their firewall and ours|their network and ours|them and us}.
+vpn|Please {send|give|exchange} the {pre-shared key|PSK} for the tunnel {to|with} our partner's {engineer|network team}{ and agree on a time|}.
+vpn|{The other side|Our partner} {moves to|gets} a new {data centre|internet line}, the {peer address|gateway address} of the VPN {changes|will be 198.51.100.77}.
+vpn|{They|The partner} {see|sees} {no phase 1|a proposal mismatch|IKE errors} {in the log|on their side}, please {check our VPN settings|check the tunnel}.
+uservpn|I am on {parental leave|sick leave|holiday} but {sometimes need|have} to {check documents|read my files|work a little} from home, can I have {VPN|remote access}?
+uservpn|The VPN client {asks for an update|shows a certificate error|crashes|says credentials are wrong} {and then closes|when I connect|since today}.
+uservpn|{Our external bookkeeper|The old consultant|Mr Sample} should no longer have {remote access|VPN|access from outside}.
+uservpn|{Through the VPN|When I am connected with VPN|On the VPN} I {cannot open|do not see|can't reach} {the file server|the printers|our intranet}.
+uservpn|{Everybody|All employees|The whole team} should {be able to work|work} from home {when it snows|next week|two days a week}, {do we have enough VPN licences|please prepare the VPN}.
+uservpn|{Split tunnelling|Split tunnel|Full tunnel} {should be enabled|must be turned off|is needed} for {the VPN users|GlobalProtect|remote users}.
+upgrade|When {do you plan|are you going} to {install|roll out} the {latest FortiOS|new version|newest firmware} on our {firewalls|switches}?
+upgrade|{Bring|Take|Lift} the {access switches|firewalls} to the same {release|version|level} as {the core|head office}.
+upgrade|{Which date suits you|Can we fix a date} for the {firmware update|software upgrade|FortiOS update}?
+upgrade|{Downgrade|Go back|Roll back} the {firewall|switch} to {the previous version|the old firmware|7.2.8}, the new {one|version} {has a bug|causes problems}.
+cert|We {renewed|exchanged|replaced} our {wildcard certificate|certificate}, the firewall still {shows|uses|presents} the old one.
+cert|The browser says the certificate of the {login page|portal|VPN} {has expired|is not valid|is wrong|does not match the name}.
+cert|{The intermediate|The chain|The root certificate} is missing {on|in} the {firewall|VPN portal}.
+cert|{Can we use|Please use} {Let's Encrypt|a public certificate|our own certificate} {for|on} the {VPN portal|firewall login}.
+admin|Our {IT manager|auditor|security officer} would like to look at the firewall {policies|rules|settings} {himself|herself|on their own}, without changing {them|anything}.
+admin|{Two engineers|Three colleagues|An admin} left, please {remove|delete|disable} their accounts on the {switches|firewalls}.
+admin|{The RADIUS server|The TACACS server|The LDAP server} for {logins|admin logins} {on the switches|on the firewall|} {has a new address|changes to 10.1.1.12|was replaced}.
+admin|{SSH|HTTPS|Telnet} {access|login|management} {to|on} the {switches|firewall} should {be turned off|be limited to our admin network|only work from 10.1.0.0/28}.
+admin|{Everyone|Too many people} {knows|know} the {admin|root} password of the {firewall|switches}, {please change it|please set a new one}.
+dhcp|The {IP range|address range|pool} for the {office|guests|phones} is too small {since we hired 40 people|for all devices|}.
+dhcp|Printers {change|lose} their {address|IP} after every {power cut|restart}, {that must stop|please fix the address}.
+dhcp|Please give the clients 10.1.1.10 and 10.1.1.11 as {name servers|DNS servers|DNS}.
+dhcp|{Add|Create|Change} {an A record|a DNS entry|a DNS name|the DNS record} for {intranet.example.org|the new server|printer1}.
+dhcp|The {phones|thin clients|access points} need {DHCP option 66|option 150|option 43|a boot server} {in|from} DHCP.
+dhcp|{Somebody connected a second DHCP server|There is a foreign DHCP server|A rogue DHCP server} {in our network|hands out wrong addresses}.
+wifi|Our {warehouse scanners|tablets|phones} {disconnect from|drop off|fall off} the {wireless|Wi-Fi} {all day|every hour|again and again}.
+wifi|The {visitors' Wi-Fi|guest network|guest wireless} should {switch itself off|be off|only run} {at night|during office hours|at the weekend}.
+wifi|We'd like a second {wireless network|Wi-Fi|SSID} just for the {machines|cameras|tablets|sensors}.
+wifi|{Extend|Improve|Expand} the {Wi-Fi coverage|wireless coverage|WLAN} {in|to} {the yard|the new hall|the garden}.
+wifi|{Our staff|Employees} should {log in to|join} the Wi-Fi with their {own account|domain account|user name}{ instead of a shared password|}.
+wifi|{Guests|Visitors} cannot {get into|connect to|log on to} the Wi-Fi, {the voucher does not work|the login page does not open|the password is rejected}.
+url|Our staff can't {open|use|load} the {training platform|travel site|booking site}, the page says it's {blocked by policy|blocked|not allowed}.
+url|{Social networks|Streaming services|Shopping sites} should only be {reachable|allowed|available} for {the marketing department|management|HR}.
+url|{Which websites are blocked|Is this site blocked}? {www.example.org|Our supplier's shop} {should be allowed|should open}.
+url|{Block|Forbid|Close} {adult content|gambling|dating sites|streaming} {for everyone|in the guest network|on all PCs}.
+monitor|Please {tell us|inform us|let us know|call us} as soon as the {connection to Leeds|line|firewall|switch} is {lost|down|offline}.
+monitor|The {firewall logs|logs|events} should be {kept|stored|saved|collected} on our own server 10.1.8.8.
+monitor|{We want to see|Give us|Can we have} {a dashboard|live graphs|a status page} {of|for} our {lines|devices|network}.
+monitor|{Raise|Lower|Change} the {alarm threshold|alert level|warning limit} for {CPU|the line load|temperature}.
+monitor|{During the renovation|Next week} we {switch off|unplug} the {switch|router}, please {ignore the alarms|suppress the alerts|set a maintenance window in the monitoring}.
+time|The {switch|firewall|router} in Leeds is {two hours|ten minutes|one day} {behind|ahead|slow|fast}.
+time|{Daylight saving|Summer time|The time zone} is {not set|wrong|missing} on the {firewall|switches|phones}.
+time|{Set|Correct|Adjust|Fix} the {clock|time|time zone} {on|of} {the firewall|all switches|the router}.
+qos|During the {nightly copy job|backup|file transfer} the {phones|calls|video calls} {in the call centre|} are {unusable|very bad|choppy}.
+qos|The {guest network|guest Wi-Fi|warehouse} may use {at most|no more than|only} 50 Mbit.
+qos|{Give|Assign} {more|less|enough} bandwidth to {the ERP|Citrix|video calls|the backup}.
+qos|{Mark|Tag|Prioritise} {voice packets|the phone traffic|SIP traffic} {with DSCP 46|on the switches|on the WAN}.
+sdwan|If the {fibre|main line|MPLS} {fails|breaks|goes down}, the {5G router|LTE|second line|DSL} should {take over|jump in|be used} {automatically|by itself|}.
+sdwan|Please send the {backup traffic|guest traffic|updates} over the {cheaper line|second line|broadband}.
+sdwan|{The failover to|Switching to} the {LTE|second line|backup line} {does not work|took too long|did not happen} {yesterday|when the fibre was cut}.
+sdwan|{Add|Include} the new {line|circuit|internet connection} {to|in} the SD-WAN{ and use it for backup|}.
+sdwan|{Critical applications|SAP and Citrix|Voice} should {always take|always use|prefer} the {best path|line with the lowest latency|line with the best quality}.
+ip|Our internet provider {assigns|gives} us a new {address block|range|subnet}, the old one is valid until {the end of June|Friday}.
+ip|The {cable company|telecom company|carrier} {installed|connected|activated} the new {line|connection|fibre} yesterday, please {switch us over|move us to it|put it into use}.
+ip|{Change|Set|Replace} the {WAN address|public address|outside IP} {of|on} the {firewall|router} {to|with} 198.51.100.18.
+ip|{PPPoE|The PPPoE login|The dial-in data} {has changed|is new|must be changed} {on|for} the {internet line|DSL line|WAN}.
+ip|{We renumber|We are renumbering|We change} {our office network|the LAN|the site} from 10.1.0.0/16 to 10.9.0.0/16.
+deploy|Our Leeds team {grows and moves|is moving|relocates} to a bigger {building|office}, we need {switches, Wi-Fi and a firewall|a complete network|new network equipment} there.
+deploy|Please {prepare|configure|provide} a {firewall|router|switch} for our {stand at the trade fair|temporary office|construction site|event}.
+deploy|{Two|Four|Ten} new {switches|access points|firewalls} {arrived|were delivered}, {please set them up|who configures them|when can you install them}?
+deploy|We need {an additional|one more|another} {switch|access point} {in|for} {the hall|the second floor|the new meeting rooms}.
+decom|We no longer use the {server room|network room|cabinet} on the first floor, all {network devices|switches} there can {go|be removed|be taken away}.
+decom|The shop in Leeds is {closing|moving out|shutting}, please {take care of|collect|dismantle} the {network equipment and the line|equipment|devices}.
+decom|{Dispose of|Scrap|Wipe and return} the {old switches|old firewall|replaced router}.
+decom|{The rented line|The leased line|The DSL} {is no longer needed|can be cancelled|can be terminated}{, we have fibre now|}.
+replace|One of the two {power supplies|fans|power units} in the {core switch|firewall|router} {has failed|is broken|is dead}.
+replace|The {access point|switch|antenna} {near the loading ramp|in the hall|outside} was {hit by a forklift|damaged by water|knocked down|destroyed}.
+replace|{Order|Get|Deliver} {a replacement|a new unit|a spare} for the {broken|defective|failed} {switch|firewall|access point}.
+replace|{Upgrade|Exchange|Swap} our {FortiGate 60E|old model|small firewall} {to|for} {a 70F|a bigger model|a newer model}.
+reboot|The {firewall|switch|router} {web page|GUI|management} doesn't {load|open|answer} any more, could you {restart|reboot} {the device|it}?
+reboot|{Restart|Reboot|Reload} {all access points|every switch|both firewalls} {tonight at 23:00|one after the other|after work}.
+reboot|{The device|It} has been {running|up} for {900 days|three years}, please {restart it once|reboot it}.
+ha|The second {firewall|node|unit} took over {yesterday|last night}, please {switch back|go back|return} to the first one.
+ha|We want to be sure that the internet keeps working if one {firewall|unit|box} {fails|breaks|dies}.
+ha|{Add|Install|Connect} a second {firewall|FortiGate|unit} {as a cluster|for redundancy|as standby|for high availability}.
+ha|{Which|What} firewall is {active|primary} {now|at the moment}? {It should be the first one|Please make FW-1 active}.
+lag|The {server|NAS|storage} has two network {cards|ports|cables}, please configure {both switch ports|the two ports} as one {channel|link|trunk}.
+lag|{Connect|Link} the {switches|core and the access switch} with {two cables|two fibres|double links} {for more speed|for redundancy|} {as a port channel|with LACP|as a LAG}.
+lag|{LACP|The port channel|The bond} {does not come up|only uses one link|is not working} {to the server|between the switches|}.
+size|Please give the {virtual firewall|firewall VM|virtual router} {two more|four|more} CPU {cores|power}.
+size|{Can you reduce|Please reduce|Lower} the {memory|CPU} of the {firewall VM|virtual router}, {the host is full|it has too much}.
+license|When does the {support contract|subscription|licence|maintenance} for our {switches|firewalls} {expire|end|run out}?
+license|The firewall shows a message that the {antivirus|web filter|support|IPS} {licence|subscription} has {ended|run out|expired}.
+license|{We bought|We received|Here is} {a new licence|the licence key|the activation code} for the {firewall|FortiGate|Palo Alto}, {please register it|please activate it|please enter it}.
+license|{Buy|Order|Quote|Offer us} {a renewal|one more year of support|three years of FortiGuard}.
+confbackup|Please {save|back up|secure} the {switch|firewall|router} configuration before the {electrician comes|move|work}.
+confbackup|We'd like to {receive|get|have} a copy of our {firewall|switch} configuration every {month|week|quarter}.
+confbackup|{Store|Keep|Put} the {backups|config backups} {on our server|on SFTP 10.1.1.40|in a safe place}.
+confbackup|{Load|Import|Restore} the {saved config|backup|old configuration} {on|to} the {new switch|firewall}.
+rulemod|Rule 23 still {contains|has|lists} the old {mail server|address|network}, please replace it with 10.1.1.26.
+rulemod|The rule that we {asked for|requested|ordered} in March is no longer {needed|used|required}.
+rulemod|{Can you limit|Please limit|Restrict|Narrow down} rule 8 to {port 443|HTTPS|two servers}{ only|}.
+rulemod|{Extend|Expand|Widen} {rule 8|the existing rule|the policy "Office"} {with|by} {port 8080|the network 10.5.0.0/24|another server}.
+rulemod|{Rename|Disable|Deactivate|Switch off} {rule 14|policy 14|the rule "Test"}.
+rulemod|{The rule|Rule 31} {expires|ends} {on Friday|this week}, please {extend it|prolong it|keep it} until {June|the end of the year}.
+info|How many {VPN users|devices|switches|sites} can we have {at the same time|with our licence|in total}?
+info|Please {explain|tell us|describe} what {rule 14|this rule|the policy "Legacy"} is for.
+info|What {bandwidth|line|contract|firewall} do we have in Leeds?
+info|{Has anything been changed|Did you change anything|Was there maintenance} {on our firewall|in our network} {yesterday|last night|this week}?
+info|{Who|Which computer|Which user} {uses|has} the address 10.1.4.44?
+info|{We need|Please fill in|Please answer} {the documentation|a questionnaire|the questions} {for our ISO audit|about our network security|for the insurance}.
+info|{Is it possible|Would it be possible} to {use IPv6|have two providers|get faster internet} {at our site|in Leeds}?{ What would it cost?|}
+trouble|The whole {second floor|building|department} has had no {network|internet} since the {power cut|weekend|storm}.
+trouble|Our {ordering system|booking system|warehouse system} keeps losing the connection to the {server|database}.
+trouble|Web pages {load very slowly|open very slowly|take forever} in the {afternoon|morning|evening}.
+trouble|{Nobody|No one|Not a single user} at the Leeds site can {print|work|log in|make calls}.
+trouble|{Pings|Ping times} {go up and down|get lost|are very high} {all day|from time to time|every evening}.
+trouble|{Some users|Two departments|The left wing} {can work, others cannot|have no access|cannot open shared folders}.
+trouble|{It stopped working|The error came back|It is broken again} {after your change|since the update|today}.
+none|Please see my {colleague's email|earlier mail|last message} for the {background|details}.
+none|We will be closed {between Christmas and New Year|on Monday|for the holidays}.
+none|I'll be {on site|in the office|there} on Thursday {from nine|all day}.
+none|{The electrician|The cleaning company} comes {on Tuesday|tomorrow}.
+none|{We talked about this|As discussed} {on the phone|yesterday|with your colleague}.
+none|{I attach|Attached are|You will find} {two photos|a screenshot|the floor plan}.
+none|{Sorry for the late reply|Thank you for your patience|I hope this helps|Happy new year}.
+info|{Could you send|Please send|Can you send} {me|us} the current {config|configuration|settings} of {the core switch|the firewall|our router}.
+info|{Which|What} {rules|policies} {allow|give} access to {our mail server|the server|the ERP}?
+policy|{Please create|Create|We need|Please add} a new {firewall rule|rule|policy}{| for the new server| for our supplier}.
+decom|The {office|shop|branch|location} in Graz will be {given up|abandoned|closed down|vacated} in {autumn|spring|July}.
+decom|We {don't|do not} need the {location|site|branch} in Vienna any more from {July|next month}.
+decom|The old {phone gateway|modem|router|switch} can be {unplugged|switched off|dismantled} and {thrown away|taken away|returned}.
+ha|Does our {backup firewall|second firewall|standby unit} still {work|take over}? Please {test it|try it}.
+lag|The connection between the two {buildings|switches|racks} should {consist of|use|have} two {cables|fibres} for more speed.
+monitor|Please take the {old switch|closed site|router} out of the monitoring.
+monitor|{Nobody|No one} noticed that the {switch|line|firewall} was down {for two days|all weekend}. {In future|Next time} we want {a message|an alarm|to be told}.
+nat|{Partners|Suppliers} should be able to {upload files to|open|connect to} 10.1.9.5 from outside, {use|please use} 203.0.113.17 for this.
+port|The {plug|socket|jack} behind the {copier|printer|TV} has no connection.
+port|We need port 30 for a new {access point|printer|camera}, please set it up like port 29.
+port|{Can you|Please} check which speed port 11 {is running at|has} and set it to {1 gigabit|100 megabit}?
+qos|{Phone calls|Voice|Video calls} should be {favoured|preferred|handled first} over {everything else|downloads}.
+sdwan|Please make sure that both {internet lines|circuits|connections} are used {evenly|equally}.
+sdwan|Please let the {video|guest|cloud} traffic use the {fibre|first line} and the {emails|rest|backups} the other line.
+upgrade|Is there {newer|more recent} {software|firmware} for our {wireless controller|firewall|switches}? If so, please install it.
+upgrade|{Your newsletter|An article|The BSI} mentioned a {serious weakness|flaw|security gap} in {FortiOS|PAN-OS|Junos}, {does that concern us|will you fix it|are we affected}?
+url|{Pupils|Users|Guests} found a way to open {gaming|betting|adult} sites, please {close it|block it|stop it}.
+url|Please make sure that {nobody|no one|no pupil} can go to {betting|gaming|adult} sites{ from our network|}.
+url|The page of our {insurance company|bank|supplier} doesn't open, there is a message from the {firewall|filter}.
+url|We need access to a {file sharing|streaming|chat} site for {a project|our work}.
+dhcp|The {cash register|time clock|door controller|scale} needs an address that never changes.
+wifi|Our {customers|patients|guests} ask for {internet|Wi-Fi} in the {waiting area|lobby|restaurant}.
+policy|{People|Visitors|Trainees} in the {training centre|lobby|workshop} should not be able to {see|reach|open} our {finance servers|HR system|servers}.
+policy|The {test network|lab network} must be {shut off|cut off|separated} from {production|the servers} completely.
+route|There is no way from the {lab|shop|branch} to 10.33.0.0/16.
+secprof|A program we need is {stopped|blocked|removed} by the {virus scanner|antivirus} on the firewall.
+secprof|{Do not let anyone|Nobody should be able to|Users must not} download {program files|exe files|executables}.
+info|Please tell me the {model|age|serial number|type} of our {firewall|switches|router}.
+reboot|{Nothing helps|It does not react}, please {switch|turn} the {router|switch|firewall} off and on.
+cert|{Everyone|Our users} {gets|see} a red warning page when {signing in to|opening} the {VPN website|portal}.
+vlan|Please add network 77 to the switch in the {workshop|office|cellar}.
+vpn|{Since this morning|Since yesterday} we have lost the connection to our partner's network, the tunnel {shows as down|is down}.

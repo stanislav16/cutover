@@ -39,7 +39,7 @@ const TOKEN = /\{\{\s*([\w ]+?)\s*(?:\|\s*(\w+)\s*)?\}\}/g;
 const varsIn = s => [...new Set([...String(s || '').matchAll(TOKEN)].map(m => m[1]))];
 function fill(s, vals, miss) {
   return String(s || '').replace(TOKEN, (all, k, f) => {
-    let v = vals[k]; if (v === undefined || v === null || v === '') { miss && miss.add(k); return all; }
+    let v = Object.hasOwn(vals, k) ? vals[k] : ''; if (v === undefined || v === null || v === '') { miss && miss.add(k); return all; }
     if (f) { const r = FILTERS[f] ? FILTERS[f](v) : null; if (r === null || r === undefined) { miss && miss.add(`${k}|${f}`); return all; } v = r; }
     return v;
   });
@@ -63,7 +63,7 @@ function bulkRender(tpl, table) {
 const MONTHS = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
 // us: read 05/12 as May 12. A time with Z, UTC or GMT is turned into local time, because the window fields are local.
 function parseDate(s, us = false) {
-  if (!s) return ''; const p = n => String(n).padStart(2, '0'), T = '(?:T|[ ,]|\\bat\\b)+(\\d{1,2}):(\\d{2})(?::\\d{2}(?:\\.\\d+)?)?\\s*([ap]\\.?m\\b\\.?)?\\s*(Z\\b|UTC\\b(?![+-])|GMT\\b(?![+-]))?', at = d => s.match(new RegExp(d + T, 'i')), MON = '(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?';
+  if (!s) return ''; s = s.replace(/\s*\u0433\.?(?=\s|,)/g, ''); const p = n => String(n).padStart(2, '0'), T = '(?:T|[ ,]|\\bat\\b)+(\\d{1,2}):(\\d{2})(?::\\d{2}(?:\\.\\d+)?)?\\s*([ap]\\.?m\\b\\.?)?\\s*(Z\\b|UTC\\b(?![+-])|GMT\\b(?![+-]))?', at = d => s.match(new RegExp(d + T, 'i')), MON = '(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?';
   let m, y, mo, d;
   if ((m = at('(\\d{4})[-/.](\\d{1,2})[-/.](\\d{1,2})'))) [, y, mo, d] = m;
   else if ((m = at('(\\d{1,2})[./-](\\d{1,2})[./-](\\d{4})'))) { [, d, mo, y] = m; if (+mo > 12 || (+d <= 12 && m[0].includes('/') && (us || m[6]))) [d, mo] = [mo, d]; }

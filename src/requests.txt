@@ -1,0 +1,533 @@
+// Example requests, all made up: kind | sentence. Cutover learns from them. A new line here teaches it one more wording.
+policy|Could you let our finance PCs (10.1.5.0/24) reach the new payroll server 10.9.0.12 over HTTPS?
+policy|Users cannot get to 10.4.4.4 on 8443 from the office LAN, please open it up on the firewall
+policy|We need connectivity between 10.1.1.0/24 and 10.7.7.7 port 1433
+policy|Kindly unblock port 3389 from 192.0.2.10 to our jump server
+policy|Grant 10.5.5.5 access to the printer subnet 10.8.0.0/24
+policy|Bitte Zugriff von 10.1.1.0/24 auf 10.2.2.2 Port 443 freischalten
+policy|Merci d'ouvrir le port 22 entre 10.1.1.5 et 10.2.2.2
+policy|Моля да разрешите достъп от 10.1.1.5 до 10.2.2.2 на порт 443
+policy|Block the IP 203.0.113.77, it is attacking us
+rulemod|The rule for the backup server is no longer working after the move, new IP is 10.3.3.3, please add it to the rule
+policy|ACL update needed: permit host 10.1.1.9 to 10.2.0.0/16
+nat|Our web server 10.1.1.20 has to be reachable from outside on 203.0.113.20
+nat|Please make the CCTV recorder available on the internet, port 8000
+nat|Forward port 25 to the mail relay
+nat|We need a one-to-one NAT for 10.1.1.44
+snat|Outbound traffic of 10.1.9.0/24 should leave with public IP 203.0.113.9
+vpn|We have a new partner and need an IPSec connection to their Azure gateway
+vpn|Please set up a tunnel to our AWS VPC
+vpn|The tunnel to the warehouse should also carry 10.55.0.0/24
+vpn|Change the pre-shared key for the connection with the partner
+uservpn|New employee needs remote access through FortiClient
+uservpn|Please create an SSL VPN account for J. Doe
+uservpn|GlobalProtect access for five contractors until March
+vlan|We are adding IP phones and need a separate network for them on the switches
+vlan|Please put port 14 of the access switch in the guest segment
+vlan|Need a new subnet for the printers, 10.1.60.0/24, with gateway on the firewall
+vlan|Trunk the port to the new access point
+port|Please enable the switch port in meeting room 3
+port|Shut down port Gi1/0/14, the user has left
+port|The new desk is not patched, activate the wall socket 2.14
+port|Set port 12 to 100 full duplex
+ip|We are moving to another internet provider next month and get new addresses
+ip|The WAN address of the site must be changed
+route|Traffic for 10.44.0.0/16 must go through the MPLS line
+route|Please send guest traffic out of the second internet line
+bgp|Advertise our new prefix 203.0.113.0/24 to the carrier
+bgp|Set up an eBGP session with our new carrier
+sdwan|Prefer the broadband link for Office 365 on the Silver Peak
+sdwan|Change the SD-WAN overlay so voice uses MPLS first
+upgrade|There is a critical CVE for our firewall, please install the latest release
+upgrade|Move the firewalls to the recommended version
+size|The virtual firewall is out of memory, give it more RAM
+nic|The VM needs one more interface in the DMZ
+replace|The router has a faulty power supply and the vendor sends a new unit
+replace|Swap the old switch for the new model
+decom|We close the branch at the end of the month, please take everything out of service
+decom|The old leased line is not used anymore and can go
+dhcp|Please reserve 10.1.1.77 for the printer with MAC 00:11:22:33:44:55
+dhcp|Clients should get 10.1.1.53 as their name server
+dhcp|The address pool is full, please make it bigger
+cert|The certificate of the VPN portal expires next week
+url|Staff cannot open www.example.com, please unblock
+url|Please block social media for the school network
+wifi|Guests should get their own wireless network
+wifi|Change the password of the guest Wi-Fi
+qos|Teams calls must have priority over backups
+qos|Limit the guest network to 20 Mbps
+ha|Please test the failover of the firewall cluster
+monitor|Please send the logs of the firewall to our SIEM at 10.1.1.200
+monitor|Add our monitoring server 10.1.1.201 to SNMP on all switches
+admin|Create a read-only login to the firewall for our auditor
+admin|Please reset the admin password of the switch
+info|Please send us the current configuration of the router
+info|Can you provide a report of all firewall rules for the audit?
+info|We need the public IP addresses of all our sites
+lag|Bundle ports 47 and 48 to the core switch into one link
+time|Set the time server to 10.1.1.123 on all devices
+policy|Our developers at 172.16.4.0/22 require SSH to the Linux box 10.20.0.15
+policy|Please make sure that host 10.1.2.3 can talk to 10.9.8.7 on UDP 161
+policy|Application team gets timeouts to 10.3.3.3:1521, port needs to be opened
+policy|Allow outbound SMTP for the mail server 10.1.1.25
+policy|Add firewall exception for the new ERP system, details attached
+policy|Please deny all traffic from 198.51.100.0/24
+policy|Necesitamos abrir el puerto 443 desde 10.1.1.5 hacia 10.2.2.2
+policy|Graag poort 3389 openzetten van 10.1.1.5 naar 10.2.2.2
+policy|Si prega di aprire la porta 22 da 10.1.1.5 verso 10.2.2.2
+policy|Preciso liberar acesso de 10.1.1.0/24 para 10.2.2.2 porta 443
+rulemod|Remove rule 45, it is not needed anymore
+rulemod|Please add 10.1.1.8 to the address group Backup-Servers
+rulemod|Change the destination in policy WEB-OUT to 10.4.4.0/24
+rulemod|Clean up unused firewall policies
+rulemod|The temporary access rule for the vendor can be deleted
+nat|Customers must be able to open our portal 10.1.1.9 from the internet on 443
+nat|We want to publish the new Exchange server
+nat|Map public IP 203.0.113.30 to 10.1.1.30
+nat|Create DNAT for the VoIP gateway
+snat|Guest network should go out with a different public IP than the office
+vpn|Our supplier changed firewalls, please update phase 1 to AES256 and DH group 14
+vpn|We need to connect our office to Google Cloud over a secure tunnel
+vpn|Add subnet 10.77.0.0/16 to the existing VPN with headquarters
+vpn|Bitte einen neuen VPN Tunnel zum Standort Berlin einrichten
+vpn|Site to site with new customer, form attached
+uservpn|Our new colleague cannot use the VPN from home yet, please add her
+uservpn|Please enable MFA for VPN users
+uservpn|AnyConnect profile for the external auditors
+vlan|Create VLAN 250 for the door cameras
+vlan|The conference room ports should be in the voice VLAN
+vlan|We want printers isolated in their own network
+vlan|Extend VLAN 40 to switch SW-3
+port|Please deactivate Gi1/0/22
+port|Port 7 on the switch in room 204 needs PoE
+port|We need the network socket at reception switched on, please activate it
+port|Interface 1/1/12 shows err-disabled, please re-enable
+ip|We are changing ISP on 1 March, new WAN details below
+ip|Please update the WAN IP address on the router to the new one from the carrier
+route|Add a static route for 10.60.0.0/16 via 10.1.1.254
+route|Internet access of the warehouse should use the LTE line
+route|OSPF area 0 needs to include the new core switch
+bgp|Please prepend our AS path towards provider B
+bgp|Bring up BGP with the new transit provider, AS 64500
+sdwan|Voice should be steered over MPLS and fall back to broadband
+sdwan|Please adjust the business intent overlay for the ERP application
+upgrade|Upgrade PAN-OS to 11.1.4 on both units
+upgrade|Our scanner reports vulnerabilities on the switch, please patch it
+upgrade|FortiOS 7.2 goes end of support, plan the update
+size|CPU is always at 95%, please assign two more cores to the VM
+size|Increase memory of the virtual router to 16 GB
+nic|Attach a second network adapter to the FortiGate VM
+replace|The access switch on floor 2 is dead, please send a replacement
+replace|RMA for the broken fan module
+replace|Migrate from the ASA to the new FortiGate
+decom|Please cancel the MPLS circuit in Hamburg
+decom|Site Leeds is closing, dismantle all network equipment
+decom|Retire the old proxy server
+dhcp|New phones do not get an IP address, please extend the DHCP range
+dhcp|Set DNS to 10.1.1.10 and 10.1.1.11 for the office LAN
+dhcp|The scanner must always have the same IP
+cert|Install the new wildcard certificate on the load balancer
+cert|Browser shows certificate expired on the VPN page
+url|Our marketing team needs access to facebook
+url|The website supplier-portal.example.net is blocked for us
+url|Please whitelist *.example.org in the web filter
+wifi|New SSID for the warehouse scanners
+wifi|Wireless coverage is poor in hall 3, add an access point
+wifi|Das WLAN Passwort für Gäste bitte ändern
+qos|Give voice traffic the highest priority
+qos|Restrict backup traffic to 100 Mbps during the day
+ha|Add a second unit to the firewall for redundancy
+ha|Perform an HA failover test on Saturday
+monitor|Please include the new switches in the monitoring
+monitor|Send me an email alert when the link goes down
+monitor|Configure syslog to 10.1.1.200
+monitor|Change the SNMP community on all routers
+admin|Please unlock my account on the FortiManager
+admin|Remove the login of our former admin from all firewalls
+admin|Integrate the switches with our RADIUS server
+info|Which ports are open to the internet at the moment?
+info|Please share the network diagram of the London site
+info|How many VPN tunnels do we have?
+info|Send the root cause of the outage last night
+info|Provide a list of all unused rules
+lag|Create an LACP port-channel to the new server
+time|The clock of the firewall is one hour wrong
+time|Please use pool.ntp.org as NTP source
+deploy|We are opening a new branch in Oslo and need a firewall and two switches
+deploy|Please install the new router at the Madrid store
+reboot|Please restart the firewall tonight
+reboot|Reload the core switch in the maintenance window
+license|The FortiGuard subscription ends in May, please renew
+license|Activate the new licence on the Palo Alto
+secprof|Block all traffic from Russia
+secprof|Exclude our banking site from SSL inspection
+secprof|Enable intrusion prevention on the web server rule
+vmops|Take a snapshot of the VM before the change
+vmops|Move the firewall VM to another host
+confbackup|Please make a backup of the switch configuration
+confbackup|Restore the config of last Friday
+trouble|The internet is very slow since this morning
+trouble|Phones drop calls randomly
+trouble|Site is down
+trouble|Users cannot reach the file server
+trouble|Der Tunnel ist instabil und langsam seit gestern
+none|Thank you for your help last week
+none|The meeting is on Monday at 10
+none|No firewall change is needed for this
+none|Do not touch the VPN to the bank
+none|Please call me back
+none|Attached is the invoice for December
+none|Please order lunch for the team
+none|The VPN is working fine
+policy|Kindly arrange access for the backup server 10.4.0.9 towards the storage 10.5.0.20, ports 445 and 2049
+policy|The new payroll application needs TCP 8443 to 203.0.113.80
+policy|Can the guest WLAN clients be prevented from reaching 10.0.0.0/8?
+policy|Bitte Port 25 für den Mailserver 10.1.1.25 nach außen öffnen
+rulemod|Please extend the validity of the rule for the auditors until June
+rulemod|Replace the source 10.1.1.4 with 10.1.1.40 in the SAP rule
+nat|Our reservation website on 10.6.0.8 should be visible to customers outside
+nat|The NAT for the old mail server must point to the new one
+vpn|Partner says phase 2 does not come up, they want us to add their second subnet
+vpn|Create an encrypted connection to the datacentre in Vienna
+uservpn|Two consultants need to work from home and connect to our network
+vlan|Assign ports 3 to 6 on SW-ACC-02 to VLAN 88
+vlan|IoT devices should be kept separate from the office LAN
+port|Label and switch on outlet B-114 for the new printer
+port|Please disable all unused switch ports
+ip|Our internet provider will give us a new /29, please prepare the switchover
+route|All traffic to the SAP network 10.99.0.0/16 has to go over the leased line
+bgp|Please stop announcing 203.0.113.0/24 to provider A
+sdwan|Move guest internet traffic to local breakout on the EdgeConnect
+upgrade|Install the latest maintenance release on our Aruba switches
+upgrade|Security advisory FG-IR-24-001 affects us, please fix
+size|Give the firewall VM 8 cores
+nic|Another interface is required on the KVM guest for the DMZ
+replace|Swap out the UPS-damaged router at the Lyon site
+decom|We no longer need the tunnel to the old supplier
+dhcp|Laptops in the warehouse get addresses from the wrong range, correct the DHCP scope
+cert|Our wildcard cert must be renewed before 3 April
+url|YouTube should be blocked during working hours
+wifi|Tablets cannot see the wireless network on the second floor, add coverage
+qos|Video meetings freeze when backups run, please prioritise them
+ha|Check that the standby firewall takes over correctly
+monitor|Our SOC wants the firewall events in Splunk
+admin|Give our security team viewer rights on the Palo Alto
+info|Kindly let us have the current rule set as a spreadsheet
+info|What is the serial number of the router in Rome?
+lag|Combine the two uplinks of the server switch
+time|Firewall logs show UTC, we want local time
+deploy|A pop-up store opens on 5 May and needs connectivity
+reboot|Please power cycle the access point controller
+license|Add the threat prevention subscription we bought
+secprof|Stop decrypting traffic to our bank
+vmops|Clone the test firewall in vCenter
+confbackup|Can you save the current firewall settings before the audit?
+trouble|Since the storm the warehouse has no network
+trouble|Voice quality is terrible in the afternoon
+trouble|We lose connection to the cloud every hour
+none|Please find the signed form attached
+none|Let me know if you have questions
+none|I am on holiday until Monday
+none|This request was approved by the change board
+policy|Our partner needs to get to our FTP host 10.3.3.10 from 198.51.100.7
+policy|Please make an exception so that 10.8.1.4 may query the database 10.9.1.4 on 5432
+policy|Traffic between the lab 10.40.0.0/24 and production 10.10.0.0/16 must be blocked
+policy|Merci d'autoriser le serveur 10.1.1.8 vers 10.2.2.9 en HTTPS
+rulemod|The vendor changed its address, so rule VENDOR-IN must now use 198.51.100.40
+rulemod|Please tighten the any-any rule on the DMZ
+nat|Put our booking server 10.2.0.15 behind public address 203.0.113.61
+snat|The mail relay should use 203.0.113.25 when it sends mail to the outside
+vpn|We are migrating to Azure and need our office network connected to it
+vpn|The bank asks us to change the encryption of the tunnel to AES-GCM
+uservpn|Maria cannot log in to the VPN after her phone was replaced, please reset her token
+vlan|Reception phones must be moved to the phone VLAN
+vlan|We need a DMZ network for the web servers with its own subnet
+port|Please set port 21 on switch SW-02 to access mode for a camera
+port|The cable was moved from port 5 to port 9, configure port 9 the same way
+ip|New fibre line from another provider is installed, please move us over
+route|Please send all traffic for our cloud provider over the direct link
+bgp|Our upstream asks us to set a community on the routes we send
+sdwan|Teams traffic should prefer the fibre and only use LTE as backup
+upgrade|The vendor advised to go to 17.9.5 because of a bug
+size|The virtual router needs double the memory
+nic|Please connect the FortiGate VM to one more port group
+replace|The firewall does not power on any more, we need a spare
+decom|Remove the site Bergen from the network, it was sold
+dhcp|Please exclude 10.1.1.200 to 10.1.1.220 from the pool
+dhcp|Add an A record for intranet.example.org
+cert|Generate a CSR for vpn.example.org
+url|Students can open gambling pages, please prevent that
+wifi|Please hide the SSID of the management network
+wifi|Set up a hotspot for visitors with a splash page
+qos|Uploads eat the whole line, please cap them
+ha|We bought a second firewall and want it as a hot standby
+monitor|Why did we get no alert for the outage? Please add the router to your monitoring
+admin|Enable two-factor login for the firewall administrators
+info|Could you check who made changes on the firewall last week and send us the list
+info|Kindly provide the utilisation report for November
+lag|Please add a second cable to the port channel of the storage
+time|Daylight saving was not applied on the routers
+deploy|Our Munich team moves to a new building in June, please plan the network there
+reboot|The access point hangs, please restart it
+license|SSL VPN licence count is too low, please order 50 more
+secprof|The antivirus on the firewall blocks our invoice files, please add an exception
+vmops|Delete the old snapshots of the vSRX
+confbackup|Set up a nightly export of the switch configs
+trouble|One-way audio on all calls to the Dublin office
+trouble|Applications time out when more than 50 users are online
+trouble|El túnel se cae cada noche y no funciona hasta la mañana
+none|Our contact person is now Peter
+none|See the previous ticket for background
+none|We will test on Friday
+none|Many greetings from the coast
+policy|Our payroll provider needs to reach 10.4.4.20 from 198.51.100.40 on 8443, can you make that possible?
+policy|Kindly arrange access for the warehouse scanners (10.60.1.0/24) to the ERP at 10.4.4.30 tcp 3200
+policy|Traffic between 10.1.0.0/16 and 10.2.0.0/16 is being dropped by the firewall, we need it permitted
+policy|Please stop 203.0.113.77 from getting into our network
+nat|We bought a new webcam server 192.168.5.9, make it available from outside on 203.0.113.60 port 8080
+nat|External users must be able to open https://portal.example.com, server is 10.9.9.9 behind 203.0.113.61
+vlan|We are splitting the office network, voice should be separated on 310 vlan
+vlan|Extend VLAN 88 to the switch in building C
+port|The desk in room 204 has no network, please patch and enable Gi2/0/14
+port|Shut down unused ports on SW-03
+port|Gi1/0/7 must be trunk instead of access
+vpn|Partner changed their firewall, new peer IP is 198.51.100.9 for the tunnel
+vpn|IPsec phase 2 needs an extra subnet 10.77.0.0/24 on our end
+uservpn|New starter Maria needs to work from home next week, please set up remote access
+uservpn|Marketing cannot use the SSL VPN portal since they lack the group
+route|Please send everything for 172.30.0.0/16 to 10.0.0.254
+route|Remove the static route for 10.99.0.0/24
+bgp|Carrier asks us to add an MD5 password on the BGP session with 192.0.2.9
+bgp|Please prepend our AS twice towards provider B
+upgrade|There is a security advisory for PAN-OS 10.2.7, move us to the fixed 10.2.9-h1
+upgrade|Can the core switches get the latest firmware?
+size|FGT-VM01 is running out of memory, make it 16GB
+nic|Please add a 5th interface to the VM vfw-02
+ha|Test the failover of the cluster on Saturday night
+cert|The certificate on vpn.example.org expires on 14 January, new one attached
+wifi|Guests should get internet over a separate wireless name "Visitors"
+url|Staff can't open www.example-bank.com, category is blocked, please exempt it
+qos|Teams calls are choppy, give voice priority
+dhcp|Clients in 10.1.9.0/24 should get 10.1.1.53 as DNS
+monitor|We have a new SIEM at 10.8.8.8, please point the firewalls' logs there
+time|Clock on the switches is 4 minutes off, use ntp.example.net
+admin|Give Peter Lind read-only access to the FortiGate GUI
+admin|John has left the company, remove his login from all network devices
+decom|The Madrid office closes on 31 January, please take everything offline
+replace|The switch in rack 4 is dead, a new one arrives tomorrow and has to be installed with the same config
+deploy|We are opening a store in Graz in March and need a firewall and 2 switches there
+info|Who has access to the server 10.1.1.9 at the moment?
+info|Can you send us an export of all firewall rules?
+info|Which version is running on our firewalls?
+license|FortiCare contract ends next month, please register the new one
+reboot|Please power cycle the access point in the lobby
+lag|Bundle Gi1/0/23 and Gi1/0/24 to the NAS
+snat|Outgoing mail from 10.1.1.25 must use 203.0.113.25
+trouble|Users in Oslo complain about slow internet since Monday
+trouble|Phones reboot randomly
+trouble|We lost connection to the branch in Turin
+rulemod|Rule 45 should also include 10.1.1.6
+rulemod|Please change the service of policy "Partner-In" from any to 443
+rulemod|The temporary rule from last month can be removed
+secprof|Enable IPS on the inbound rules
+sdwan|Prefer the fiber line for Office 365 and use LTE only as backup
+ip|Our ISP is giving us a new block 203.0.113.128/29, gateway .129
+vmops|Take a snapshot of vfw-01 before the weekend
+confbackup|Could you save the current configuration of all devices somewhere safe?
+policy|Bitte Port 1433 von 10.5.5.5 nach 10.6.6.6 freigeben
+vlan|Wir brauchen ein neues VLAN 77 für die Kameras
+trouble|Le VPN ne fonctionne plus depuis ce matin
+policy|Merci d'ouvrir le port 22 depuis 10.1.1.1 vers 10.2.2.2
+policy|Por favor abrir el puerto 443 desde 10.1.1.1 hacia 10.2.2.2
+uservpn|Моля, създайте VPN достъп за нов служител
+policy|Our developers in 10.12.0.0/16 cannot pull from the repository 10.4.1.7 over 443, a rule is missing
+policy|Grant 192.168.7.0/24 SSH to 10.4.1.8
+policy|We'd like the monitoring host 10.9.0.9 to poll all switches in 10.30.0.0/16 by SNMP
+policy|Firewall opening request: src 10.1.2.3 dst 10.3.2.1 port 5432/tcp
+policy|Kein Zugriff mehr von 10.7.0.0/16 auf 10.8.0.0/16 erlauben
+nat|Please publish our new mail gateway: 203.0.113.44 -> 10.20.1.44, SMTP
+nat|The SFTP server 10.20.1.45 should be visible on the internet
+vlan|Security cameras need their own network, id 460, 10.46.0.1/24
+vlan|Rename VLAN 30 to "Finance"
+vlan|Allow vlan 200 on the uplink between SW1 and SW2
+port|Could somebody activate the wall socket 3.12 for the new printer?
+port|Change the description of ge-0/0/12 to "Reception"
+port|Set speed 100 full duplex on Gi1/0/9
+vpn|We merged with Contoso, please build a secure connection between our data center and theirs, their endpoint is 198.51.100.200
+vpn|New pre-shared key for the tunnel to our supplier
+vpn|Change the encryption of the site-to-site VPN to AES-256 and DH group 20
+uservpn|Reset MFA token of Lena for the VPN
+uservpn|10 additional home office users need GlobalProtect
+route|Add a default route via 192.0.2.77 on the backup firewall
+route|The new subnet 10.66.0.0/24 is not reachable from the branches, please add it to the routing
+bgp|New peering with AS64700, neighbour 192.0.2.130
+bgp|Stop announcing 203.0.113.0/24 to the secondary carrier
+upgrade|Please bring the FortiGate to 7.4.6
+upgrade|CVE-2026-1234 affects our Palo Altos, patch them asap
+upgrade|Aruba switches: go from 10.10 to 10.13 please
+size|Our virtual firewall needs 2 more CPUs
+nic|Attach one more network card to the virtual router vsrx-3
+ha|Please make the standby unit active so that we can do power maintenance
+cert|Upload the new wildcard certificate to the load balancer and firewall
+wifi|The password of the wifi in the canteen should be changed
+wifi|Turn off the old SSID "Warehouse24"
+url|Block social media for everyone but marketing
+url|Please whitelist *.zoom.us
+qos|Limit backup traffic to 200 Mbps during the day
+dhcp|Fix the address 10.1.5.60 for the printer with MAC 00:11:22:33:44:55
+dhcp|The DHCP pool for the guests is full, please enlarge it
+monitor|Please include the new switches in PRTG
+monitor|Change SNMP community on all devices
+time|NTP servers changed to 10.0.0.11 and 10.0.0.12
+admin|We need a local admin user on SW-12 for our contractor
+admin|Enable two factor authentication for firewall administrators
+decom|Contract for the backup line ends, please dismantle it
+decom|Please delete everything related to the customer portal DMZ, it's no longer used
+replace|Swap FW-07 for the new FortiGate 100F we received
+deploy|Prepare two new switches for the warehouse
+info|Please tell us which ports are open from the internet to our servers
+info|What is the serial number of FW-01?
+info|We need a network diagram for the auditors
+license|Activate the attached licence key on the VM
+reboot|Can you restart the firewall tonight at 23:00?
+lag|Make port 47 and 48 an LACP trunk
+trouble|Printer VLAN has no DHCP since the last change
+trouble|High CPU on FW-02
+trouble|One of our two tunnels keeps flapping
+trouble|Site Lyon is offline
+rulemod|Extend rule 210 until 30 June
+rulemod|Policy 17: replace source 10.1.1.1 with 10.1.1.2
+rulemod|Please disable the any-any rule
+secprof|Turn on antivirus inspection for web traffic
+sdwan|Guest traffic should leave through the cheap broadband link
+ip|From 1 February we have a different provider, the public addresses will change to 198.51.100.32/28
+vmops|Move vfw-01 to host esx-04
+confbackup|Please set up a nightly backup of the switch configs
+snat|Office LAN 10.3.0.0/16 should appear on the internet as 203.0.113.33
+policy|The new backup appliance 10.14.0.5 has to talk to all servers in 10.15.0.0/16 on tcp 10000-10010
+policy|Make sure our printers (10.20.30.0/24) can send scans to 10.4.0.12 using SMB
+policy|Remote desktop from 10.1.1.0/24 to 10.99.1.10 please
+policy|Access list change: permit 10.2.0.5 -> 10.3.0.7 udp/161
+policy|All internet access for host 10.7.7.7 should be cut
+nat|Forward external port 2222 to 10.20.1.9 port 22
+nat|Our intercom vendor connects from outside, please map 203.0.113.70 to 10.50.0.70
+vlan|IoT devices should be isolated in VLAN 900
+vlan|Please delete VLAN 41, 42 and 43
+port|Move the PC on port 1/1/12 to VLAN 20
+port|Port security violation on Gi1/0/33, please re-enable it
+port|The new access points need PoE on ports 10-14
+vpn|Tunnel to Azure should also carry 10.90.0.0/16
+vpn|We'd like a backup IPSec tunnel over the second provider
+vpn|Our branch in Porto must be linked with HQ through a site-to-site tunnel
+uservpn|Consultant tom.hart needs VPN until end of March
+uservpn|AnyConnect asks me for a password again and again
+route|Traffic to 10.33.0.0/16 must go through 10.1.1.33 from now on
+bgp|The provider replaced their router: BGP neighbor is now 192.0.2.201 with AS 64888
+upgrade|FortiOS update from 7.2.8 to 7.4.7 on both cluster members
+upgrade|Please schedule the Junos upgrade to 23.4R2 for the SRX pair
+size|Please double the RAM of vm edge-01, it has 4 GB now
+size|The disk of the firewall VM is almost full, extend it by 50 GB
+nic|vm fw-dmz needs an interface in the new DMZ port group
+ha|The two firewalls are out of sync, please check the cluster
+cert|SSL certificate for the captive portal has expired
+wifi|Bad wireless coverage in the meeting room, we would like an additional AP
+wifi|New SSID "Events" with password for the conference next week
+url|Website https://supplier.example.net is categorised as malware by mistake
+qos|Zoom should get priority over downloads
+dhcp|Our phones need option 150 pointing to 10.1.1.20
+monitor|Please send firewall logs to our new Splunk server 10.8.1.1
+monitor|We don't get alerts any more when a line goes down, please check the notifications
+time|Set timezone to Europe/Berlin on all switches
+admin|Forgot the admin password of the switch in Kiel, please help
+admin|Please create TACACS accounts for two colleagues
+decom|FW-OLD-01 can be scrapped, please remove it from the network and monitoring
+replace|RMA: defective SFP in core switch slot 2, spare is on site
+deploy|Install the new firewall at the Leipzig site on Monday
+info|How many VPN users can connect at the same time?
+info|Could you confirm whether port 3389 is open from outside?
+info|We need the list of all VLANs with their subnets
+license|Threat prevention subscription runs out in two weeks
+reboot|Switch 7 hangs, please restart it
+trouble|Video calls freeze every afternoon
+trouble|Nobody at the Bristol site can reach the ERP
+trouble|The VPN to our bank is down again
+rulemod|Rule "Temp-Vendor" is no longer needed, please delete
+rulemod|Add 10.1.1.77 to the address group Admin-PCs
+secprof|Please make an exception for the IPS signature 12345 blocking our app
+sdwan|If the MPLS fails the traffic should go over LTE automatically
+ip|Our public IP changes on Friday from 203.0.113.2/30 to 198.51.100.2/30
+confbackup|Restore last night's config on SW-04
+snat|Server 10.4.4.4 must go out with its own public IP 203.0.113.99
+none|Please call me back about the invoice
+none|Can we move the meeting to 3 pm?
+none|Thanks for the quick help yesterday
+~policy|Our CRM (10.21.0.8) needs outbound https to api.example.com
+policy|Please let our partner 198.51.100.10 in to 10.21.0.9, port 990
+policy|Between site A 10.1.0.0/16 and site B 10.2.0.0/16 ICMP should be possible
+policy|Block all traffic from 192.0.2.0/24
+nat|Customers have to reach our shop server 10.30.0.80 through 203.0.113.80
+vlan|A new VLAN for the building management, number 612, gateway 10.61.2.1/24
+vlan|Tag VLAN 25 on port 1/1/48 towards the ESX host
+port|Patch panel A-17 to be connected to the staff network
+~port|Please bounce port ge-0/0/22
+vpn|Supplier wants to change to IKEv2, please adjust our tunnel
+vpn|Create an IPsec connection with 198.51.100.61. Local 10.1.0.0/16, remote 172.16.5.0/24
+uservpn|Please remove VPN access for the two students
+~uservpn|Kate can't log in to GlobalProtect since her password expired
+route|Add 172.31.8.0/24 next-hop 10.2.0.3
+bgp|Raise local preference for routes learned from provider A
+upgrade|Our Silver Peak appliances are on 9.1.4, support recommends 9.3.2
+upgrade|Install the latest security patch on all firewalls
+size|Assign 8 vCPUs to VM palo-02
+cert|Please order and install a new SSL cert for mail.example.org
+wifi|Employees should log on to the WLAN with their Windows account
+~url|YouTube should be reachable for the training team
+qos|Guest network may use at most 30 Mbps
+dhcp|DHCP lease time to 8 hours for the guest network
+monitor|Set up SNMPv3 on the routers for our NMS
+admin|Please unlock my account on the Aruba controller
+decom|Shut down and remove the lab firewall
+replace|The access point in the hall is broken, please swap it
+deploy|New branch in Utrecht: please deliver and configure router, switch and Wi-Fi
+info|Is TLS 1.0 still enabled on the VPN portal?
+info|Send us the firewall logs of 10.1.1.4 from yesterday
+license|Renew the FortiGuard bundle
+reboot|A restart of both routers is needed tonight
+lag|Second link in the port-channel to the core is missing, please add Gi1/0/2
+trouble|Since this morning no emails come in
+trouble|Wi-Fi in the warehouse disconnects every few minutes
+trouble|The backup line is not coming up
+rulemod|Please move rule 12 above rule 5
+rulemod|Rule 88: change destination port from 80 to 443
+secprof|Activate SSL inspection for the staff network
+sdwan|VoIP should prefer the MPLS overlay
+ip|Provider informs us that our WAN address will be 198.51.100.130/30 from Monday
+vmops|Please delete the old snapshots of the virtual firewall
+~confbackup|Send the running config of RTR-1 to our archive
+snat|NAT 10.40.0.0/16 to 203.0.113.40 for internet access
+none|The invoice for November is wrong
+none|Are you available for a call tomorrow?
+route|Traffic for 172.20.0.0/16 currently leaves through the internet line, it has to go to 10.0.0.254 instead
+reboot|We would like the core switch to be restarted in the next maintenance window
+dhcp|People in the canteen no longer get an address on their phones
+rulemod|Rule 118 still points to the old mail server
+monitor|From now on every firewall has to report to 10.44.0.9
+nat|Could you map 203.0.113.77 to it, HTTPS only?
+admin|Our auditor needs to look at the firewall settings without being able to change anything
+uservpn|Tom from accounting will be working from home two days a week
+~upgrade|There is a serious bug in the release we run and the next one fixes it, when can this be installed?
+~port|The meeting room screen was moved, its new socket should be in the AV network
+~route|A new branch network sits behind this router, please make it known to the firewall
+~dhcp|I think the range is full, can it be doubled?
+info|How long do you keep the firewall logs, and where are they stored?
+upgrade|All FortiGates of our branches should be on the same version as the headquarters
+cert|We received a warning mail that vpn.example.com is only valid until 14 February
+~size|The virtual firewall is slow because it only has 2 cores
+monitor|We would like to receive an email whenever one of our internet lines goes down
+~route|Packets for 10.200.0.0/16 end up at the wrong router
+~nat|203.0.113.41 should from now on lead to the new one, 10.8.0.15
+~port|Socket 2.14 is dead, could it be disabled?
+~replace|The access point in room 12 has no lights any more, could you send a new one?
+~trouble|Since the thunderstorm last night nothing works in our warehouse
+~policy|Could someone check why 10.3.1.9 is not allowed to query our DNS server 10.1.0.53?
+~policy|The badge readers report to the server 10.2.2.18 on TCP 8088, which the firewall currently rejects

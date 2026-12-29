@@ -28,7 +28,7 @@ Your entries are in the encrypted notebook. They stay when you replace the HTML 
 The code is in `src/kb.js`. It uses the formats of `src/library.txt` and `src/errors.txt`.
 
 ## Harder requests
-Paste the whole ticket, on any page. *New change* has a bookmark button that copies an open ServiceNow ticket. Cutover picks out the known tasks, asks for what is missing and shows what it did not understand. For the rest, use *Work it out with Claude* on the Request tab: it removes client details, and turns the answer into your plan.
+Paste the whole ticket, on any page. *New change* has a bookmark button that copies an open ServiceNow ticket. Cutover picks out the known tasks, asks for what is missing and shows what it did not understand. Tell it once what such a sentence means and it remembers, without an update; *Settings* lists what you taught. For the rest, use *Work it out with Claude* on the Request tab: it removes client details, and turns the answer into your plan.
 
 ## Build
 - `node build.mjs` makes `dist/cutover.html`
@@ -41,7 +41,9 @@ Everyday descriptions are in `src/topics.txt`: `id | name of it | what to search
 
 The GUI menus are in `src/gui.txt`, one line per page: `<vendor> menu > page | field; field | extra search words || note`. A `?` after the vendor means the path is not confirmed, `~` means the path is confirmed but the field names are not, and a field that ends in `?` is not confirmed. `src/gui.js` searches them. When a search misses a page, add the words you used to the third part of its line, and add the search to `test/gui.test.js`. The menus follow PAN-OS 11.1, FortiOS 7.4, J-Web for SRX 23.4, FMC 7.6, ASDM 7.24, ESXi Host Client 8.0, the current Orchestrator and Aruba Central guides, read in December 2026. VeloCloud, the AOS-CX web page and the IOS-XE web page could not be checked, so they are marked.
 
-A client's Excel or CSV list can be opened or dropped in Bulk config. `src/sheet.js` reads the file and `src/request.js` turns the rows into firewall rules. A row is only written when all of it could be read, and the finished config is read back and compared with the rows. The sample in `test/request-sample.xlsx` is made up.
+A client's list can be opened, dropped or pasted in Bulk config: Excel, CSV, Word, a form or plain sentences. Columns are found by their titles in several languages and by what stands in them. Your corrections are remembered for that client's form. `src/sheet.js` reads the file and `src/request.js` turns the rows into firewall rules. A row is only written when all of it could be read, and the finished config is read back and compared with the rows. Lists of VLANs, switch ports, routes, addresses, published servers and DHCP reservations work the same way (`src/lists.js`). The sample in `test/request-sample.xlsx` is made up.
+
+How tickets are understood is in `src/intents.js`. `src/wording.txt` holds many ways to word each task: `{a|b}` means one of them, so one line stands for many sentences (over 32,000 in all). Add a line there to teach every copy a new wording. `src/words.txt` is a small thesaurus of everyday words. When the page is built, `learn.cjs` trains a small model on it, which helps with wording that is in no list; the app then asks you to check what it read. `src/requests.txt` holds made-up example sentences, one per line with the kind of task in front. Add a line there to teach every copy a new wording; the tests check all of them.
 
 Most commands are in `src/library.txt`, one short line each; the top of the file explains the format. The commands were checked against the vendors' public documentation in December 2026, not on real devices. Those that could not be found there are listed at the end of the file and marked "Not confirmed" in the app. The first commands, guides, recipes, ticket keywords and bulk templates are in `src/data.js`.
 

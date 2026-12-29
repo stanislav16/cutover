@@ -57,3 +57,5 @@ function errNear(text, vendor) {
 }
 const errReport = r => r.hits.map(x => [`${x.t}${x.n > 1 ? ` (${x.n} times)` : ''}`, x.lines[0], x.why, ...x.causes.slice(0, 3).map(c => `- ${c}`)].join('\n')).join('\n\n');
 if (typeof module !== 'undefined' && module) module.exports = { addErrors, decodeText, ERRORS, errReport, bgpNotice };
+// Only our own words, so a client text with "constructor" or "toString" finds nothing.
+[BGP_CODE, BGP_DO].forEach(o => Object.setPrototypeOf(o, null));

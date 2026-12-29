@@ -17,36 +17,59 @@ function splitNotes(text) {
   const house = []; htmlText(raw.join('\n')).forEach(l => { if (l[0] === '\u0001') house.push({ h: l.slice(1).replace(/:\s*$/, '').trim(), items: [] }); else { if (!house.length) house.push({ h: '', items: [] }); house.at(-1).items.push(l.replace(/^[-*]\s*/, '')); } });
   return { text: keep.join('\n'), house: house.filter(s => s.items.length) };
 }
-function readRequest(text) {
-  const { text: t, house } = splitNotes(text), base = parseTicket(t), v = {}, first = re => (t.match(re) || [])[1] || '';
-  const set = (k, x) => { if (x && !v[k]) v[k] = x.replace(/[.,;:]+$/, ''); };
-  const IP = '(\\d{1,3}(?:\\.\\d{1,3}){3})', NET = '(\\d{1,3}(?:\\.\\d{1,3}){3}(?:\\/\\d{1,2})?)', re = s => new RegExp(s, 'i');
+// What is only similar counts when nothing in the text is sure. In a longer ticket it is often a side remark.
+function sayFirm(said) {
+  // A short request of two sentences that fits one pattern as a whole
+  if (said.length > 1 && said.length < 5 && !said.some(q => q.taught || q.not)) { const c = sayClose(said.map(q => q.x).join(' ')); if (c && c.f > .95 && c.gap > .1) { said.forEach((q, i) => { q.like = false; q.ids = i || c.id === 'none' ? [] : [c.id]; q.none = !q.ids.length; }); return; } }
+  // The same for two sentences next to each other in a longer text
+  if (said.length < 12) said.slice(0, -1).forEach((q, i) => { const z = said[i + 1]; if (q.taught || z.taught || q.not || z.not) return; const c = sayClose(`${q.x} ${z.x}`); if (c && c.id !== 'none' && c.f > .95 && c.gap > .1) { q.like = z.like = false; q.ids = [c.id]; z.ids = []; z.none = true; } });
+  // A short text is also read as a whole. That is surer than its sentences one by one, when they give one task or none.
+  { const own = said.filter(q => !q.none && !/^\s*(?:hello|hi|hey|dear|good (?:morning|afternoon|evening))\b[^.?!]{0,30}$/i.test(q.x)), ids = new Set(said.flatMap(q => q.ids)), txt = own.map(q => q.x).join(' '); if (own.length > 1 && own.length < 4 && txt.length < 400 && ids.size < 2 && !said.some(q => q.taught || q.not || q.like === false)) { const m = sayModel(txt); if (m && m.id !== 'none' && m.known >= PAT.known && m.p >= PAT.text && !ids.has(m.id)) { own.forEach((q, i) => { q.ids = i ? [] : [m.id]; q.like = !i; q.none = !!i; q.p = m.p; q.check = !i && (m.p < PAT.calm || ids.size > 0); }); return; } } }
+  const like = said.filter(q => q.like && q.ids.length); if (!like.length) return; const back = q => { q.ids = q.rule || []; q.like = q.check = false; }, weight = q => q.p + (q.ids[0] === 'trouble' ? .15 : 0), best = like.reduce((a, b) => (weight(b) > weight(a) ? b : a));
+  if (said.some(q => !q.like && (q.ids.length || (!q.none && !q.not && TROUBLE.test(sayPlain(q.x)))))) like.forEach(back); else like.filter(q => q !== best && (q.p < .9 || [q, best].some(y => y.ids[0] === 'trouble'))).forEach(back);
+}
+function readRequest(text, taught) {
+  const { text: t, house } = splitNotes(String(text ?? '').replace(/\r\n?/g, '\n').replace(/[\u00a0\u2007\u202f]/g, ' ').replace(/[\u200b\u200c\u200d\ufeff]/g, '')), base = parseTicket(t), v = {}, first = re => (t.match(re) || [])[1] || '';
+  const set = (k, x) => { x = String(x || '').trim(); if (x && !v[k]) v[k] = x.replace(/[.,;:]+$/, ''); };
+  if (!base.title) base.title = ((t.match(/^\s*(?:subject|betreff|objet|asunto|oggetto|\u043e\u0442\u043d\u043e\u0441\u043d\u043e)\s*:\s*(.+)$/imu) || [])[1] || '').replace(/^(?:(?:re|fw|fwd|aw|wg)\s*:\s*)+/i, '').trim();
   if (base.device) v.device = base.device; if (base.vendor === 'any' && house.length) base.vendor = parseTicket(house.flatMap(s => s.items).join('\n')).vendor; // a hint, it can be changed
-  const tasks = INTENTS.filter(i => i.re.test(t) || (i.id === 'policy' && RULE.test(t))).map(i => i.id), has = id => tasks.includes(id);
-  if (has('nat') && has('policy') && !/\b(outbound|internal|between)\b/i.test(t)) tasks.splice(tasks.indexOf('policy'), 1); // publishing already includes its rule
+  const links = t.replace(/https?:\/\/\S*(?:service-?now|sys_id|\/now\/)\S*/gi, ''), said = sentences(links).map(x => ({ x, ...sayIntents(x, taught) })), on = (sayFirm(said), new Set(said.flatMap(q => q.ids))), found = rulesIn(t); let list = found; { const why = q => WHY.test(q.x) || (PAST.test(q.x) && !ASKS.test(q.x)); if (list?.loose && on.size && ![...on].some(x => /^(policy|nat|snat|rulemod)$/.test(x))) list = null; if (said.some(q => q.ids.length && !why(q))) said.filter(q => why(q) && !q.taught).forEach(q => { q.ids = []; q.none = true; }); on.clear(); said.forEach(q => q.ids.forEach(x => on.add(x))); } if (list && ![...on].some(x => /^(nat|snat|rulemod)$/.test(x)) && !(!list.table && on.has('vpn')) && !(list.loose && on.size && !said.some(q => !q.ids.length && (q.x.match(/\d+\.\d+\.\d+\.\d+/g) || []).length > 1))) on.add('policy');
+  const tasks = INTENTS.map(i => i.id).filter(x => on.has(x)), has = id => tasks.includes(id); if (!tasks.length && said.some(q => !q.taught && !q.none && TROUBLE.test(sayPlain(q.x)))) tasks.push('trouble'); if (tasks.length > 1 && has('trouble')) tasks.splice(tasks.indexOf('trouble'), 1);
+  if (has('nat') && has('policy') && !list && !said.some(q => q.ids.includes('policy') && !q.ids.includes('nat') && new Set(q.x.match(/\d+\.\d+\.\d+\.\d+/g) || []).size > 1) && !/\b(outbound|internal|between)\b/i.test(t)) tasks.splice(tasks.indexOf('policy'), 1); // publishing already includes its rule
   if (has('vpn') && has('ip') && !/\b(change|replace|new) (the )?(wan |public )?(ip|isp|provider|circuit)/i.test(t)) tasks.splice(tasks.indexOf('ip'), 1);
-  if (has('vlan')) { set('vlan_id', first(/\bvlan(?:\s*(?:id|number|no\.?|:|#))*\s*(\d{1,4})\b/i)); set('vlan_name', first(/\b(?:vlan name|named|called)\s*[:=]?\s*["']?([\w-]{2,30})/i)); }
-  if (has('ip')) { const m = t.match(re(`from\\s+${NET}\\s+to\\s+${NET}`)); if (m) { set('old_ip', m[1]); set('new_ip', m[2]); } set('new_ip', first(re(`new (?:wan |public )?ip(?: address)?\\s*(?:is|:|=)?\\s*${NET}`))); set('old_ip', first(re(`(?:old|current|existing) (?:wan |public )?ip(?: address)?\\s*(?:is|:|=)?\\s*${NET}`))); set('new_gw', first(re(`(?:new )?gateway\\s*(?:is|:|=|to)?\\s*${IP}`))); }
-  if (has('vpn')) { set('peer_ip', first(re(`(?:peer|remote gateway|their public ip|remote public ip|remote ip|remote peer)(?: ip)?(?: address)?\\s*(?:is|:|=)?\\s*${IP}`))); set('local_net', first(re(`(?:local|our|source)\\s*(?:network|subnet|lan|side)?\\s*(?:is|:|=)?\\s*${NET}`))); set('remote_net', first(re(`(?:remote|their|destination)\\s*(?:network|subnet|lan|side)\\s*(?:is|:|=)?\\s*${NET}`))); }
-  if (has('bgp')) { set('peer_as', first(/\bAS(?:N)?\s*:?\s*(\d{2,10})\b/i)); set('peer_ip', first(re(`(?:peer|neighbou?r)(?: ip)?\\s*(?:is|:|=)?\\s*${IP}`))); }
-  if (has('route')) { set('dst_net', first(re(`(?:route|routes|network|destination)\\s*(?:to|for|:)?\\s*${NET}`))); set('next_hop', first(re(`(?:via|next[- ]hop|gateway)\\s*(?:is|:|=)?\\s*${IP}`))); }
-  if (has('policy')) { const m = t.match(re(`from\\s+${NET}[^\\n]{0,40}?\\bto\\s+${NET}`)); if (m) { set('src_net', m[1]); set('dst_net', m[2]); } set('src_net', first(re(`source\\s*(?:ip|network)?\\s*[:=]?\\s*${NET}`))); set('dst_net', first(re(`destination\\s*(?:ip|network)?\\s*[:=]?\\s*${NET}`))); }
-  if (has('policy') || has('nat')) { const s = t.match(/\b(tcp|udp)\s*(?:port)?s?\s*[\/: ]\s*(\d{1,5}(?:-\d{1,5})?)\b/i) || t.match(/\b(\d{2,5})\s*\/\s*(tcp|udp)\b/i), p = t.match(/\bports?\s*[:=]?\s*(\d{2,5})\b/i); if (s) set('service', /\d/.test(s[1]) ? `${s[2].toUpperCase()}/${s[1]}` : `${s[1].toUpperCase()}/${s[2]}`); else if (p) set('service', 'port ' + p[1]); }
-  if (has('nat')) { const all = [...new Set(t.match(/\b\d{1,3}(?:\.\d{1,3}){3}\b/g) || [])], pub = all.filter(x => !isPrivateIp(x)), prv = all.filter(isPrivateIp); if (pub.length === 1) set('public_ip', pub[0]); if (prv.length === 1) set('inside_ip', prv[0]); }
-  if (has('upgrade')) { const m = t.match(/\bfrom\s+(?:version\s+|v)?(\d+\.\d+[\w.-]*)\s+to\s+(?:version\s+|v)?(\d+\.\d+[\w.-]*)/i); if (m) { set('cur_ver', m[1]); set('new_ver', m[2]); } else set('new_ver', first(/\bto\s+(?:fortios\s+|pan-?os\s+|version\s+|v)?(\d+\.\d+[\w.-]*)/i)); }
-  if (has('size') || has('nic')) { set('vm', first(/\b(?:vm|virtual machine)\s*(?:name)?\s*[:=]?\s*["']?((?=[\w.-]*[\d-])[\w.-]{3,})/i)); set('vcpus', first(/\b(\d{1,2})\s*(?:x\s*)?(?:v?cpus?|cores?)\b/i)); const m = t.match(/\b(\d{1,3})\s*(?:gb|gib|g)\b(?:\s+(?:of\s+)?(?:ram|memory))?/i); if (m) set('memory', m[1] + 'G'); }
-  if (has('wifi')) set('ssid', first(/\bssid\s*(?:name)?\s*[:=]?\s*["']?([\w-]{2,32})/i));
-  if (has('url')) set('url', first(/\b((?:[a-z0-9-]+\.)+(?:com|net|org|io|eu|co|gov|edu)(?:\/\S*)?)/i));
-  if (has('qos')) set('limit', first(/\b(\d+\s*(?:mbps|gbps|mbit|gbit|mb\/s|m|g))\b/i));
-  set('interface', first(/(?<![\w-])(port\d{1,2}|wan\d?|internal\d?|ethernet\d+\/\d+(?:\.\d+)?|(?:ge|xe|et)-\d+\/\d+\/\d+|\d\/\d\/\d{1,2})\b/i));
+  // Each task reads its own part of the text: its sentences, and the lines under them. What comes before the first task counts for all.
+  const byTask = Object.create(null), part = Object.fromEntries(tasks.map(k => [k, []])); let cur = null, hold = null; const item = new Set([...links.matchAll(/^\s*\d{1,2}[.)]\s+(\S.{0,24})/gm)].map(m => m[1].trim().slice(0, 14)));
+  said.forEach(q => { const lab = cur && !item.has(q.x.slice(0, 14).trim()) && !(q.ids.length && !/^\W*(?:old|new|current|previous|existing)\b/i.test(q.x) && (q.x.match(/\d+\.\d+\.\d+\.\d+/g) || []).length > 1) && !/^\s*(?:task|item|step|point|request|change|part)\b|^[^:=\t]*\b(?:need|please|kindly|want|would|create|add|build|set|our|we|needed|required|change)\b|\b(?:vpn|rule|route|tunnel)\b[^:=]{0,12}[:=]/i.test(q.x) && /^\s*\p{L}[\p{L} .\/()-]{1,30}\s*[:=\t]\s*\S/u.test(q.x) && q.x.split(/\s+/).length < 11, own = q.ids.map(k => has(k) ? k : k === 'ip' && has('vpn') ? 'vpn' : k === 'policy' && has('nat') && (q.x.match(/\d+\.\d+\.\d+\.\d+/g) || []).length < 2 ? 'nat' : '').filter(Boolean); const point = item.has(q.x.slice(0, 14).trim()); if (point) hold = null; if (point && !own.length) { hold = []; cur = []; } if (hold && !own.length) { hold.push(q); return; } if (hold) { hold.forEach(z => { z.near = z.sure = new Set(own); own.forEach(k => part[k].push(z)); }); hold = null; } // a new point in the list belongs to the task it leads to
+    if (own.length && !lab) cur = own; const near = new Set(own.length ? [...own, ...(lab ? cur : [])] : cur || []); q.near = near; q.sure = own.length || lab ? near : new Set(); (near.size || cur ? near : tasks).forEach(k => part[k].push(q)); });
+  tasks.forEach(k => { const o = byTask[k] = {}, put = (n, x) => { x = String(x || '').trim(); if (x && !o[n]) o[n] = x.replace(/[.,;:]+$/, ''); }, mine = part[k], close = mine.filter(q => q.near?.has(k));
+    // First the task's own sentences. Only what is still open is looked for in the rest of the text.
+    if (k !== 'trouble') [mine.filter(q => q.sure?.has(k)), close].forEach(l => { const rows = l.map(q => q.x).join('\n'); if (l.length) sayValues(rows, l.map(q => ({ ...q, ids: [k] })), x => x === k, k !== 'policy' || !list ? null : list.table ? list : rulesIn(rows), put); });
+    sayValues(tasks.length > 1 ? mine.map(q => q.x).join('\n') : t.replace(/(\S) {2,}(?=\S)/g, '$1 '), k === 'trouble' ? said : mine.map(q => ({ ...q, ids: [k] })), x => x === k, k !== 'policy' ? null : !list || list.table || (tasks.length < 2 && !close.length) ? list : rulesIn(mine.map(q => q.x).join('\n')), put); for (const n in o) set(n, o[n]); });
+  set('interface', first(/(?<![\w-])(port\d{1,2}|wan\d|internal\d|(?<=\binterface )(?:wan|lan|internal|dmz)|ethernet\d+\/\d+(?:\.\d+)?|(?:ge|xe|et)-\d+\/\d+\/\d+|\d\/\d\/\d{1,2})\b/i));
   const link = (t.match(/https?:\/\/\S+/) || [''])[0].replace(/[)>\].,]+$/, '');
   if (!base.num && link) base.num = (decodeURIComponent(link).match(/\b(CHG|CTASK|SCTASK|RITM|REQ|INC|PRB|CS)\d{4,}\b/i) || [''])[0].toUpperCase();
   const body = t.replace(/https?:\/\/\S+/g, ''), flags = [...(base.dateNote ? [base.dateNote] : []), ...HARD.filter(([r]) => r.test(body)).map(x => x[1])];
+  const vl = [...new Set([...t.matchAll(/\bvlan(?:\s*(?:id|number|no\.?|:|#))*\s*(\d{1,4})\b/gi)].map(m => m[1]))]; if (has('vlan') && vl.length > 1) flags.push(`It names more than one VLAN: ${vl.join(', ')}. The plan is for the first one, so repeat it or use Bulk config.`);
+  const other = list ? null : lsIn(t); if (other) said.forEach(q => { if (other.rows.includes(lsFlat(q.x))) q.row = true; }); if (other) flags.push(`The text holds a list of ${other.n} ${LS_NAME[other.kind]}. Open it in Bulk config to make them all at once.`);
+  said.filter(q => q.not).forEach(q => flags.push(`The client says what must not happen: "${q.x.slice(0, 160)}"`));
   // Lines that look like a request but match nothing we know: say so instead of guessing.
-  const META = /^(number|short description|company|customer|account|client|planned|start|end|scheduled|location|site|configuration item|cmdb|ci|device|assign|state|priority|risk|type|category|requested|opened|impact|subcategory|channel|case|service|due|contact|link|customer ticket|sub-?\s?state)\b[^:\t]{0,20}(:|\t|$)|^(hello|hi|dear|thanks|thank you|kind regards|regards|best regards)\b/i;
-  const words = s => s.toLowerCase().match(/[a-z0-9]{3,}/g) || [], tw = new Set(words(base.title)), again = s => { const w = words(s); return tw.size > 1 && w.length <= tw.size * 2.5 && !/\b(please|need|want|would)\b/i.test(s) && [...tw].filter(x => w.includes(x)).length >= tw.size * .6; }; // the title, repeated
-  const unknown = body.replace(/^\s*description\s*:?/gim, '').split(/\n|(?<=[.!?])\s+/).map(s => s.trim()).filter(s => s.split(/\s+/).length >= 4 && !META.test(s) && !again(s) && (!tasks.length || /\b(please|need|want|would like|should|must|configure|set ?up|change|add|remove|enable|make|ensure|move|connect|request|create|install|wants|needs)\b/i.test(s)) && !INTENTS.some(i => i.re.test(s)) && !(has('policy') && RULE.test(s)));
-  return { ...base, text: t, house, link, tasks, vars: v, flags, unknown };
+  const words = s => s.toLowerCase().match(/[\p{L}\d]{3,}/gu) || [], tw = new Set(words(base.title)), again = s => { const w = words(s); return tw.size > 1 && w.length <= tw.size * 2.5 && !/\b(please|need|want|would)\b/i.test(s) && [...tw].filter(x => w.includes(x)).length >= tw.size * .6; }; // the title, repeated
+  const unknown = said.filter(q => !q.row && !q.ids.length && !q.taught && !q.not && !q.none && !(tasks.length && ABOUT.test(q.x) && q.x.split(/\s+/).length < 13) && !(q.x === base.title && tasks.length)).map(q => q.x).filter(s => s.split(/\s+/).length >= 3 && !/:$/.test(s) && !again(s) && !(list && /\d+\.\d+\.\d+\.\d+/.test(s)) && (!tasks.length || /\b(please|need|want|would like|should|must|configure|set ?up|change|add|remove|enable|make|ensure|move|connect|request|create|install|wants|needs|allow|open|can you|could you|disable|delete|replace|update)\b/i.test(sayPlain(s))));
+  return { ...base, text: t, house, link, tasks, vars: v, byTask, flags, unknown, said, rules: list ? list.n : 0, other };
+}
+// Why something is asked for, not what. And sentences about the task before them: "Please install it before the 18th."
+const ASKS = /\b(?:please|kindly|need\w*|want\w*|would like|must|should|can you|could you|has to|have to|required?|request\w*)\b/i, PAST = /^\W*(?:[\w-]+,? )?(?:we|i|they|it|our [\w-]+(?: [\w-]+)?|the (?:[\w-]+ ){1,3})\s*(?:have|has|had|'ve) (?:already |just |recently )?(?:been )?\w+(?:ed|lt|ht|ne|wn)\b/i;
+const WHY = /^\s*(?:(?:business )?(?:justification|reason|need|purpose|case)|background|duration|grund|begr\u00fcndung|zweck|motif|raison|motivo|\u043f\u0440\u0438\u0447\u0438\u043d\u0430)\s*[:\t]/i, ABOUT = /\b(?:do|install|perform|prepare|complete|finish|schedule|plan|implement|carry out|execute|apply|start|activate|update)\b.{0,20}\b(?:it|them|this|that|the (?:change|work|config\w*|activity|updates?|upgrade))\b|\b(?:call|ring|phone|contact|inform|tell|confirm)\w*\b.{0,12}\b(?:me|us)\b|\bconfirmation\b|\bname (?:should|must|will) be\b|\badd an? exception\b/i;
+const TROUBLE = /\b(intermittent\w*|dropp?(?:s|ing)?|unstable|not work\w*|does ?n[o']t work|stopped working|no longer work\w*|can ?not|can't|unable|not able|fail(?:s|ed|ing)?|issues?|problems?|down|outage|offline|slow\w*|unreachable|time ?outs?|timing out|disconnect\w*|packet loss|latency|errors?|not works)\b/i;
+const META = /^(request for change|environment|requested by|number|short description|company|customer|account|client|planned|start|end|scheduled|location|site|configuration item|cmdb|ci|device|assign|state|priority|risk|type|category|requested|opened|impact|subcategory|channel|case|service|due|contact|link|customer ticket|sub-?\s?state|from|sent|to|cc|date|urgency|phone|mobile|tel|e-?mail)\b[^:\t]{0,20}(:|\t|$)|^(hello|hi|dear|thanks|thank you|many thanks|kind regards|regards|best regards|good (morning|afternoon|day)|hallo|guten tag|bonjour|cordialement|hola|saludos|gracias|ciao|mit freundlichen|\u0437\u0434\u0440\u0430\u0432\u0435\u0439\u0442\u0435|\u043f\u043e\u0437\u0434\u0440\u0430\u0432\u0438)\b.{0,30}$/iu;
+// One request per sentence. Field names in front of the text are left out.
+const sentences = t => t.replace(/(\S) {2,}(?=\S)/g, '$1 ').replace(/ +$/gm, '').replace(/^\s*(short description|description|subject|request|details|betreff|objet|asunto|oggetto|\u043e\u0442\u043d\u043e\u0441\u043d\u043e)\s*[:\t][ \t]*/gim, '').replace(/([^\s.:!?;])[ \t]*\n(?=\p{Ll}[^\n:]{8})/gu, (m, a, i, all) => { const up = all.slice(all.lastIndexOf('\n', i) + 1, i + 1), down = all.slice(i + m.length, i + m.length + 40); return /\d+\.\d+\.\d+\.\d+/.test(up) || META.test(up) || /^\s*\p{L}[\p{L} .\/-]{1,30}:\s/u.test(up) || /^(?:please|kindly|can you|could you|would you|we (?:need|want|would)|i (?:need|want|would)|also|bitte|wir ben|merci|veuillez|por favor|per favore|\u043c\u043e\u043b\u044f)\b/i.test(down) ? m : a + ' '; }).replace(/^[ \t]*\d{1,2}[.)][ \t]+(?=\S)/gm, '').split(/\n|(?<=[.!?;])\s+/).map(s => s.replace(/^\s*(?:[-*\u2022>]|\d{1,2}[.)])\s+/, '').trim()).filter(s => s && (!META.test(s) || (/^\s*services?\s*[:\t]/i.test(s) && typeof rqSvc === 'function' && !rqSvc(s.replace(/^[^:\t]*[:\t]/, '')).why) || (!/[:\t]/.test(s) && sayIntents(s).ids.length) || /^[^:\t]*\b(is|are|was|has|have)\b[^:\t]*$/i.test(s)));
+// A form, a table or several lines of rules inside the ticket itself
+function rulesIn(t) {
+  if (typeof rqHeader !== 'function' || !/\d+\.\d+\.\d+\.\d+/.test(t)) return null; // In a paragraph, "We are 407 people here." is not part of the rule before it.
+  const own = l => /[|;\t]/.test(l) || !/\d+\.\d+\.\d+\.\d+/.test(l) ? l : l.split(/(?<=[\p{L}\d)]\.)\s+(?=\p{Lu})/u).filter(x => /\d+\.\d+\.\d+\.\d+|\b(?:tcp|udp|ports?|protocols?|services?|https?|ssh|rdp|allow|permit|deny|block)\b/i.test(x)).join(' ');
+  const rows = rqText(t.split('\n').map(own).join('\n')); if (!rows.length) return null; const h = rqHeader(rows); if (!h.rules) return null;
+  const c = 'name,source,destination,service,action,from,to,comment'.split(','), d = rqRows(rows, h, h.map, c, true).data.map(x => Object.fromEntries(c.map((k, i) => [k, x[i]]))).filter(x => !rqAddrs(x.source).why || !rqAddrs(x.destination).why); if (d.some(x => /[\p{L}\d)]\.\s+\p{Lu}/u.test(x.service || '') && (h.kind === 'text' || (!h.kind && !h.n)))) return null;return d.length ? { n: d.length, first: d[0], kind: h.kind, table: d.length > 1 && !/^(?:text|form)$/.test(h.kind || '') && h.n > 0, loose: h.kind === 'text' || (!h.kind && !h.n) } : null;
 }
 // "Please allow 10.1.1.0/24 to 10.2.2.5" is a firewall rule, also without the word
 const RULE = /\b(allow|permit|open|block|deny|access)\b[^\n]*\d{1,3}(?:\.\d{1,3}){3}/i;
@@ -55,10 +78,10 @@ const recipeFor = (intent, vendor) => { const id = intent.r[vendor] || intent.r.
 // Join several recipes into one plan. The backout runs in reverse order.
 function mergeRecipes(list) {
   if (!list.length) return null; if (list.length === 1) return list[0];
-  const out = { id: 'merged', n: list.map(r => r.n).join(' + '), v: list.find(r => r.v !== 'any')?.v || 'any', vars: [], pre: [], steps: [], test: [], back: [], impact: '' }, impacts = [], backs = [];
+  const names = []; const out = { id: 'merged', names, n: list.map(r => r.n).join(' + '), v: list.find(r => r.v !== 'any')?.v || 'any', vars: [], pre: [], steps: [], test: [], back: [], impact: '' }, impacts = [], backs = [];
   list.forEach(r => {
     const ren = {}; r.vars.forEach(k => { let n = k; if (!SHARED_VARS.has(k)) for (let i = 2; out.vars.includes(n); i++) n = `${k}_${i}`; ren[k] = n; if (!out.vars.includes(n)) out.vars.push(n); });
-    const sw = s => String(s || '').replace(TOKEN, (a, k, f) => ren[k] ? `{{${ren[k]}${f ? '|' + f : ''}}}` : a);
+    names.push(ren); const sw = s => String(s || '').replace(TOKEN, (a, k, f) => ren[k] ? `{{${ren[k]}${f ? '|' + f : ''}}}` : a);
     ['pre', 'steps', 'test'].forEach(k => r[k].forEach(s => { const x = s.map(sw); if (!out[k].some(o => o[0] === x[0] && (o[1] || '') === (x[1] || '')) || k === 'steps') out[k].push(x); }));
     backs.unshift(...r.back.length ? [r.back.map(s => s.map(sw))] : []); if (r.impact) impacts.push(sw(r.impact));
   });
@@ -66,8 +89,14 @@ function mergeRecipes(list) {
 }
 function reviewRequest(q, taskIds, vendor) {
   const its = INTENTS.filter(i => taskIds.includes(i.id)), found = its.map(i => [i, recipeFor(i, vendor)]);
-  return { recipes: [...new Set(found.map(f => f[1]).filter(Boolean))], noRecipe: found.filter(f => !f[1]).map(f => f[0].n),
-    missing: [...new Set(its.flatMap(i => i.need))].filter(k => !q.vars[k]), ask: [...new Set(its.flatMap(i => i.ask))], tips: [...new Set(its.flatMap(i => i.tips))] };
+  const recipes = [...new Set(found.map(f => f[1]).filter(Boolean))], names = (recipes.length > 1 && mergeRecipes(recipes).names) || [], ren = i => names[recipes.indexOf(recipeFor(i, vendor))] || {}, vars = {}, from = {};
+  // Every task fills its own fields. The same field of a second task gets a number, as in the joined plan.
+  const fields = new Set(names.flatMap(o => Object.values(o))), put = (i, own) => Object.entries((q.byTask || {})[i.id] || {}).forEach(([k, x]) => {
+    const r = ren(i)[k] || (recipes.length === 1 && recipeFor(i, vendor) ? k : ''); if (!r === own) return; let n = r || k; const taken = y => (vars[y] && vars[y] !== x) || (!r && fields.has(y)); if (taken(n)) { if (SHARED_VARS.has(k)) return; for (let j = 2; taken(n); j++) n = `${k}_${j}`; } vars[n] = x; (from[i.id] ||= {})[k] = n; });
+  its.forEach(i => put(i, true)); its.forEach(i => put(i, false)); // first what the plan asks for, then the rest
+  const known = new Set(Object.values(q.byTask || {}).flatMap(o => Object.keys(o))); Object.entries(q.vars).forEach(([k, x]) => { if (!known.has(k) && !vars[k]) vars[k] = x; });
+  return { vars, recipes, noRecipe: found.filter(f => !f[1]).map(f => f[0].n),
+    missing: [...new Set(its.flatMap(i => i.need.map(k => from[i.id]?.[k] || ren(i)[k] || k)))].filter(k => !vars[k]), ask: [...new Set(its.flatMap(i => i.ask))], tips: [...new Set(its.flatMap(i => i.tips))] };
 }
 
 /* ---------- Claude round trip ---------- */
@@ -128,7 +157,7 @@ function nextCell(prev, cur) {
   return p ? '' : s;
 }
 function extendRows(rows, n) { const out = rows.map(r => [...r]); for (let k = 0; k < n; k++) { const a = out.at(-2), b = out.at(-1); if (!b) break; out.push(b.map((c, i) => a ? nextCell(a[i], c) : /\d+\.\d+\.\d+\.\d+/.test(c) ? c : c.replace(/(\d+)(\D*)$/, (_, d, x) => (+d + 1) + x))); } return out; }
-const gridTable = g => ({ head: g.cols, rows: g.data.filter(r => r.some(c => String(c).trim())).map(r => { const o = Object.fromEntries(g.cols.map((c, i) => [c, r[i] ?? ''])); if (g.rules && r.no) o.no = r.no; return o; }) });
+const gridTable = g => ({ head: g.cols, rows: g.data.filter(r => r.some(c => String(c).trim())).map(r => { const o = Object.fromEntries(g.cols.map((c, i) => [c, r[i] ?? ''])); if (r.no) o.no = r.no; if (r.net) o.net = r.net; return o; }) });
 function exampleToTemplate(body, picks) { // picks: [{name, value}] longest first so parts are not replaced twice
   return [...picks].filter(p => p.value).sort((a, b) => b.value.length - a.value.length).reduce((s, p) => s.split(/(\{\{[^}]*\}\})/).map(x => x.startsWith('{{') ? x : x.replace(new RegExp(`(?<![\\w])${esc(p.value)}(?![\\w])`, 'g'), `{{${p.name}}}`)).join(''), body);
 }
