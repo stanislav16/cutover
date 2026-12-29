@@ -10,10 +10,12 @@ function addGui(text) {
   text.split('\n').forEach((l, n) => {
     if (!l.trim() || l.startsWith('//')) return;
     const m = l.match(/^(\w\w)([?~]?) (.+)$/), v = m && LIB_V[m[1]]; if (!v) throw Error(`gui.txt line ${n + 1}: cannot read this line`);
-    const [main, note = ''] = m[3].split(' || '), [path, f = '', k = ''] = main.split('|').map(x => x.trim());
-    GUI.push({ v, path, seg: path.split(' > '), f: f ? f.split(';').map(x => x.trim()).filter(Boolean).map(x => ({ t: x.replace(/\?$/, ''), u: x.endsWith('?') })) : [], k, note, u: m[2] === '?', uf: m[2] === '~' });
+    const [main, all = ''] = m[3].split(' || '), two = all.match(/(?:^| )(newer|older): (.+)$/), note = two ? all.slice(0, two.index) : all, [path, f = '', k = ''] = main.split('|').map(x => x.trim());
+    GUI.push({ v, path, seg: path.split(' > '), f: f ? f.split(';').map(x => x.trim()).filter(Boolean).map(x => ({ t: x.replace(/\?$/, ''), u: x.endsWith('?') })) : [], k, note, two: two && { k: two[1], t: two[2] }, u: m[2] === '?', uf: m[2] === '~' });
   });
 }
+// "Orchestrator: A. Newer versions: B" holds the path in two menus.
+const twoMenus = s => { const m = s.match(/^(?:Orchestrator: )?(.+?)\. Newer versions: (.+)$/); return m && [['Older menu', m[1]], ['Newer menu', m[2]]]; };
 // The step by step guides for VMs, so that the same search finds them.
 function addGuides(guides, list) { guides.forEach(g => list.push({ id: `vm-${g.h}-${g.id}`, t: g.t, k: `${g.k || ''} vm virtual machine`, cat: g.h === 'kvm' ? 'KVM' : 'ESXi', v: { [g.h]: { ...(g.gui ? { gui: g.gui } : {}), cli: g.s.filter(s => s[1]).map(s => ({ cmd: s[1], r: riskOf(s[1], s[2] || 'ro'), d: s[0] })) } } })); }
 function guiIndex(p) { return p.i ||= { S: p.seg.map(guiTok), F: p.f.map(x => guiTok(x.t)), K: guiTok(p.k) }; }

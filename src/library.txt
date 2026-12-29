@@ -144,7 +144,7 @@ ar show running-config | include {{search}} ;; show running-config interface {{i
 = lic
 ci show license summary ;; show license status ;; show license usage ;; [NX-OS] show license usage ;; [ASA] show activation-key
 sp show licenses
-sp> Orchestrator: Licensing > Licenses (under Overlays or Security, depending on the release)
+sp> Orchestrator: Configuration > Overlays & Security > Licensing > Licenses. Newer versions: SD-WAN > Overlays > Licenses
 ju show system license usage
 pa ~request license fetch ;; request support check
 = logs
@@ -187,7 +187,7 @@ ve> Orchestrator: Diagnostics > Remote Actions > Restart Service
 ## Interfaces and switching
 = intf
 ci show interfaces status ;; show ip interface brief ;; show interfaces {{interface}} ;; show interfaces description ;; show interfaces counters errors ;; ~clear counters {{interface}} ;; [NX-OS] show interface status err-disabled ;; [ASA] show interface ip brief ;; [ASA] show nameif
-sp> Orchestrator: SD-WAN > Networking > Interfaces
+sp> Orchestrator: Configuration > Networking > Interfaces. Newer versions: SD-WAN > Networking > Interfaces
 ve> Orchestrator: Remote Diagnostics > Interface Status. Settings: Configure > Edges > Device > Interfaces
 ju show interfaces {{interface}} media ;; monitor interface {{interface}} ;; monitor interface traffic ;; ~clear interfaces statistics {{interface}} ;; show interfaces diagnostics optics {{interface}}
 ar show interface {{interface}} extended ;; show interface {{interface}} extended non-zero
@@ -228,7 +228,7 @@ ju show vlans {{vlan_name}} detail ;; ~set vlans {{vlan_name}} vlan-id {{vlan_id
 ar show vlan {{vlan_id}} ;; show vlan summary ;; ~interface {{interface}}\n vlan trunk allowed {{vlan_id}} ;; [AOS-S] show vlans {{vlan_id}} ;; [AOS-S] ~vlan {{vlan_id}} untagged {{interface}}
 ar* On AOS-CX, "vlan trunk allowed" adds to the list. Check with "show vlan port".
 ve> Orchestrator: Configure > Edges > Device > VLAN
-sp> Orchestrator: SD-WAN > Networking > Interfaces or Deployment (VLAN on the LAN or WAN label)
+sp> Orchestrator: Configuration > Networking > Interfaces or Deployment (VLAN on the LAN or WAN label). Newer versions: SD-WAN > Networking > Interfaces or Deployment
 = svi | VLAN gateway interfaces | svi irb interface vlan gateway layer 3
 fo> Network > Interfaces (VLAN under its parent)
 ju show interfaces irb terse ;; show configuration interfaces irb
@@ -311,7 +311,7 @@ ju show route instance ;; show route instance {{vrf}} detail ;; show route table
 ju* The main table is inet.0. Each routing instance has its own <name>.inet.0.
 ci show vrf ;; show ip vrf interfaces ;; show vrf detail {{vrf}} ;; show ip route vrf {{vrf}} ;; show ip route vrf {{vrf}} {{dst_ip}} ;; show ip arp vrf {{vrf}} ;; show ip cef vrf {{vrf}} {{dst_ip}} ;; ping vrf {{vrf}} {{dst_ip}} ;; traceroute vrf {{vrf}} {{dst_ip}} ;; show running-config vrf {{vrf}} ;; [NX-OS] show vrf interface ;; [IOS-XR] show route vrf {{vrf}}
 ar show vrf ;; show vrf {{vrf}} ;; show ip route vrf {{vrf}} ;; show arp vrf {{vrf}} ;; show bgp vrf {{vrf}} ipv4 unicast summary ;; show ip ospf neighbors vrf {{vrf}} ;; ping {{dst_ip}} vrf {{vrf}} ;; traceroute {{dst_ip}} vrf {{vrf}}
-sp> Orchestrator: SD-WAN > Networking > Routing > Routing Segmentation (VRF)
+sp> Orchestrator: Configuration > Networking > Routing > Routing Segmentation (VRF). Newer versions: SD-WAN > Networking > Routing > Routing Segmentation
 ve> Orchestrator: Configure > Segments. Pick the segment at the top of the edge's Device tab
 ve [Gateway] /opt/vc/bin/debug.py --vrf
 = route
@@ -331,7 +331,7 @@ pa ~set network virtual-router {{vr}} routing-table ip static-route NEW destinat
 ju ~set routing-options static route {{dst_net}} next-hop {{next_hop}} ;; ~delete routing-options static route {{dst_net}} ;; ~set routing-instances {{vrf}} routing-options static route {{dst_net}} next-hop {{next_hop}}
 ci ~ip route {{net_ip}} {{net_mask}} {{next_hop}} ;; ~ip route vrf {{vrf}} {{net_ip}} {{net_mask}} {{next_hop}} ;; ~no ip route {{net_ip}} {{net_mask}} {{next_hop}} ;; [NX-OS] ~ip route {{dst_net}} {{next_hop}} ;; [ASA] ~route {{interface}} {{net_ip}} {{net_mask}} {{next_hop}}
 ar ~ip route {{dst_net}} {{next_hop}} ;; ~no ip route {{dst_net}} {{next_hop}} ;; ~ip route {{dst_net}} {{next_hop}} vrf {{vrf}}
-sp> Orchestrator: SD-WAN > Networking > Routing > Routes
+sp> Orchestrator: Configuration > Networking > Routing > Routes. Newer versions: SD-WAN > Networking > Routing > Routes
 ve> Orchestrator: Configure > Edges > Device > Static Route Settings
 = pbr | Policy-based routing | route map policy route source routing steer
 fo> Network > Policy Routes
@@ -341,11 +341,11 @@ pa show pbf rule all ;; show running pbf-policy ;; test pbf-policy-match from {{
 ju show configuration firewall family inet filter ;; show firewall ;; [SRX] show security advance-policy-based-routing statistics
 ci show route-map ;; show ip policy ;; show route-map {{policy_name}}
 ar show pbr ;; show pbr summary
-sp> Orchestrator: SD-WAN > Templates & Policies > Route Policies
+sp> Orchestrator: Configuration > Templates & Policies > Route Policies. Newer versions: SD-WAN > Templates & Policies > Route Policies
 ve> Orchestrator: Configure > Edges > Business Policy
 = bgp
 ci show ip bgp summary ;; show bgp ipv4 unicast summary ;; show ip bgp neighbors {{peer_ip}} ;; show ip bgp neighbors {{peer_ip}} advertised-routes ;; show ip bgp neighbors {{peer_ip}} routes ;; show ip bgp {{prefix}} ;; show ip bgp vpnv4 vrf {{vrf}} summary ;; [NX-OS] show bgp ipv4 unicast summary vrf {{vrf}} ;; [IOS-XR] show bgp summary ;; [ASA] show bgp summary
-sp> Orchestrator: SD-WAN > Networking > Routing > BGP
+sp> Orchestrator: Configuration > Networking > Routing > BGP. Newer versions: SD-WAN > Networking > Routing > BGP
 sp show bgp summary ;; show bgp neighbors
 ve> Orchestrator: Remote Diagnostics > Show BGP Summary, Show BGP Neighbor Details, Show BGP Table. Neighbour state: Monitor > Routing
 ve [Gateway] /opt/vc/bin/debug.py --bgp_view_summary ;; [Gateway] /opt/vc/bin/debug.py --bgp_view
@@ -376,7 +376,7 @@ ci show ip prefix-list ;; show route-map {{policy_name}} ;; show ip community-li
 ar show ip prefix-list ;; show route-map ;; show ip aspath-list
 = ospf
 ci show ip ospf neighbor ;; show ip ospf neighbor detail ;; show ip ospf interface brief ;; show ip ospf interface {{interface}} ;; show ip ospf database ;; show ip ospf ;; show ip route ospf ;; !clear ip ospf process ;; [ASA] show ospf neighbor
-sp> Orchestrator: SD-WAN > Networking > Routing > OSPF
+sp> Orchestrator: Configuration > Networking > Routing > OSPF. Newer versions: SD-WAN > Networking > Routing > OSPF
 ve> Orchestrator: Remote Diagnostics > Show OSPF Neighbors, Show OSPF Database, Show OSPF Route Table
 ju show ospf neighbor extensive ;; show ospf database ;; show ospf overview ;; show ospf interface {{interface}} detail ;; show route protocol ospf ;; !clear ospf neighbor {{peer_ip}}
 pa show routing protocol ospf interface ;; show routing protocol ospf lsdb ;; [Logical routers] show advanced-routing ospf neighbor
@@ -404,7 +404,7 @@ fo> Network > Interfaces > select > VRRP (CLI on some versions)
 ju show vrrp ;; show vrrp detail ;; show vrrp summary
 ci show standby brief ;; show standby ;; show vrrp brief ;; show glbp brief ;; [NX-OS] show hsrp brief
 ar show vrrp ;; show vrrp brief ;; show active-gateway
-sp> Orchestrator: SD-WAN > Networking > VRRP
+sp> Orchestrator: Configuration > Networking > VRRP. Newer versions: SD-WAN > Networking > VRRP
 sp show vrrp
 ve> Orchestrator: Configure > Edges > Device > VRRP Settings, or High Availability
 = bfd | BFD | fast failure detection
@@ -438,7 +438,7 @@ ar show ipv6 interface brief ;; show ipv6 route ;; show ipv6 neighbors ;; ping6 
 ci show ip arp ;; show ip arp {{dst_ip}} ;; show arp ;; ~clear ip arp {{dst_ip}} ;; [ASA] show arp
 ve> Orchestrator: Remote Diagnostics > ARP Table Dump
 ve diag ARP_DUMP --count 10
-sp> Orchestrator: SD-WAN > Networking > Routing > ARP
+sp> Orchestrator: Configuration > Networking > Routing > ARP. Newer versions: SD-WAN > Networking > Routing > ARP
 ju show arp interface {{interface}} ;; ~clear arp hostname {{dst_ip}}
 pa ~clear arp interface {{interface}} ;; ~test arp gratuitous ip {{src_ip}} interface {{interface}}
 fo diagnose ip arp list ;; ~execute clear system arp table
@@ -452,12 +452,12 @@ fo* Versions before 7.4 use "service" instead of "service4".
 pa> Panorama > SD-WAN > Monitoring
 pa show sdwan connection all ;; show sdwan path-monitor stats vif all ;; show sdwan rule vif sdwan.901 ;; show sdwan session distribution policy-name {{policy_name}}
 ci [SD-WAN edge] show sdwan control connections ;; [SD-WAN edge] show sdwan bfd sessions ;; [SD-WAN edge] show sdwan omp peers ;; [SD-WAN edge] show sdwan omp routes ;; [SD-WAN edge] show sdwan system status ;; [SD-WAN edge] show sdwan policy service-path vpn {{vrf_id}} interface {{interface}} source-ip {{src_ip}} dest-ip {{dst_ip}} protocol 6 all
-sp> Orchestrator: SD-WAN > Overlays > Business Intent Overlays. Health: Monitoring > Tunnel Health
+sp> Orchestrator: Configuration > Overlays & Security > Business Intent Overlays. Health: Monitoring > Tunnel Health. Newer versions: SD-WAN > Overlays > Business Intent Overlays
 sp show overlay ;; show tunnel ;; show interfaces tunnel {{tunnel}} summary
 ve> Orchestrator: Monitor > Edges > select the edge > Links, Paths and QoE
 = tunnels | SD-WAN overlay tunnels and paths | overlay path down loss latency jitter
 fo diagnose sys sdwan health-check ;; get vpn ipsec tunnel summary
-sp> Orchestrator: SD-WAN > Networking > Tunnels. Trends: Monitoring > Tunnel Health
+sp> Orchestrator: Configuration > Networking > Tunnels. Trends: Monitoring > Tunnel Health. Newer versions: SD-WAN > Networking > Tunnels
 sp show tunnel ;; show interfaces tunnel ;; show interfaces tunnel {{tunnel}} fastfail ;; show interfaces tunnel {{tunnel}} ipsec status
 sp* "show tunnel" and "show interfaces tunnel" give the same information.
 ve> Orchestrator: Monitor > Edges > Paths. Live state: Remote Diagnostics > List Paths
@@ -479,12 +479,12 @@ ve* Out of reach: open the local web page of the edge from the LAN. Check power,
 ci [SD-WAN edge] show sdwan control connections ;; [SD-WAN edge] show sdwan control connection-history ;; [SD-WAN edge] show sdwan control local-properties
 ar show aruba-central ;; [AOS-S] show aruba-central
 = activate | Activate or replace an SD-WAN device | rma zero touch new site activation key swap
-sp> Orchestrator: SD-WAN > Overlays > Discovery > Discovered Appliances. Replacement: Support > Technical Assistance > RMA
+sp> Orchestrator: Configuration > Overlays & Security > Discovery > Discovered Appliances. Replacement: Support > Technical Assistance > RMA. Newer versions: SD-WAN > Overlays > Discovery > Discovered Appliances
 ve> Orchestrator: Configure > Edges > select the edge > Overview > Request RMA Reactivation, then send the activation email
 ve* An edge keeps its configuration in Orchestrator, so the replacement gets it after activation.
 = overlaypol | SD-WAN business policy | application steering priority overlay template
 fo> Network > SD-WAN > SD-WAN Rules
-sp> Orchestrator: SD-WAN > Overlays > Business Intent Overlays
+sp> Orchestrator: Configuration > Overlays & Security > Business Intent Overlays. Newer versions: SD-WAN > Overlays > Business Intent Overlays
 ve> Orchestrator: Configure > Profiles or Edges > Business Policy
 ve* An edge override wins over the profile. Look for the override check box.
 ci [SD-WAN edge] show sdwan policy from-vsmart ;; [SD-WAN edge] show sdwan policy app-route-policy-filter
@@ -493,7 +493,7 @@ ci [SD-WAN edge] show sdwan policy from-vsmart ;; [SD-WAN edge] show sdwan polic
 = policy
 ci show access-lists ;; show ip access-lists {{acl}} ;; show ip interface {{interface}} | include access list ;; [ASA] show access-list {{acl}} ;; [ASA] show running-config access-group ;; [ASA] packet-tracer input {{interface}} tcp {{src_ip}} 12345 {{dst_ip}} {{dst_port}} detailed
 ci* On ASA, packet-tracer is the best tool: it shows NAT, ACL and routing in one go.
-sp> Orchestrator: Security > Appliance Security (firewall policies). Drops: Monitoring > Security
+sp> Orchestrator: Configuration > Overlays & Security > Security > Firewall Zone Security Policies. Drops: Monitoring > Security. Newer versions: Security > Appliance Security > Appliance Firewall Policies
 ve> Orchestrator: Configure > Edges > Firewall. Hits: Monitor > Firewall Logs
 ju [SRX] show security policies hit-count ;; [SRX] show security policies from-zone {{src_zone}} to-zone {{dst_zone}} ;; [EX/MX] show firewall filter {{policy_name}}
 pa show running security-policy ;; show rule-hit-count vsys vsys-name vsys1 rule-base security rules all
@@ -515,11 +515,11 @@ pa> Network > Zones
 pa show zone-protection ;; show interface logical
 ju [SRX] show security zones ;; [SRX] show security zones detail
 ci show zone security ;; show zone-pair security ;; [ASA] show nameif
-sp> Orchestrator: Security > Appliance Security > Firewall Zone Definition
+sp> Orchestrator: Configuration > Overlays & Security > Security > Firewall Zone Definition. Newer versions: Security > Appliance Security > Firewall Zone Definition
 = nat
 ci show ip nat translations ;; show ip nat statistics ;; show ip nat translations | include {{inside_ip}} ;; !clear ip nat translation * ;; [ASA] show nat detail ;; [ASA] show xlate ;; [ASA] show running-config nat
 ve> Orchestrator: Remote Diagnostics > NAT Table Dump. Port forwarding: Configure > Edges > Firewall > Port Forwarding & 1:1 NAT
-sp> Orchestrator: SD-WAN > Networking > Branch NAT
+sp> Orchestrator: Configuration > Networking > Branch NAT. Newer versions: SD-WAN > Networking > Branch NAT
 fo diagnose firewall ippool-all list ;; diagnose firewall ippool-all stats ;; get system session list | grep {{src_ip}} ;; diagnose firewall vip realserver list
 pa show running ippool ;; show running global-ippool ;; show session all filter nat both source {{src_ip}}
 ju [SRX] show security nat source pool all ;; [SRX] show security nat source summary ;; [SRX] show security flow session nat
@@ -564,7 +564,7 @@ pa> Monitor > Logs > Threat / URL Filtering
 pa test url {{url}} ;; test url-info-cloud {{url}} ;; show system setting url-database ;; show url-cloud status ;; ~request content upgrade check ;; request anti-virus upgrade info
 ju [SRX] show security utm web-filtering status ;; [SRX] show security utm web-filtering statistics ;; [SRX] show security idp status ;; [SRX] show services application-identification version
 ci [ASA] show service-policy ;; show utd engine standard status
-sp> Orchestrator: Security > Appliance Security > IDS/IPS
+sp> Orchestrator: Configuration > Overlays & Security > Security > IDS/IPS. Newer versions: Security > Appliance Security > IDS/IPS
 ve> Orchestrator: Configure > Security Services, and Monitor > Security Overview
 = signatures | Signature and content updates | dynamic update threat database version fortiguard
 fo diagnose autoupdate versions ;; diagnose autoupdate status ;; ~execute update-now
@@ -656,7 +656,7 @@ ar show interface tunnel {{tunnel}}
 ## High availability
 = ha
 ci [ASA] show failover ;; [ASA] show failover state ;; [ASA] show failover history ;; show redundancy ;; show redundancy states ;; [NX-OS] show system redundancy status
-sp> Orchestrator: EdgeHA pairs show in the appliance tree and SD-WAN > Networking > Deployment
+sp> Orchestrator: EdgeHA pairs show in the appliance tree and Configuration > Networking > Deployment. Newer versions: SD-WAN > Networking > Deployment
 ve> Orchestrator: Monitor > Edges (HA column), Configure > Edges > Device > High Availability
 ju [SRX] show chassis cluster interfaces ;; [SRX] show chassis cluster statistics ;; [SRX] show chassis cluster information ;; show system switchover
 pa show high-availability interface ha1 ;; show high-availability state-synchronization ;; show high-availability transitions ;; ~request high-availability sync-to-remote running-config
@@ -699,7 +699,7 @@ pa show dhcp server lease interface all ;; show dhcp server settings all ;; ~cle
 ju show dhcp server binding ;; show dhcp server statistics ;; show dhcp relay binding ;; show dhcp relay statistics ;; ~clear dhcp server binding {{dst_ip}} ;; show dhcp-security binding
 ci show ip dhcp binding ;; show ip dhcp pool ;; show ip dhcp conflict ;; show ip dhcp snooping binding ;; show ip helper-address ;; ~clear ip dhcp binding {{dst_ip}} ;; [ASA] show dhcpd binding
 ar show dhcp-server leases all-vrfs ;; show ip helper-address ;; show dhcp-relay ;; show dhcpv4-snooping binding
-sp> Orchestrator: SD-WAN > Networking > DHCP leases and DHCP server defaults
+sp> Orchestrator: Configuration > Networking > DHCP leases and DHCP server defaults. Newer versions: SD-WAN > Networking > DHCP leases and DHCP server defaults
 ve> Orchestrator: Configure > Edges > Device > VLAN > select > DHCP. Clients: Remote Diagnostics > List Clients
 = dns | DNS on the device | resolve name server lookup
 fo> Network > DNS
@@ -719,7 +719,7 @@ pa show qos interface {{interface}} counter ;; show qos interface {{interface}} 
 ju show class-of-service interface {{interface}} ;; show interfaces queue {{interface}} ;; show interfaces {{interface}} extensive | find "Queue counters" ;; show policer
 ci show policy-map interface {{interface}} ;; show policy-map ;; show class-map ;; show queueing interface {{interface}} ;; show mls qos interface {{interface}} statistics ;; [NX-OS] show queuing interface {{interface}} ;; [ASA] show service-policy police
 ar show qos trust ;; show qos queue-profile ;; show interface {{interface}} queues ;; show qos schedule-profile
-sp> Orchestrator: SD-WAN > Templates & Policies > Shaper
+sp> Orchestrator: Configuration > Templates & Policies > Shaper. Newer versions: SD-WAN > Templates & Policies > Shaper
 ve> Orchestrator: Configure > Edges > Business Policy (priority, rate limit). Use: Monitor > QoS or Priorities
 = toptalkers | Top talkers and bandwidth use | netflow who is using traffic usage heavy
 fo> Dashboard > FortiView Sources / Destinations / Applications

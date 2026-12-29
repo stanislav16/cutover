@@ -36,7 +36,7 @@ const COMMANDS = [
   palo:{gui:'Network > Interfaces', cli:[c('show interface all'),c('show interface {{interface}}')]},
   junos:{cli:[c('show interfaces terse'),c('show interfaces {{interface}} extensive'),c('show interfaces descriptions')]},
   aruba:{cli:[c('show interface brief'),c('show interface {{interface}}')]},
-  sp:{gui:'Orchestrator: SD-WAN > Networking > Interfaces', cli:[c('show interfaces')]}}},
+  sp:{gui:'Orchestrator: Configuration > Networking > Interfaces. Newer versions: SD-WAN > Networking > Interfaces', cli:[c('show interfaces')]}}},
  { id:'optic', t:'Transceiver and optical light levels', k:'sfp fibre fiber dbm optics module', v:{
   forti:{cli:[c('get system interface transceiver')]},
   junos:{cli:[c('show interfaces diagnostics optics {{interface}}'),c('show chassis hardware')]},
@@ -46,13 +46,13 @@ const COMMANDS = [
   palo:{gui:'Network > Virtual Routers > More Runtime Stats', cli:[c('show routing route'),c('test routing fib-lookup virtual-router {{vr}} ip {{dst_ip}}')], note:'Firewalls using logical routers have different commands (show advanced-routing ...).'},
   junos:{cli:[c('show route {{dst_ip}}'),c('show route summary')]},
   aruba:{cli:[c('show ip route'),c('show ip route {{dst_ip}}')]},
-  sp:{gui:'Orchestrator: SD-WAN > Networking > Routing > Routes'}}},
+  sp:{gui:'Orchestrator: Configuration > Networking > Routing > Routes. Newer versions: SD-WAN > Networking > Routing > Routes'}}},
  { id:'bgp', t:'BGP neighbours and routes', k:'peer session idle active established advertised received', v:{
   forti:{gui:'Dashboard > Network > Routing (BGP Neighbors view)', cli:[c('get router info bgp summary'),c('get router info bgp neighbors {{peer_ip}}'),c('get router info bgp neighbors {{peer_ip}} advertised-routes'),c('get router info bgp neighbors {{peer_ip}} routes')]},
   palo:{gui:'Network > Virtual Routers > More Runtime Stats > BGP', cli:[c('show routing protocol bgp summary'),c('show routing protocol bgp peer peer-name {{peer_name}}')]},
   junos:{cli:[c('show bgp summary'),c('show bgp neighbor {{peer_ip}}'),c('show route advertising-protocol bgp {{peer_ip}}'),c('show route receive-protocol bgp {{peer_ip}}')]},
   aruba:{cli:[c('show bgp ipv4 unicast summary'),c('show bgp ipv4 unicast neighbors {{peer_ip}}')]},
-  sp:{gui:'Orchestrator: SD-WAN > Networking > Routing > BGP'}}},
+  sp:{gui:'Orchestrator: Configuration > Networking > Routing > BGP. Newer versions: SD-WAN > Networking > Routing > BGP'}}},
  { id:'ospf', t:'OSPF neighbours', k:'adjacency full exstart dr bdr', v:{
   forti:{gui:'Dashboard > Network > Routing (OSPF Neighbors view)', cli:[c('get router info ospf neighbor'),c('get router info ospf interface')]},
   palo:{gui:'Network > Virtual Routers > More Runtime Stats > OSPF', cli:[c('show routing protocol ospf neighbor')]},
@@ -104,7 +104,7 @@ const COMMANDS = [
   forti:{gui:'Dashboard > Network > IPsec', cli:[c('get vpn ipsec tunnel summary'),c('diagnose vpn ike gateway list name {{tunnel}}'),c('diagnose vpn tunnel list name {{tunnel}}')]},
   palo:{gui:'Network > IPSec Tunnels (status columns)', cli:[c('show vpn ike-sa gateway {{gateway}}'),c('show vpn ipsec-sa tunnel {{tunnel}}'),c('show vpn flow')]},
   junos:{cli:[c('show security ike security-associations'),c('show security ipsec security-associations'),c('show security ipsec inactive-tunnels')], note:'SRX only.'},
-  sp:{gui:'Orchestrator: SD-WAN > Networking > Tunnels, and Monitoring > Tunnel Health'}}},
+  sp:{gui:'Orchestrator: Configuration > Networking > Tunnels, and Monitoring > Tunnel Health. Newer versions: SD-WAN > Networking > Tunnels'}}},
  { id:'vpnup', t:'Bring up or reset a VPN tunnel', k:'restart bounce flush clear initiate', v:{
   forti:{gui:'Dashboard > Network > IPsec > select tunnel > Bring Up / Bring Down', cli:[c('diagnose vpn ike gateway clear name {{tunnel}}','dis')], note:'Always include the name. Without it the command clears every tunnel.'},
   palo:{gui:'Network > IPSec Tunnels > Tunnel Info / IKE Info > Restart', cli:[c('test vpn ike-sa gateway {{gateway}}'),c('test vpn ipsec-sa tunnel {{tunnel}}'),c('clear vpn ike-sa gateway {{gateway}}','dis'),c('clear vpn ipsec-sa tunnel {{tunnel}}','dis')], note:'The test commands start the negotiation. The clear commands drop the tunnel.'},

@@ -124,3 +124,9 @@ t('the guides for VMs are found by the same search', () => {
   a.equal(new Set(X.COMMANDS.map(c => c.id)).size, X.COMMANDS.length);
   for (const [q, v, w] of [['virsh list', 'kvm', /Find a VM/], ['restart vm', 'kvm', /Restart a VM/], ['snapshot', 'kvm', /snapshot/i], ['add nic', 'kvm', /virtual NIC/], ['vm will not start', 'kvm', /will not start/], ['snapshot', 'esxi', /Snapshot/], ['console of a vm', '', /console/], ['restart bgp', 'forti', /BGP/i], ['dns for vpn users', 'palo', /DNS for remote/]]) a.match(top(q, v), w, q);
 });
+t.test('the older Silver Peak menu, as it is on screen', () => {
+  const S = 'Configuration > Overlays & Security > Security > ', sp = GUI.filter(p => p.v === 'sp');
+  for (const x of ['Firewall Zone Matrix', 'Firewall Zone Definition', 'Firewall Zone Security Policies', 'Firewall Protection Profiles', 'IPSec Key Rotation', 'Inbound Port Forwarding', 'Advanced Security Settings', 'IDS/IPS', 'Roles', 'Custom CA Certificate Trust Store', 'End Entity Certificates', 'Clients Table', 'Network Access Control (NAC)', 'Cipher Settings']) { const p = sp.find(p => p.path === S + x); a.ok(p, x); a.ok(!p.u, x); a.equal(p.two.k, 'newer', x); a.match(p.two.t, / > /); }
+  for (const [q, w] of [['policies', 'Firewall Zone Security Policies'], ['firewall policies', 'Firewall Zone Security Policies'], ['appliance firewall policies', 'Firewall Zone Security Policies'], ['global firewall policies', 'Firewall Zone Matrix'], ['port forwarding', 'Inbound Port Forwarding']]) a.equal(searchGui(q, ['sp']).hits[0].p.path, S + w, q);
+  for (const p of sp) { a.ok(p.two, p.path); a.equal(p.two.k, /^Configuration > /.test(p.path) ? 'newer' : 'older', p.path); a.doesNotMatch(p.note, /newer|older/); }
+});

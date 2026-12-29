@@ -1,6 +1,7 @@
 // Every page of the vendor GUIs: where it is and what is on it.
 // <vendor><mark> menu > page | field; field | extra search words || note
 // mark ? = path not confirmed, ~ = path confirmed but not the fields. A field that ends in ? is not confirmed.
+// Silver Peak has two menus. "newer: path" in the note is the page in the newer menu. "older: text" means that the path itself is the newer one.
 fo Dashboard > Status | System Information; Hostname; Serial Number; Firmware; Mode; System Time; Uptime; WAN IP; Licenses; Virtual Machine; FortiGate Cloud; Security Fabric; Administrators; CPU; Memory; Sessions; Add Widget
 fo Dashboard > Security | Top Threats; Compromised Hosts; Vulnerable Endpoints; Quarantine
 fo Dashboard > Network | Static & Dynamic Routing; Route Lookup; BGP Neighbors; BGP Paths; OSPF Neighbors; DHCP; Create DHCP Reservation; Revoke Lease; SD-WAN; IPsec; Bring Up; Bring Down; Reset Statistics; Locate on VPN Map; SSL-VPN; End Session; IP Pool Utilization; ARP; Interface Bandwidth | routing table dhcp leases monitor tunnel status vpn monitor
@@ -1443,255 +1444,255 @@ ar? [CX] System > DNS | Domain name; Server; VRF
 ar? [CX] System > Config Mgmt | Running config; Startup config; Checkpoints; Upload; Download; Rollback | backup restore save
 ar? [CX] System > Firmware Update | Primary; Secondary; Upload; Boot | upgrade software
 ar? [CX] Diagnostics | Ping; Traceroute; Show tech; Support files; Cable test
-sp Monitoring > Summary > SASE Dashboard
-sp~ Monitoring > Summary > SD-WAN Dashboard | Health Map; Appliance status; Alarms; Top applications; Topology
-sp~ Monitoring > Summary > Topology | Tunnels; Appliances; Overlay; Map; Status
-sp~ Monitoring > Summary > Health Map | Loss; Latency; Jitter; Alarms; Time range
-sp~ Monitoring > Summary > Alarms | Active; History; Acknowledge; Clear; Severity; Source; Export; Wait to Send Emails; Disable Alarms; Alarm Email Recipients | alert mail
-sp~ Monitoring > Summary > Route Next Hops | Next Hop; State; Interface
-sp Monitoring > Summary > Route Label Status
-sp Monitoring > Summary > Appliance Power Consumption
-sp~ Monitoring > Performance > Availability | Uptime; Site; Transport
-sp~ Monitoring > Performance > AppExpress | Summary; Trends
-sp~ Monitoring > Performance > IP SLA | Summary; Trends
-sp Monitoring > Performance > Internet Breakout
-sp~ Monitoring > Performance > Application Performance | Summary; Trends
-sp~ Monitoring > Reporting > Schedule & Run Reports | Email Recipients; Daily; Weekly; Monthly; Time range; Run Now; Appliances
-sp Monitoring > Reporting > View Reports
-sp Monitoring > Reporting > Scheduled & Historical Jobs
-sp Monitoring > Reporting > Metered Usage Reports
-sp Monitoring > Security Insights & Experience > Users - SSE
-sp Monitoring > Security Insights & Experience > Applications - SSE
-sp Monitoring > Security Insights & Experience > Trusted Sources - SSE
-sp Monitoring > Security Insights & Experience > Network Experience - SSE
-sp Monitoring > Security Insights & Experience > Security Logs
-sp~ Monitoring > Security Insights & Experience > Firewall Drops | Zone; Dropped flows | zone based firewall blocked traffic
-sp Monitoring > Security Insights & Experience > Protection Profile Top Talkers
-sp Monitoring > Security Insights & Experience > Protection Profile Trends
-sp Monitoring > Security Insights & Experience > Flow Baselines
-sp Monitoring > Security Insights & Experience > Flow Baseline Trends
-sp Monitoring > Security Insights & Experience > Internal IP Reputation
-sp Monitoring > Security Insights & Experience > Secure Web Services Top Talkers
-sp Monitoring > Bandwidth > Overlay Interface Transport
-sp~ Monitoring > Bandwidth > Interface Bandwidth | Summary; Trends; Pie charts
-sp~ Monitoring > Bandwidth > Application Bandwidth | Top applications; Inbound; Outbound; LAN; WAN
-sp~ Monitoring > Bandwidth > User Bandwidth | Summary; Trends; Pie charts
-sp~ Monitoring > Bandwidth > Top Talkers | Source; Destination; Bytes | who is using bandwidth
-sp Monitoring > Bandwidth > Top Domains
-sp Monitoring > Bandwidth > Top Countries
-sp Monitoring > Bandwidth > Top Ports
-sp Monitoring > Bandwidth > Traffic Behavior
-sp~ Monitoring > Bandwidth > Appliance Bandwidth | Summary; Trends; Pie charts
-sp Monitoring > Bandwidth > Appliance Packet Counts
-sp~ Monitoring > Bandwidth > Tunnel Bandwidth | Summary; Trends; Pie charts
-sp Monitoring > Bandwidth > Tunnel Packet Counts
-sp~ Monitoring > Bandwidth > Flows | Application; Domain; IP/Subnet; Port; Protocol; Segment; Zone; Overlay; Status: Active, Ended; Reset; Reclassify; Flow detail; Inbound Tunnel; Outbound Tunnel; Export | active sessions connection table reset flow
-sp Monitoring > Bandwidth > Appliance Flow Counts
-sp~ Monitoring > Bandwidth > Appliance Flow | Summary; Trends; Pie charts
-sp Monitoring > Bandwidth > Tunnel Flows
-sp~ Monitoring > Bandwidth > DSCP Bandwidth | Summary; Trends; Pie charts
-sp~ Monitoring > Bandwidth > Traffic Class Bandwidth | Summary; Trends; Pie charts
-sp~ Monitoring > Bandwidth > Shaper Bandwidth | Summary; Trends; Pie charts
-sp~ Monitoring > Bandwidth > WAN Optimization | Reduction; Boost
-sp~ Monitoring > Tunnel Health > Live View | Bandwidth; Loss; Latency; Jitter; MOS; Overlay; Underlay; Lock the scale
-sp~ Monitoring > Tunnel Health > Loss | Summary; Trends
-sp~ Monitoring > Tunnel Health > Jitter | Summary; Trends
-sp~ Monitoring > Tunnel Health > Latency | Summary; Trends
-sp~ Monitoring > Tunnel Health > Out of Order Packets | Summary; Trends
-sp Monitoring > Tunnel Health > MOS | voice quality
-sp~ Monitoring > Tunnel Health > Tunnels | Summary; Trends
-sp SD-WAN > Overlays > Business Intent Overlays | Overlay Configuration; Match; ACL; Associate ACL; Region; Topology: Mesh, Hub & Spoke, Regional Mesh, Regional Hub & Spoke; SD-WAN Traffic to Internal Subnets; Building SD-WAN Using These Interfaces; Primary; Secondary; Backup; Cross Connect; Show Secondary; Add Secondary if Primary Are; Add Backup if Above Are; Down; Not Meeting Service Levels; Service Level Objective (SLO); Loss; Latency; Jitter; Link Bonding Policy: High Availability, High Quality, High Throughput, High Efficiency, Custom; FEC Wait Time; Exclude Links; Link Selection; Waterfall; Balanced; Rank Links By; QoS, Security & Optimization; Traffic Class; FW Zone; Boost; LAN DSCP; WAN DSCP; Breakout Traffic to Internet & Cloud Services; Preferred Policy Order; Break Out Locally; Backhaul Via Overlay; Save and Apply Changes to Overlays | bio steering internet breakout
-sp~ SD-WAN > Overlays > Apply Overlays | Add; Remove; Apply | assign overlay to a site
-sp~ SD-WAN > Overlays > Interface Labels | WAN labels; LAN labels; Topology role; Hub & Spoke only; Active | mpls inet lte label
-sp~ SD-WAN > Overlays > Route Labels | IP SLA Condition; IP SLA rules
-sp~ SD-WAN > Overlays > Hubs | Add Hub; Region; Re-Advertise Routes
-sp~ SD-WAN > Overlays > Regions | New Region; Edit Regions; Assign appliances
-sp~ SD-WAN > Overlays > Deployment Profiles | Profile Name; LAN Interfaces; WAN Interfaces; Label; Segment; FW Zone; Role; Firewall Mode; NAT; DHCP Server; Shape Inbound Traffic; Shape Outbound Traffic; EdgeConnect Licensing; Boost | site template
-sp~ SD-WAN > Overlays > Deployment - EdgeHA | HA pair
-sp~ SD-WAN > Overlays > Internal Subnets | Consider non-default routes as internal subnets; Segment; IPv4; IPv6 | what counts as internet traffic
-sp SD-WAN > Overlays > Schedule IPSec Key Rotation
-sp SD-WAN > Overlays > Trust Store
-sp SD-WAN > Overlays > End Entity Certificates
-sp SD-WAN > Overlays > Cipher Settings
-sp SD-WAN > Overlays > SSL WAN Optimization Certificates
-sp SD-WAN > Overlays > SSL WAN Optimization CA Certificates
-sp~ SD-WAN > Overlays > Discovery > Discovered Appliances | Approve; Deny; Discover | new appliance zero touch
-sp~ SD-WAN > Overlays > Discovery > Preconfiguration | New; Clone; Apply; Auto Approve; YAML | zero touch rma new site
-sp~ SD-WAN > Overlays > Appliance Wizard | Hostname; Group; Admin Password; Site Name; Deployment Profile; Local Routes; Overlays; Templates | new site setup
-sp~ SD-WAN > Overlays > Licenses | EdgeConnect; Boost; Tier; Assign Licenses; Used; Expiration
-sp~ SD-WAN > Overlays > Cloud Portal | Account Name; Account Key; Registered
-sp SD-WAN > Networking > Deployment | Mode: Inline Router, Bridge, Server; Outbound Bandwidth; Inbound Bandwidth; WAN Labels; LAN Labels; Segment; License; EdgeHA; HA Interface; Interface; Label; FW Zone; Role; IP/Mask; Next Hop; Public IP; NAT; Firewall Mode: Allow All, Stateful, Stateful+SNAT, Harden; DHCP; DHCP Server; DHCP/BOOTP Relay; VLAN; Comment; Shape Inbound Traffic; Calc | wan ip address change isp gateway sub-interface vlan wan link bandwidth change
-sp~ SD-WAN > Networking > Interfaces | Admin; Status; Speed/Duplex; MTU; MAC Address; IP Address/Mask; DHCP; Segment; Zone; Label; Public IP | port up down
-sp~ SD-WAN > Networking > VRRP | Group ID; Interface; State; Admin; Virtual IP; Advertisement Timer; Priority; Preemption; Authentication String; IP Address Owner; Master IP; Uptime | gateway redundancy
-sp~ SD-WAN > Networking > DNS Proxy | Enable; Loopback Interface; LAN Interfaces; DNS Server Group; Server; Domains; Caching | dns for clients split dns
-sp~ SD-WAN > Networking > Branch NAT | NAT Rules; NAT Pools; Priority; LAN Interface; Segment; Direction: Inbound, Outbound; NAT Type: Source, Destination; Source; Destination; Translated Source; Translated Destination; Enabled; Comment | nat source destination
-sp~ SD-WAN > Networking > PPPoE | Username; Password; Ethernet Device; MTU; Status
-sp~ SD-WAN > Networking > Loopback Orchestration | IP Pool; Label; Zone; Management
-sp~ SD-WAN > Networking > Loopback Interfaces | Interface; IP/Mask; Admin; Label; Zone
-sp SD-WAN > Networking > USB LTE
-sp~ SD-WAN > Networking > Virtual Tunnel Interfaces (VTI) | Interface; IP/Mask; Passthrough Tunnel; Direction; Label; Zone; Segment | bgp over ipsec
-sp~ SD-WAN > Networking > DHCP Server Defaults | Subnet Mask; Default lease; Max lease; DNS Servers; NTP Servers; NetBIOS; DHCP Options; Failover
-sp~ SD-WAN > Networking > Link Aggregation | lag; Members; LACP | port channel bond
-sp SD-WAN > Networking > Bridge Groups
-sp SD-WAN > Networking > Cluster Profiles
-sp SD-WAN > Networking > Clusters
-sp SD-WAN > Networking > DHCP Manager
-sp~ SD-WAN > Networking > DHCP Leases | IP Address; MAC Address; Hostname; Lease end; State
-sp SD-WAN > Networking > DHCP Failover
-sp SD-WAN > Networking > DHCP Failover State
-sp SD-WAN > Networking > Routing > Routes | Segment; Subnet/Mask; Next Hop; Interface; Zone; State; Metric; Type; Label; Tag FROM LAN; Tag FROM WAN; Comment; Automatically advertise local LAN subnets; Automatically advertise local WAN subnets; Redistribute routes to SD-WAN Fabric; Filter by subnet; Add Route; Import; Export | static route add subnet sharing routing table
-sp SD-WAN > Networking > Routing > Regional Routing
-sp~ SD-WAN > Networking > Routing > Routing Segmentation (VRF) | Segment Name; Overlays & Breakout Policies; Firewall Zone Policies; Inter-Segment Routing & DNAT; Inter-Segment SNAT; Loopback Interface | vrf segment add
-sp~ SD-WAN > Networking > Routing > Management Services | Service; Interface; Source IP; Segment; NTP; Syslog; SNMP; RADIUS; Orchestrator | source interface management traffic
-sp SD-WAN > Networking > Routing > BGP ASN Global Pool
-sp SD-WAN > Networking > Routing > BGP | Enable BGP; Segment; Autonomous System Number; Router ID; Graceful Restart; AS Path Propagate; Redistribute OSPF routes to BGP; Log BGP Messages; Peers; Peer IP; Local Interface; Peer ASN; Type; Admin Status; Peer State; Soft Reset; Soft Reconfiguration; Next-Hop-Self; Inbound route map; Outbound route map; Override ASN; Local Preference; MED; AS Prepend Count; Input Metric; Keep Alive Timer; Hold Timer; MD5 Password; BFD; EVPN; Route Target | neighbor peer prepend
-sp~ SD-WAN > Networking > Routing > OSPF | Enable OSPF; Router ID; Segment; Redistribute routes to OSPF; Interfaces; Area ID; Cost; Priority; Admin Status; Hello Interval; Dead Interval; Authentication; BFD; Neighbors
-sp~ SD-WAN > Networking > Routing > BFD | Interface; Min Tx; Min Rx; Multiplier; Peer; State
-sp~ SD-WAN > Networking > Routing > Multicast | Enable; Interfaces; PIM; IGMP; Rendezvous Point; Neighbors; Routes
-sp~ SD-WAN > Networking > Routing > Admin Distance | Local; Subnet Shared - Static Routes; Subnet Shared - BGP Remote; Subnet Shared - OSPF Remote; EBGP; IBGP; OSPF | prefer route
-sp~ SD-WAN > Networking > Routing > Peer Priority | Peer Name; Peer Priority | prefer hub
-sp SD-WAN > Networking > Routing > Inter-Segment Routing and DNAT Exceptions
-sp SD-WAN > Networking > Routing > Inter-Segment SNAT Exceptions
-sp~ SD-WAN > Networking > Routing > Management Routes | Interface; Next hop; Metric; Source IP | mgmt0 gateway
-sp~ SD-WAN > Networking > Routing > VXLAN | VNI; VTEP; Segment
-sp~ SD-WAN > Networking > Routing > ARP | IP Address; MAC Address; Interface; State
-sp SD-WAN > Networking > Tunnels > Tunnels | Overlay; Underlay; Passthrough; HPE ANW Central; Admin Status; Status; MTU; Uptime; Mode: IPSec, IPSec UDP, GRE; Local IP; Remote IP; Max BW; Auto Max BW; Pre-shared Key; IKE; IPSec; Authentication algorithm; Encryption algorithm; Perfect forward secrecy group; Dead peer detection; Lifetime; IKE Identifier; Peer/Service; NAT; Live View; Historical Charts; Add Tunnel | manual ipsec third party vpn zscaler tunnel down
-sp SD-WAN > Networking > Tunnels > Tunnel Troubleshooting
-sp SD-WAN > Networking > Tunnels > Schedule Auto MTU Discovery
-sp~ SD-WAN > Networking > Tunnels > Tunnel Exception | Appliance; Interface Label; Peer | do not build tunnel
-sp~ SD-WAN > Templates & Policies > Policies > Route Policies | Map; Priority; Match Criteria; Set Actions; Overlay; Destination type; Fallback; Pass-through; Drop | steer traffic
-sp? SD-WAN > Templates & Policies > Policies > QoS Policies | Map; Priority; Match Criteria; Traffic Class; LAN QoS; WAN QoS; DSCP
-sp? SD-WAN > Templates & Policies > Policies > Schedule QoS Map Activation
-sp? SD-WAN > Templates & Policies > Policies > Optimization Policies | Network Memory; IP Header Compression; Payload Compression; TCP Acceleration; Protocol Acceleration
-sp~ SD-WAN > Templates & Policies > ACLs > Access Lists | ACL; Priority; Match Criteria; Permit; Deny | acl
-sp~ SD-WAN > Templates & Policies > ACLs > Address Groups | Group Name; Included IPs; Excluded IPs; Included Groups; Import; Export | ip object group
-sp? SD-WAN > Templates & Policies > ACLs > Service Groups | Group Name; Protocol; Included Ports; Excluded Ports | port object group
-sp~ SD-WAN > Templates & Policies > Shaping > Shaper | Traffic Class; Priority; Min Bandwidth; Excess Weighting; Max Bandwidth; Max Wait Time; Rate Limit; Inbound; Outbound | qos bandwidth limit
-sp~ SD-WAN > Templates & Policies > Applications & SaaS > Application Definitions | Domain Name; IP Protocol; Address Map; TCP Port; UDP Port; Meter Flow; Compound; Confidence | custom application
-sp? SD-WAN > Templates & Policies > Applications & SaaS > Application Groups | Group Name; Applications
-sp? SD-WAN > Templates & Policies > Applications & SaaS > AppExpress Groups
-sp? SD-WAN > Templates & Policies > Applications & SaaS > Apply AppExpress Groups
-sp? SD-WAN > Templates & Policies > TCAs > Threshold Crossing Alerts | Metric; Rising Threshold; Falling Threshold; Times to Trigger | alert
-sp~ SD-WAN > Templates & Policies > TCAs > IP SLA | Monitor: Ping, HTTP/HTTPS, Interface, VRRP Monitor; Address; Source Interface; Keep Alive Interval; Down Threshold; Up Threshold; Down Action; Up Action; Remove Auto Subnet; Increase VRRP Priority; Disable Tunnel | track failover
-sp? SD-WAN > Templates & Policies > Templates | Template Group; Active Templates; Available Templates; Add/Edit Template; Appliance IP Allow List; Auth/Radius/TACACS+; Banner Messages; DNS; Date/Time; HTTPS Certificate; Logging; Network Access Control (NAC); Flow Export; Password Settings; SNMP; System; User Management; Admin Distance; BFD; BGP; Multicast; OSPF; Peer Priority; Routes; Route Redistribution Maps; VRRP; VXLAN; SSL WAN Optimization CA Certificates; SSL WAN Optimization Certificates; Access Lists; DNS Proxy; Management Services; Optimization Policies; QoS Policies; Route Policies; Shaper; Threshold Crossing Alerts; Firewall Protection Profiles; Secure Web Services; Security Policies; CLI; Session Management | push settings to many appliances route map prefix
-sp~ SD-WAN > Templates & Policies > Apply Template Groups | Add; Remove; Apply
-sp SD-WAN > Cloud Services > HPE Networking SSE
-sp SD-WAN > Cloud Services > AWS Network Manager
-sp SD-WAN > Cloud Services > Azure Network Manager
-sp SD-WAN > Cloud Services > Microsoft Office 365
-sp~ SD-WAN > Cloud Services > Zscaler Internet Access | Subscription; Interface Labels; Tunnel Settings; IP SLA; ZEN Override; Gateway Options; Deployment | zscaler tunnel
-sp SD-WAN > Cloud Services > Netskope
-sp~ SD-WAN > Cloud Services > Service Orchestration | Remote Endpoints; Interface Labels; Tunnel Settings; IP SLA; BIO Breakout | third party ipsec
-sp SD-WAN > Cloud Services > Deploy Cloud Hubs in AWS
-sp SD-WAN > Cloud Services > Deploy Cloud Hubs in Azure
-sp SD-WAN > Cloud Services > Deploy Cloud Hubs in GCP
-sp~ Security > Appliance Security > Global Firewall Policies | From Zone; To Zone; Segment; Priority; Match Criteria; Allow; Deny; Inspect; Logging; Default Action | zone based firewall rule
-sp~ Security > Appliance Security > Firewall Zone Definition | Zone Name; Add Zone
-sp~ Security > Appliance Security > Appliance Firewall Policies | From Zone; To Zone; Segment; Rules
-sp~ Security > Appliance Security > Firewall Protection Profiles | DoS Thresholds; Rate Limit; Block Duration; Zones; Allow List; Block List | ddos
-sp~ Security > Appliance Security > Inbound Port Forwarding | Source IP/Subnet; Destination IP/Subnet; Translate; Destination Port/Range; Protocol; Translated IP; Translated Port/Range; Segment; Comment | dnat publish server
-sp~ Security > Appliance Security > IDS/IPS | Mode: Off, IDS, IPS; Signature; Severity; Action | intrusion
-sp Security > Appliance Security > Signature Profiles
-sp Security > Appliance Security > Roles
-sp Security > Appliance Security > Clients
-sp Security > Appliance Security > NAC
-sp Security > Appliance Security > Secure Web Services | url filter
-sp~ Security > SSE Policy | Rules; Identities; Locations; Source IPs; Time Ranges; Device Postures; RDP; SSH; Web App; Git; SSH Range; External Web; File Security; SSL Exclusions
-sp~ Security > SSE Applications | Private Applications; SaaS Applications; Internet Categories; Network Destinations; Application Tags
-sp~ Security > SSE Settings | Connectors; Certificates; Identity Providers; Provisioned Users; Internal IDP; Enrolled Agents; Log Streaming; Partner Integrations; Agent Settings; Workspace Settings; Customization
-sp~ Administration > General Settings > Users & Authentication > Appliance Users | User Name; Role; Enabled; Password | admin account password reset
-sp? Administration > General Settings > Users & Authentication > Auth/RADIUS/TACACS+ | Authentication Order; Authorization; Map Order; Default Role; RADIUS Servers; TACACS+ Servers; Server IP; Auth Port; Key; Retries; Timeout
-sp Administration > General Settings > Users & Authentication > Appliance IP Allow List | management access
-sp? Administration > General Settings > Users & Authentication > Appliance Password Settings
-sp? Administration > General Settings > Setup > Date/Time | Time Zone; NTP Time Synchronization; Server IP; Version; Manual | ntp clock
-sp~ Administration > General Settings > Setup > DNS | Primary DNS IP address; Secondary DNS; Domain Names | dns of the appliance
-sp~ Administration > General Settings > Setup > SNMP | Enable SNMP; Enable SNMP Traps; Read-Only Community; Default Trap Community; SNMP v3; User; Trap Receivers; Access Lists
-sp? Administration > General Settings > Setup > Flow Export | NetFlow; IPFIX; Active Flow Timeout; Collector IP address; Collector Port; Traffic Type
-sp~ Administration > General Settings > Setup > Logging | Minimum severity level; Start new file when log reaches; Keep at most; Remote Log Receivers; Facility | syslog server
-sp~ Administration > General Settings > Setup > Banners | Login Message; Message of the Day
-sp? Administration > General Settings > Setup > HTTPS Certificate
-sp? Administration > General Settings > Setup > Orchestrator Reachability
-sp? Administration > General Settings > Setup > Custom Appliance Tags
-sp? Administration > General Settings > Setup > Advanced Security Settings
-sp~ Administration > Software > Upgrade > System Information | Hostname; Model; Serial Number; Uptime; System ID; Site Name; Location; Contact; Bridge Loop Test; Excess Flow Policy | rename appliance hostname
-sp? Administration > Software > Upgrade > Software Versions | Active; Partition; Next boot
-sp~ Administration > Software > Upgrade > Upgrade Appliances | Target Release Image; Install Options: Install and reboot, Install and set next boot partition, Install only; Schedule | firmware
-sp~ Administration > Software > Backup & Restore > Backup Now | Comment; Backup
-sp? Administration > Software > Backup & Restore > Configuration History | Compare; Download; Restore; Delete
-sp? Administration > Software > Backup & Restore > Appliance Restore and Reboot
-sp? Administration > Software > Remove Appliance from Orchestrator
-sp? Administration > Software > Remove Appliance from Orchestrator and Account
-sp Administration > Tools > Synchronize Appliance Configuration
-sp~ Administration > Tools > Broadcast CLI | Commands; Appliances; Output | run command on many appliances
-sp~ Administration > Tools > Link Integrity Test | Source; Destination; Bandwidth; Duration; DSCP; iperf; tcpperf | speed test
-sp Administration > Tools > Disk Management
-sp Administration > Tools > Erase Network Memory
-sp Administration > Tools > Reboot > Appliance Reboot / Shutdown | restart
-sp? Administration > Tools > Reboot > Schedule Appliance Reboot
-sp Administration > Tools > Reachability
-sp Administration > Tools > Active Sessions
-sp~ Orchestrator > Orchestrator Server > Server Management > Server Information | CPU; Memory; Disk; Version
-sp Orchestrator > Orchestrator Server > Server Management > Reboot Orchestrator
-sp? Orchestrator > Orchestrator Server > Server Management > Orchestrator High Availability
-sp~ Orchestrator > Orchestrator Server > Users & Administration > Role Based Access Control | Roles; Appliance Access Groups; Assign | read only user rights
-sp~ Orchestrator > Orchestrator Server > Users & Authentication > Authentication | Local; RADIUS; TACACS+; OAuth; SAML; JWT | sso login
-sp? Orchestrator > Orchestrator Server > Users & Authentication > API Keys
-sp? Orchestrator > Orchestrator Server > Users & Authentication > Orchestrator Users | Username; Email; Phone; Status; Role; Two Factor; Reset password | user account
-sp? Orchestrator > Orchestrator Server > Users & Authentication > Change Password
-sp? Orchestrator > Orchestrator Server > Cloud Portal
-sp? Orchestrator > Orchestrator Server > Air-Gap
-sp~ Orchestrator > Orchestrator Server > Tools > Audit Logs | User; Action; Status; Date; Appliance | who changed
-sp~ Orchestrator > Orchestrator Server > Tools > Orchestration Settings | Apply Overlays; Apply Templates; Reset All Flows; IPSec UDP | automatic orchestration
-sp~ Orchestrator > Orchestrator Server > Tools > Maintenance Mode | Pause Orchestration; Suppress Alarms; Appliances | mute alarms during a change
-sp~ Orchestrator > Orchestrator Server > Tools > Tunnel Settings | MPLS; Internet; LTE; General; Mode; IKE; IPSec; MTU; Tunnel Health; Retry Count; DSCP; FEC; IPSec UDP
-sp? Orchestrator > Orchestrator Server > Tools > Orchestrator Blueprint Export
-sp? Orchestrator > Orchestrator Server > Tools > Brand Customization
-sp? Orchestrator > Software & Setup > Upgrade > Upgrade Orchestrator
-sp? Orchestrator > Software & Setup > Upgrade > Check for Orchestrator and Appliance Updates
-sp? Orchestrator > Software & Setup > Backup > Back Up on Demand
-sp~ Orchestrator > Software & Setup > Backup > Schedule Backup | Protocol; Hostname; Username; Directory; Max Backups; Schedule
-sp? Orchestrator > Software & Setup > Backup > Schedule Stats Collector Backup
-sp~ Orchestrator > Software & Setup > Setup > SMTP Server Settings | Server; Port; Sender; Username; Test email | mail server
-sp? Orchestrator > Software & Setup > Setup > Proxy Configuration
-sp? Orchestrator > Software & Setup > Setup > Orchestrator HTTPS Certificate
-sp? Orchestrator > Software & Setup > Setup > Timezone for Scheduled Jobs
-sp? Orchestrator > Software & Setup > Setup > Orchestrator Advanced Properties
-sp Orchestrator > Software & Setup > Setup > IP Allow List | orchestrator access restrict
-sp? Orchestrator > Software & Setup > Setup > Orchestrator Setup
-sp? Orchestrator > Software & Setup > Setup > Availability Time Settings
-sp? Orchestrator > Software & Setup > Setup > Statistics Retention
-sp? Orchestrator > Software & Setup > Setup > Stats Collector Configuration
-sp? Orchestrator > Software & Setup > Setup > Notification Banner
-sp? Orchestrator > Software & Setup > Setup > Change Stats Collector Log Level
-sp Orchestrator > HPE Integration Services > HPE ANW Central Site Mapping
-sp Orchestrator > HPE Integration Services > ClearPass Policy Manager
-sp Orchestrator > HPE Integration Services > Mist
-sp Orchestrator > HPE Integration Services > HPE Networking Central
-sp~ Support > Technical Assistance > Tech Support - Appliances | Log; Show Tech; System Dump; Snapshot; tcpdump; Download; Upload to Support | tac files
-sp Support > Technical Assistance > Tech Support - Orchestrator
-sp Support > Technical Assistance > HPE Networking Support Portal Login
-sp Support > Technical Assistance > Monitor Transfer Progress
-sp~ Support > Technical Assistance > Packet Capture | Interface; Max Packets; IP/Subnet; Port; Protocol; Start; Stop; Appliances | tcpdump pcap
-sp Support > Technical Assistance > Upload Local Files
-sp Support > Technical Assistance > Create Case
-sp Support > Technical Assistance > Partition Management
-sp~ Support > Technical Assistance > Orchestrator Remote Log Receivers | Type: HTTP, HTTPS, KAFKA, SYSLOG; Log Type | syslog
-sp Support > Technical Assistance > Remote Log Messages
-sp~ Support > Technical Assistance > RMA Wizard | Appliance to replace; Discovered appliance; Backup | replace hardware
-sp Support > Technical Assistance > Routing Peer Table
-sp Support > User Documentation > Alarm Descriptions
-sp Support > User Documentation > Built-in Policies
-sp Support > Reporting > Dropped Packet Trends
-sp Support > Reporting > Appliance Memory Trends
-sp Support > Reporting > System Performance
-sp Support > Reporting > System PoE State
-sp Support > Reporting > Appliance CPU Usage
-sp Support > Reporting > Appliance Hardware Debug
-sp Support > Reporting > Orchestrator Debug
-sp Support > Reporting > IPSec UDP Status
-sp Support > Reporting > Unverified Emails
-sp Support > Reporting > Orchestrator Debug Log Level
-sp Support > Reporting > Live Tail Logger
+sp Monitoring > Summary > SASE Dashboard || older: not checked yet
+sp~ Monitoring > Summary > SD-WAN Dashboard | Health Map; Appliance status; Alarms; Top applications; Topology || older: not checked yet
+sp~ Monitoring > Summary > Topology | Tunnels; Appliances; Overlay; Map; Status || older: not checked yet
+sp~ Monitoring > Summary > Health Map | Loss; Latency; Jitter; Alarms; Time range || older: not checked yet
+sp~ Monitoring > Summary > Alarms | Active; History; Acknowledge; Clear; Severity; Source; Export; Wait to Send Emails; Disable Alarms; Alarm Email Recipients | alert mail || older: not checked yet
+sp~ Monitoring > Summary > Route Next Hops | Next Hop; State; Interface || older: not checked yet
+sp Monitoring > Summary > Route Label Status || older: not checked yet
+sp Monitoring > Summary > Appliance Power Consumption || older: not checked yet
+sp~ Monitoring > Performance > Availability | Uptime; Site; Transport || older: not checked yet
+sp~ Monitoring > Performance > AppExpress | Summary; Trends || older: not checked yet
+sp~ Monitoring > Performance > IP SLA | Summary; Trends || older: not checked yet
+sp Monitoring > Performance > Internet Breakout || older: not checked yet
+sp~ Monitoring > Performance > Application Performance | Summary; Trends || older: not checked yet
+sp~ Monitoring > Reporting > Schedule & Run Reports | Email Recipients; Daily; Weekly; Monthly; Time range; Run Now; Appliances || older: not checked yet
+sp Monitoring > Reporting > View Reports || older: not checked yet
+sp Monitoring > Reporting > Scheduled & Historical Jobs || older: not checked yet
+sp Monitoring > Reporting > Metered Usage Reports || older: not checked yet
+sp Monitoring > Security Insights & Experience > Users - SSE || older: not checked yet
+sp Monitoring > Security Insights & Experience > Applications - SSE || older: not checked yet
+sp Monitoring > Security Insights & Experience > Trusted Sources - SSE || older: not checked yet
+sp Monitoring > Security Insights & Experience > Network Experience - SSE || older: not checked yet
+sp Monitoring > Security Insights & Experience > Security Logs || older: not checked yet
+sp~ Monitoring > Security Insights & Experience > Firewall Drops | Zone; Dropped flows | zone based firewall blocked traffic || older: not checked yet
+sp Monitoring > Security Insights & Experience > Protection Profile Top Talkers || older: not checked yet
+sp Monitoring > Security Insights & Experience > Protection Profile Trends || older: not checked yet
+sp Monitoring > Security Insights & Experience > Flow Baselines || older: not checked yet
+sp Monitoring > Security Insights & Experience > Flow Baseline Trends || older: not checked yet
+sp Monitoring > Security Insights & Experience > Internal IP Reputation || older: not checked yet
+sp Monitoring > Security Insights & Experience > Secure Web Services Top Talkers || older: not checked yet
+sp Monitoring > Bandwidth > Overlay Interface Transport || older: not checked yet
+sp~ Monitoring > Bandwidth > Interface Bandwidth | Summary; Trends; Pie charts || older: not checked yet
+sp~ Monitoring > Bandwidth > Application Bandwidth | Top applications; Inbound; Outbound; LAN; WAN || older: not checked yet
+sp~ Monitoring > Bandwidth > User Bandwidth | Summary; Trends; Pie charts || older: not checked yet
+sp~ Monitoring > Bandwidth > Top Talkers | Source; Destination; Bytes | who is using bandwidth || older: not checked yet
+sp Monitoring > Bandwidth > Top Domains || older: not checked yet
+sp Monitoring > Bandwidth > Top Countries || older: not checked yet
+sp Monitoring > Bandwidth > Top Ports || older: not checked yet
+sp Monitoring > Bandwidth > Traffic Behavior || older: not checked yet
+sp~ Monitoring > Bandwidth > Appliance Bandwidth | Summary; Trends; Pie charts || older: not checked yet
+sp Monitoring > Bandwidth > Appliance Packet Counts || older: not checked yet
+sp~ Monitoring > Bandwidth > Tunnel Bandwidth | Summary; Trends; Pie charts || older: not checked yet
+sp Monitoring > Bandwidth > Tunnel Packet Counts || older: not checked yet
+sp~ Monitoring > Bandwidth > Flows | Application; Domain; IP/Subnet; Port; Protocol; Segment; Zone; Overlay; Status: Active, Ended; Reset; Reclassify; Flow detail; Inbound Tunnel; Outbound Tunnel; Export | active sessions connection table reset flow || older: not checked yet
+sp Monitoring > Bandwidth > Appliance Flow Counts || older: not checked yet
+sp~ Monitoring > Bandwidth > Appliance Flow | Summary; Trends; Pie charts || older: not checked yet
+sp Monitoring > Bandwidth > Tunnel Flows || older: not checked yet
+sp~ Monitoring > Bandwidth > DSCP Bandwidth | Summary; Trends; Pie charts || older: not checked yet
+sp~ Monitoring > Bandwidth > Traffic Class Bandwidth | Summary; Trends; Pie charts || older: not checked yet
+sp~ Monitoring > Bandwidth > Shaper Bandwidth | Summary; Trends; Pie charts || older: not checked yet
+sp~ Monitoring > Bandwidth > WAN Optimization | Reduction; Boost || older: not checked yet
+sp~ Monitoring > Tunnel Health > Live View | Bandwidth; Loss; Latency; Jitter; MOS; Overlay; Underlay; Lock the scale || older: not checked yet
+sp~ Monitoring > Tunnel Health > Loss | Summary; Trends || older: not checked yet
+sp~ Monitoring > Tunnel Health > Jitter | Summary; Trends || older: not checked yet
+sp~ Monitoring > Tunnel Health > Latency | Summary; Trends || older: not checked yet
+sp~ Monitoring > Tunnel Health > Out of Order Packets | Summary; Trends || older: not checked yet
+sp Monitoring > Tunnel Health > MOS | voice quality || older: not checked yet
+sp~ Monitoring > Tunnel Health > Tunnels | Summary; Trends || older: not checked yet
+sp Configuration > Overlays & Security > Business Intent Overlays | Overlay Configuration; Match; ACL; Associate ACL; Region; Topology: Mesh, Hub & Spoke, Regional Mesh, Regional Hub & Spoke; SD-WAN Traffic to Internal Subnets; Building SD-WAN Using These Interfaces; Primary; Secondary; Backup; Cross Connect; Show Secondary; Add Secondary if Primary Are; Add Backup if Above Are; Down; Not Meeting Service Levels; Service Level Objective (SLO); Loss; Latency; Jitter; Link Bonding Policy: High Availability, High Quality, High Throughput, High Efficiency, Custom; FEC Wait Time; Exclude Links; Link Selection; Waterfall; Balanced; Rank Links By; QoS, Security & Optimization; Traffic Class; FW Zone; Boost; LAN DSCP; WAN DSCP; Breakout Traffic to Internet & Cloud Services; Preferred Policy Order; Break Out Locally; Backhaul Via Overlay; Save and Apply Changes to Overlays | bio steering internet breakout || newer: SD-WAN > Overlays > Business Intent Overlays
+sp~ Configuration > Overlays & Security > Apply Overlays | Add; Remove; Apply | assign overlay to a site || newer: SD-WAN > Overlays > Apply Overlays
+sp~ Configuration > Overlays & Security > Interface Labels | WAN labels; LAN labels; Topology role; Hub & Spoke only; Active | mpls inet lte label || newer: SD-WAN > Overlays > Interface Labels
+sp? Configuration > Overlays & Security > Route Labels | IP SLA Condition; IP SLA rules || newer: SD-WAN > Overlays > Route Labels
+sp~ Configuration > Overlays & Security > Hubs | Add Hub; Region; Re-Advertise Routes || newer: SD-WAN > Overlays > Hubs
+sp? Configuration > Overlays & Security > Regions | New Region; Edit Regions; Assign appliances || newer: SD-WAN > Overlays > Regions
+sp~ Configuration > Overlays & Security > Deployment Profiles | Profile Name; LAN Interfaces; WAN Interfaces; Label; Segment; FW Zone; Role; Firewall Mode; NAT; DHCP Server; Shape Inbound Traffic; Shape Outbound Traffic; EdgeConnect Licensing; Boost | site template || newer: SD-WAN > Overlays > Deployment Profiles
+sp? Configuration > Overlays & Security > Deployment - EdgeHA | HA pair || newer: SD-WAN > Overlays > Deployment - EdgeHA
+sp? Configuration > Overlays & Security > Internal Subnets | Consider non-default routes as internal subnets; Segment; IPv4; IPv6 | what counts as internet traffic || newer: SD-WAN > Overlays > Internal Subnets
+sp Configuration > Overlays & Security > Security > IPSec Key Rotation || newer: SD-WAN > Overlays > Schedule IPSec Key Rotation
+sp Configuration > Overlays & Security > Security > Custom CA Certificate Trust Store || newer: SD-WAN > Overlays > Trust Store
+sp Configuration > Overlays & Security > Security > End Entity Certificates || newer: SD-WAN > Overlays > End Entity Certificates
+sp Configuration > Overlays & Security > Security > Cipher Settings || newer: SD-WAN > Overlays > Cipher Settings
+sp SD-WAN > Overlays > SSL WAN Optimization Certificates || older: in another place, not known yet
+sp SD-WAN > Overlays > SSL WAN Optimization CA Certificates || older: in another place, not known yet
+sp? Configuration > Overlays & Security > Discovery > Discovered Appliances | Approve; Deny; Discover | new appliance zero touch || newer: SD-WAN > Overlays > Discovery > Discovered Appliances
+sp? Configuration > Overlays & Security > Discovery > Preconfiguration | New; Clone; Apply; Auto Approve; YAML | zero touch rma new site || newer: SD-WAN > Overlays > Discovery > Preconfiguration
+sp~ SD-WAN > Overlays > Appliance Wizard | Hostname; Group; Admin Password; Site Name; Deployment Profile; Local Routes; Overlays; Templates | new site setup || older: in another place, not known yet
+sp~ Configuration > Overlays & Security > Licensing > Licenses | EdgeConnect; Boost; Tier; Assign Licenses; Used; Expiration || newer: SD-WAN > Overlays > Licenses
+sp~ SD-WAN > Overlays > Cloud Portal | Account Name; Account Key; Registered || older: in another place, not known yet
+sp Configuration > Networking > Deployment | Mode: Inline Router, Bridge, Server; Outbound Bandwidth; Inbound Bandwidth; WAN Labels; LAN Labels; Segment; License; EdgeHA; HA Interface; Interface; Label; FW Zone; Role; IP/Mask; Next Hop; Public IP; NAT; Firewall Mode: Allow All, Stateful, Stateful+SNAT, Harden; DHCP; DHCP Server; DHCP/BOOTP Relay; VLAN; Comment; Shape Inbound Traffic; Calc | wan ip address change isp gateway sub-interface vlan wan link bandwidth change || newer: SD-WAN > Networking > Deployment
+sp~ Configuration > Networking > Interfaces | Admin; Status; Speed/Duplex; MTU; MAC Address; IP Address/Mask; DHCP; Segment; Zone; Label; Public IP | port up down || newer: SD-WAN > Networking > Interfaces
+sp~ Configuration > Networking > VRRP | Group ID; Interface; State; Admin; Virtual IP; Advertisement Timer; Priority; Preemption; Authentication String; IP Address Owner; Master IP; Uptime | gateway redundancy || newer: SD-WAN > Networking > VRRP
+sp? Configuration > Networking > DNS Proxy | Enable; Loopback Interface; LAN Interfaces; DNS Server Group; Server; Domains; Caching | dns for clients split dns || newer: SD-WAN > Networking > DNS Proxy
+sp? Configuration > Networking > Branch NAT | NAT Rules; NAT Pools; Priority; LAN Interface; Segment; Direction: Inbound, Outbound; NAT Type: Source, Destination; Source; Destination; Translated Source; Translated Destination; Enabled; Comment | nat source destination || newer: SD-WAN > Networking > Branch NAT
+sp? Configuration > Networking > PPPoE | Username; Password; Ethernet Device; MTU; Status || newer: SD-WAN > Networking > PPPoE
+sp? Configuration > Networking > Loopback Orchestration | IP Pool; Label; Zone; Management || newer: SD-WAN > Networking > Loopback Orchestration
+sp~ Configuration > Networking > Loopback Interfaces | Interface; IP/Mask; Admin; Label; Zone || newer: SD-WAN > Networking > Loopback Interfaces
+sp? Configuration > Networking > USB LTE || newer: SD-WAN > Networking > USB LTE
+sp? Configuration > Networking > Virtual Tunnel Interfaces (VTI) | Interface; IP/Mask; Passthrough Tunnel; Direction; Label; Zone; Segment | bgp over ipsec || newer: SD-WAN > Networking > Virtual Tunnel Interfaces (VTI)
+sp~ Configuration > Networking > DHCP Server Defaults | Subnet Mask; Default lease; Max lease; DNS Servers; NTP Servers; NetBIOS; DHCP Options; Failover || newer: SD-WAN > Networking > DHCP Server Defaults
+sp? Configuration > Networking > Link Aggregation | lag; Members; LACP | port channel bond || newer: SD-WAN > Networking > Link Aggregation
+sp? Configuration > Networking > Bridge Groups || newer: SD-WAN > Networking > Bridge Groups
+sp? Configuration > Networking > Cluster Profiles || newer: SD-WAN > Networking > Cluster Profiles
+sp? Configuration > Networking > Clusters || newer: SD-WAN > Networking > Clusters
+sp? Configuration > Networking > DHCP Manager || newer: SD-WAN > Networking > DHCP Manager
+sp? Configuration > Networking > DHCP Leases | IP Address; MAC Address; Hostname; Lease end; State || newer: SD-WAN > Networking > DHCP Leases
+sp? Configuration > Networking > DHCP Failover || newer: SD-WAN > Networking > DHCP Failover
+sp? Configuration > Networking > DHCP Failover State || newer: SD-WAN > Networking > DHCP Failover State
+sp Configuration > Networking > Routing > Routes | Segment; Subnet/Mask; Next Hop; Interface; Zone; State; Metric; Type; Label; Tag FROM LAN; Tag FROM WAN; Comment; Automatically advertise local LAN subnets; Automatically advertise local WAN subnets; Redistribute routes to SD-WAN Fabric; Filter by subnet; Add Route; Import; Export | static route add subnet sharing routing table || newer: SD-WAN > Networking > Routing > Routes
+sp? Configuration > Networking > Routing > Regional Routing || newer: SD-WAN > Networking > Routing > Regional Routing
+sp? Configuration > Networking > Routing > Routing Segmentation (VRF) | Segment Name; Overlays & Breakout Policies; Firewall Zone Policies; Inter-Segment Routing & DNAT; Inter-Segment SNAT; Loopback Interface | vrf segment add || newer: SD-WAN > Networking > Routing > Routing Segmentation (VRF)
+sp? Configuration > Networking > Routing > Management Services | Service; Interface; Source IP; Segment; NTP; Syslog; SNMP; RADIUS; Orchestrator | source interface management traffic || newer: SD-WAN > Networking > Routing > Management Services
+sp? Configuration > Networking > Routing > BGP ASN Global Pool || newer: SD-WAN > Networking > Routing > BGP ASN Global Pool
+sp Configuration > Networking > Routing > BGP | Enable BGP; Segment; Autonomous System Number; Router ID; Graceful Restart; AS Path Propagate; Redistribute OSPF routes to BGP; Log BGP Messages; Peers; Peer IP; Local Interface; Peer ASN; Type; Admin Status; Peer State; Soft Reset; Soft Reconfiguration; Next-Hop-Self; Inbound route map; Outbound route map; Override ASN; Local Preference; MED; AS Prepend Count; Input Metric; Keep Alive Timer; Hold Timer; MD5 Password; BFD; EVPN; Route Target | neighbor peer prepend || newer: SD-WAN > Networking > Routing > BGP
+sp? Configuration > Networking > Routing > OSPF | Enable OSPF; Router ID; Segment; Redistribute routes to OSPF; Interfaces; Area ID; Cost; Priority; Admin Status; Hello Interval; Dead Interval; Authentication; BFD; Neighbors || newer: SD-WAN > Networking > Routing > OSPF
+sp? Configuration > Networking > Routing > BFD | Interface; Min Tx; Min Rx; Multiplier; Peer; State || newer: SD-WAN > Networking > Routing > BFD
+sp? Configuration > Networking > Routing > Multicast | Enable; Interfaces; PIM; IGMP; Rendezvous Point; Neighbors; Routes || newer: SD-WAN > Networking > Routing > Multicast
+sp? Configuration > Networking > Routing > Admin Distance | Local; Subnet Shared - Static Routes; Subnet Shared - BGP Remote; Subnet Shared - OSPF Remote; EBGP; IBGP; OSPF | prefer route || newer: SD-WAN > Networking > Routing > Admin Distance
+sp? Configuration > Networking > Routing > Peer Priority | Peer Name; Peer Priority | prefer hub || newer: SD-WAN > Networking > Routing > Peer Priority
+sp? Configuration > Networking > Routing > Inter-Segment Routing and DNAT Exceptions || newer: SD-WAN > Networking > Routing > Inter-Segment Routing and DNAT Exceptions
+sp? Configuration > Networking > Routing > Inter-Segment SNAT Exceptions || newer: SD-WAN > Networking > Routing > Inter-Segment SNAT Exceptions
+sp? Configuration > Networking > Routing > Management Routes | Interface; Next hop; Metric; Source IP | mgmt0 gateway || newer: SD-WAN > Networking > Routing > Management Routes
+sp? Configuration > Networking > Routing > VXLAN | VNI; VTEP; Segment || newer: SD-WAN > Networking > Routing > VXLAN
+sp? Configuration > Networking > Routing > ARP | IP Address; MAC Address; Interface; State || newer: SD-WAN > Networking > Routing > ARP
+sp Configuration > Networking > Tunnels > Tunnels | Overlay; Underlay; Passthrough; HPE ANW Central; Admin Status; Status; MTU; Uptime; Mode: IPSec, IPSec UDP, GRE; Local IP; Remote IP; Max BW; Auto Max BW; Pre-shared Key; IKE; IPSec; Authentication algorithm; Encryption algorithm; Perfect forward secrecy group; Dead peer detection; Lifetime; IKE Identifier; Peer/Service; NAT; Live View; Historical Charts; Add Tunnel | manual ipsec third party vpn zscaler tunnel down || newer: SD-WAN > Networking > Tunnels > Tunnels
+sp? Configuration > Networking > Tunnels > Tunnel Troubleshooting || newer: SD-WAN > Networking > Tunnels > Tunnel Troubleshooting
+sp? Configuration > Networking > Tunnels > Schedule Auto MTU Discovery || newer: SD-WAN > Networking > Tunnels > Schedule Auto MTU Discovery
+sp? Configuration > Networking > Tunnels > Tunnel Exception | Appliance; Interface Label; Peer | do not build tunnel || newer: SD-WAN > Networking > Tunnels > Tunnel Exception
+sp? Configuration > Templates & Policies > Policies > Route Policies | Map; Priority; Match Criteria; Set Actions; Overlay; Destination type; Fallback; Pass-through; Drop | steer traffic || newer: SD-WAN > Templates & Policies > Policies > Route Policies
+sp? Configuration > Templates & Policies > Policies > QoS Policies | Map; Priority; Match Criteria; Traffic Class; LAN QoS; WAN QoS; DSCP || newer: SD-WAN > Templates & Policies > Policies > QoS Policies
+sp? Configuration > Templates & Policies > Policies > Schedule QoS Map Activation || newer: SD-WAN > Templates & Policies > Policies > Schedule QoS Map Activation
+sp? Configuration > Templates & Policies > Policies > Optimization Policies | Network Memory; IP Header Compression; Payload Compression; TCP Acceleration; Protocol Acceleration || newer: SD-WAN > Templates & Policies > Policies > Optimization Policies
+sp~ Configuration > Templates & Policies > ACLs > Access Lists | ACL; Priority; Match Criteria; Permit; Deny | acl || newer: SD-WAN > Templates & Policies > ACLs > Access Lists
+sp? Configuration > Templates & Policies > ACLs > Address Groups | Group Name; Included IPs; Excluded IPs; Included Groups; Import; Export | ip object group || newer: SD-WAN > Templates & Policies > ACLs > Address Groups
+sp? Configuration > Templates & Policies > ACLs > Service Groups | Group Name; Protocol; Included Ports; Excluded Ports | port object group || newer: SD-WAN > Templates & Policies > ACLs > Service Groups
+sp~ Configuration > Templates & Policies > Shaping > Shaper | Traffic Class; Priority; Min Bandwidth; Excess Weighting; Max Bandwidth; Max Wait Time; Rate Limit; Inbound; Outbound | qos bandwidth limit || newer: SD-WAN > Templates & Policies > Shaping > Shaper
+sp~ Configuration > Templates & Policies > Applications & SaaS > Application Definitions | Domain Name; IP Protocol; Address Map; TCP Port; UDP Port; Meter Flow; Compound; Confidence | custom application || newer: SD-WAN > Templates & Policies > Applications & SaaS > Application Definitions
+sp? Configuration > Templates & Policies > Applications & SaaS > Application Groups | Group Name; Applications || newer: SD-WAN > Templates & Policies > Applications & SaaS > Application Groups
+sp? Configuration > Templates & Policies > Applications & SaaS > AppExpress Groups || newer: SD-WAN > Templates & Policies > Applications & SaaS > AppExpress Groups
+sp? Configuration > Templates & Policies > Applications & SaaS > Apply AppExpress Groups || newer: SD-WAN > Templates & Policies > Applications & SaaS > Apply AppExpress Groups
+sp? Configuration > Templates & Policies > TCAs > Threshold Crossing Alerts | Metric; Rising Threshold; Falling Threshold; Times to Trigger | alert || newer: SD-WAN > Templates & Policies > TCAs > Threshold Crossing Alerts
+sp? Configuration > Templates & Policies > TCAs > IP SLA | Monitor: Ping, HTTP/HTTPS, Interface, VRRP Monitor; Address; Source Interface; Keep Alive Interval; Down Threshold; Up Threshold; Down Action; Up Action; Remove Auto Subnet; Increase VRRP Priority; Disable Tunnel | track failover || newer: SD-WAN > Templates & Policies > TCAs > IP SLA
+sp~ Configuration > Templates & Policies > Templates | Template Group; Active Templates; Available Templates; Add/Edit Template; Appliance IP Allow List; Auth/Radius/TACACS+; Banner Messages; DNS; Date/Time; HTTPS Certificate; Logging; Network Access Control (NAC); Flow Export; Password Settings; SNMP; System; User Management; Admin Distance; BFD; BGP; Multicast; OSPF; Peer Priority; Routes; Route Redistribution Maps; VRRP; VXLAN; SSL WAN Optimization CA Certificates; SSL WAN Optimization Certificates; Access Lists; DNS Proxy; Management Services; Optimization Policies; QoS Policies; Route Policies; Shaper; Threshold Crossing Alerts; Firewall Protection Profiles; Secure Web Services; Security Policies; CLI; Session Management | push settings to many appliances route map prefix || newer: SD-WAN > Templates & Policies > Templates
+sp? Configuration > Templates & Policies > Apply Template Groups | Add; Remove; Apply || newer: SD-WAN > Templates & Policies > Apply Template Groups
+sp? Configuration > Cloud Services > HPE Networking SSE || newer: SD-WAN > Cloud Services > HPE Networking SSE
+sp Configuration > Cloud Services > AWS Network Manager || newer: SD-WAN > Cloud Services > AWS Network Manager
+sp? Configuration > Cloud Services > Azure Network Manager || newer: SD-WAN > Cloud Services > Azure Network Manager
+sp? Configuration > Cloud Services > Microsoft Office 365 || newer: SD-WAN > Cloud Services > Microsoft Office 365
+sp~ Configuration > Cloud Services > Zscaler Internet Access | Subscription; Interface Labels; Tunnel Settings; IP SLA; ZEN Override; Gateway Options; Deployment | zscaler tunnel || newer: SD-WAN > Cloud Services > Zscaler Internet Access
+sp Configuration > Cloud Services > Netskope || newer: SD-WAN > Cloud Services > Netskope
+sp? Configuration > Cloud Services > Service Orchestration | Remote Endpoints; Interface Labels; Tunnel Settings; IP SLA; BIO Breakout | third party ipsec || newer: SD-WAN > Cloud Services > Service Orchestration
+sp? Configuration > Cloud Services > Deploy Cloud Hubs in AWS || newer: SD-WAN > Cloud Services > Deploy Cloud Hubs in AWS
+sp? Configuration > Cloud Services > Deploy Cloud Hubs in Azure || newer: SD-WAN > Cloud Services > Deploy Cloud Hubs in Azure
+sp? Configuration > Cloud Services > Deploy Cloud Hubs in GCP || newer: SD-WAN > Cloud Services > Deploy Cloud Hubs in GCP
+sp~ Configuration > Overlays & Security > Security > Firewall Zone Matrix | From Zone; To Zone; Segment; Priority; Match Criteria; Allow; Deny; Inspect; Logging; Default Action | zone based firewall rule global firewall policies security policy || newer: Security > Appliance Security > Global Firewall Policies
+sp~ Configuration > Overlays & Security > Security > Firewall Zone Definition | Zone Name; Add Zone || newer: Security > Appliance Security > Firewall Zone Definition
+sp~ Configuration > Overlays & Security > Security > Firewall Zone Security Policies | From Zone; To Zone; Segment; Rules | appliance firewall policies firewall rules security policies allow traffic between zones || newer: Security > Appliance Security > Appliance Firewall Policies
+sp~ Configuration > Overlays & Security > Security > Firewall Protection Profiles | DoS Thresholds; Rate Limit; Block Duration; Zones; Allow List; Block List | ddos || newer: Security > Appliance Security > Firewall Protection Profiles
+sp~ Configuration > Overlays & Security > Security > Inbound Port Forwarding | Source IP/Subnet; Destination IP/Subnet; Translate; Destination Port/Range; Protocol; Translated IP; Translated Port/Range; Segment; Comment | dnat publish server || newer: Security > Appliance Security > Inbound Port Forwarding
+sp~ Configuration > Overlays & Security > Security > IDS/IPS | Mode: Off, IDS, IPS; Signature; Severity; Action | intrusion || newer: Security > Appliance Security > IDS/IPS
+sp Security > Appliance Security > Signature Profiles || older: may not be there
+sp Configuration > Overlays & Security > Security > Roles || newer: Security > Appliance Security > Roles
+sp Configuration > Overlays & Security > Security > Clients Table || newer: Security > Appliance Security > Clients
+sp Configuration > Overlays & Security > Security > Network Access Control (NAC) || newer: Security > Appliance Security > NAC
+sp Security > Appliance Security > Secure Web Services | url filter || older: may not be there
+sp~ Security > SSE Policy | Rules; Identities; Locations; Source IPs; Time Ranges; Device Postures; RDP; SSH; Web App; Git; SSH Range; External Web; File Security; SSL Exclusions || older: may not be there
+sp~ Security > SSE Applications | Private Applications; SaaS Applications; Internet Categories; Network Destinations; Application Tags || older: may not be there
+sp~ Security > SSE Settings | Connectors; Certificates; Identity Providers; Provisioned Users; Internal IDP; Enrolled Agents; Log Streaming; Partner Integrations; Agent Settings; Workspace Settings; Customization || older: may not be there
+sp~ Administration > General Settings > Users & Authentication > Appliance Users | User Name; Role; Enabled; Password | admin account password reset || older: not checked yet
+sp? Administration > General Settings > Users & Authentication > Auth/RADIUS/TACACS+ | Authentication Order; Authorization; Map Order; Default Role; RADIUS Servers; TACACS+ Servers; Server IP; Auth Port; Key; Retries; Timeout || older: not checked yet
+sp Administration > General Settings > Users & Authentication > Appliance IP Allow List | management access || older: not checked yet
+sp? Administration > General Settings > Users & Authentication > Appliance Password Settings || older: not checked yet
+sp? Administration > General Settings > Setup > Date/Time | Time Zone; NTP Time Synchronization; Server IP; Version; Manual | ntp clock || older: not checked yet
+sp~ Administration > General Settings > Setup > DNS | Primary DNS IP address; Secondary DNS; Domain Names | dns of the appliance || older: not checked yet
+sp~ Administration > General Settings > Setup > SNMP | Enable SNMP; Enable SNMP Traps; Read-Only Community; Default Trap Community; SNMP v3; User; Trap Receivers; Access Lists || older: not checked yet
+sp? Administration > General Settings > Setup > Flow Export | NetFlow; IPFIX; Active Flow Timeout; Collector IP address; Collector Port; Traffic Type || older: not checked yet
+sp~ Administration > General Settings > Setup > Logging | Minimum severity level; Start new file when log reaches; Keep at most; Remote Log Receivers; Facility | syslog server || older: not checked yet
+sp~ Administration > General Settings > Setup > Banners | Login Message; Message of the Day || older: not checked yet
+sp? Administration > General Settings > Setup > HTTPS Certificate || older: not checked yet
+sp? Administration > General Settings > Setup > Orchestrator Reachability || older: not checked yet
+sp? Administration > General Settings > Setup > Custom Appliance Tags || older: not checked yet
+sp Configuration > Overlays & Security > Security > Advanced Security Settings || newer: Administration > General Settings > Setup > Advanced Security Settings
+sp~ Administration > Software > Upgrade > System Information | Hostname; Model; Serial Number; Uptime; System ID; Site Name; Location; Contact; Bridge Loop Test; Excess Flow Policy | rename appliance hostname || older: not checked yet
+sp? Administration > Software > Upgrade > Software Versions | Active; Partition; Next boot || older: not checked yet
+sp~ Administration > Software > Upgrade > Upgrade Appliances | Target Release Image; Install Options: Install and reboot, Install and set next boot partition, Install only; Schedule | firmware || older: not checked yet
+sp~ Administration > Software > Backup & Restore > Backup Now | Comment; Backup || older: not checked yet
+sp? Administration > Software > Backup & Restore > Configuration History | Compare; Download; Restore; Delete || older: not checked yet
+sp? Administration > Software > Backup & Restore > Appliance Restore and Reboot || older: not checked yet
+sp? Administration > Software > Remove Appliance from Orchestrator || older: not checked yet
+sp? Administration > Software > Remove Appliance from Orchestrator and Account || older: not checked yet
+sp Administration > Tools > Synchronize Appliance Configuration || older: not checked yet
+sp~ Administration > Tools > Broadcast CLI | Commands; Appliances; Output | run command on many appliances || older: not checked yet
+sp~ Administration > Tools > Link Integrity Test | Source; Destination; Bandwidth; Duration; DSCP; iperf; tcpperf | speed test || older: not checked yet
+sp Administration > Tools > Disk Management || older: not checked yet
+sp Administration > Tools > Erase Network Memory || older: not checked yet
+sp Administration > Tools > Reboot > Appliance Reboot / Shutdown | restart || older: not checked yet
+sp? Administration > Tools > Reboot > Schedule Appliance Reboot || older: not checked yet
+sp Administration > Tools > Reachability || older: not checked yet
+sp Administration > Tools > Active Sessions || older: not checked yet
+sp~ Orchestrator > Orchestrator Server > Server Management > Server Information | CPU; Memory; Disk; Version || older: not checked yet
+sp Orchestrator > Orchestrator Server > Server Management > Reboot Orchestrator || older: not checked yet
+sp? Orchestrator > Orchestrator Server > Server Management > Orchestrator High Availability || older: not checked yet
+sp~ Orchestrator > Orchestrator Server > Users & Administration > Role Based Access Control | Roles; Appliance Access Groups; Assign | read only user rights || older: not checked yet
+sp~ Orchestrator > Orchestrator Server > Users & Authentication > Authentication | Local; RADIUS; TACACS+; OAuth; SAML; JWT | sso login || older: not checked yet
+sp? Orchestrator > Orchestrator Server > Users & Authentication > API Keys || older: not checked yet
+sp? Orchestrator > Orchestrator Server > Users & Authentication > Orchestrator Users | Username; Email; Phone; Status; Role; Two Factor; Reset password | user account || older: not checked yet
+sp? Orchestrator > Orchestrator Server > Users & Authentication > Change Password || older: not checked yet
+sp? Orchestrator > Orchestrator Server > Cloud Portal || older: not checked yet
+sp? Orchestrator > Orchestrator Server > Air-Gap || older: not checked yet
+sp~ Orchestrator > Orchestrator Server > Tools > Audit Logs | User; Action; Status; Date; Appliance | who changed || older: not checked yet
+sp~ Orchestrator > Orchestrator Server > Tools > Orchestration Settings | Apply Overlays; Apply Templates; Reset All Flows; IPSec UDP | automatic orchestration || older: not checked yet
+sp~ Orchestrator > Orchestrator Server > Tools > Maintenance Mode | Pause Orchestration; Suppress Alarms; Appliances | mute alarms during a change || older: not checked yet
+sp~ Orchestrator > Orchestrator Server > Tools > Tunnel Settings | MPLS; Internet; LTE; General; Mode; IKE; IPSec; MTU; Tunnel Health; Retry Count; DSCP; FEC; IPSec UDP || older: not checked yet
+sp? Orchestrator > Orchestrator Server > Tools > Orchestrator Blueprint Export || older: not checked yet
+sp? Orchestrator > Orchestrator Server > Tools > Brand Customization || older: not checked yet
+sp? Orchestrator > Software & Setup > Upgrade > Upgrade Orchestrator || older: not checked yet
+sp? Orchestrator > Software & Setup > Upgrade > Check for Orchestrator and Appliance Updates || older: not checked yet
+sp? Orchestrator > Software & Setup > Backup > Back Up on Demand || older: not checked yet
+sp~ Orchestrator > Software & Setup > Backup > Schedule Backup | Protocol; Hostname; Username; Directory; Max Backups; Schedule || older: not checked yet
+sp? Orchestrator > Software & Setup > Backup > Schedule Stats Collector Backup || older: not checked yet
+sp~ Orchestrator > Software & Setup > Setup > SMTP Server Settings | Server; Port; Sender; Username; Test email | mail server || older: not checked yet
+sp? Orchestrator > Software & Setup > Setup > Proxy Configuration || older: not checked yet
+sp? Orchestrator > Software & Setup > Setup > Orchestrator HTTPS Certificate || older: not checked yet
+sp? Orchestrator > Software & Setup > Setup > Timezone for Scheduled Jobs || older: not checked yet
+sp? Orchestrator > Software & Setup > Setup > Orchestrator Advanced Properties || older: not checked yet
+sp Orchestrator > Software & Setup > Setup > IP Allow List | orchestrator access restrict || older: not checked yet
+sp? Orchestrator > Software & Setup > Setup > Orchestrator Setup || older: not checked yet
+sp? Orchestrator > Software & Setup > Setup > Availability Time Settings || older: not checked yet
+sp? Orchestrator > Software & Setup > Setup > Statistics Retention || older: not checked yet
+sp? Orchestrator > Software & Setup > Setup > Stats Collector Configuration || older: not checked yet
+sp? Orchestrator > Software & Setup > Setup > Notification Banner || older: not checked yet
+sp? Orchestrator > Software & Setup > Setup > Change Stats Collector Log Level || older: not checked yet
+sp Orchestrator > HPE Integration Services > HPE ANW Central Site Mapping || older: not checked yet
+sp Orchestrator > HPE Integration Services > ClearPass Policy Manager || older: not checked yet
+sp Orchestrator > HPE Integration Services > Mist || older: not checked yet
+sp Orchestrator > HPE Integration Services > HPE Networking Central || older: not checked yet
+sp~ Support > Technical Assistance > Tech Support - Appliances | Log; Show Tech; System Dump; Snapshot; tcpdump; Download; Upload to Support | tac files || older: not checked yet
+sp Support > Technical Assistance > Tech Support - Orchestrator || older: not checked yet
+sp Support > Technical Assistance > HPE Networking Support Portal Login || older: not checked yet
+sp Support > Technical Assistance > Monitor Transfer Progress || older: not checked yet
+sp~ Support > Technical Assistance > Packet Capture | Interface; Max Packets; IP/Subnet; Port; Protocol; Start; Stop; Appliances | tcpdump pcap || older: not checked yet
+sp Support > Technical Assistance > Upload Local Files || older: not checked yet
+sp Support > Technical Assistance > Create Case || older: not checked yet
+sp Support > Technical Assistance > Partition Management || older: not checked yet
+sp~ Support > Technical Assistance > Orchestrator Remote Log Receivers | Type: HTTP, HTTPS, KAFKA, SYSLOG; Log Type | syslog || older: not checked yet
+sp Support > Technical Assistance > Remote Log Messages || older: not checked yet
+sp~ Support > Technical Assistance > RMA Wizard | Appliance to replace; Discovered appliance; Backup | replace hardware || older: not checked yet
+sp Support > Technical Assistance > Routing Peer Table || older: not checked yet
+sp Support > User Documentation > Alarm Descriptions || older: not checked yet
+sp Support > User Documentation > Built-in Policies || older: not checked yet
+sp Support > Reporting > Dropped Packet Trends || older: not checked yet
+sp Support > Reporting > Appliance Memory Trends || older: not checked yet
+sp Support > Reporting > System Performance || older: not checked yet
+sp Support > Reporting > System PoE State || older: not checked yet
+sp Support > Reporting > Appliance CPU Usage || older: not checked yet
+sp Support > Reporting > Appliance Hardware Debug || older: not checked yet
+sp Support > Reporting > Orchestrator Debug || older: not checked yet
+sp Support > Reporting > IPSec UDP Status || older: not checked yet
+sp Support > Reporting > Unverified Emails || older: not checked yet
+sp Support > Reporting > Orchestrator Debug Log Level || older: not checked yet
+sp Support > Reporting > Live Tail Logger || older: not checked yet
 ve? Monitor > Network Overview | Edges; Links; Connected; Degraded; Down; Hubs; Top Apps; Top Operating Systems; Top Edges by Data Volume
 ve? Monitor > Edges > [edge] > Overview | Links; Top Consumers; Applications; Operating Systems; Sources; Destinations; Bandwidth usage
 ve? Monitor > Edges > [edge] > QoE | Voice; Video; Transactional; VeloCloud Enhancements; Link quality | quality of experience loss latency jitter
