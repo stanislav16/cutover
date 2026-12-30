@@ -16,7 +16,7 @@ cat > "$A/Info.plist" <<P
 <plist version="1.0"><dict>
 <key>CFBundleName</key><string>Cutover</string><key>CFBundleExecutable</key><string>Cutover</string>
 <key>CFBundleIdentifier</key><string>local.cutover</string><key>CFBundleIconFile</key><string>Cutover</string><key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.11</string><key>CFBundleVersion</key><string>13</string>
+<key>CFBundleShortVersionString</key><string>1.12</string><key>CFBundleVersion</key><string>14</string>
 <key>LSMinimumSystemVersion</key><string>13.0</string><key>NSHighResolutionCapable</key><true/>
 <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
 </dict></plist>

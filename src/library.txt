@@ -78,7 +78,7 @@ pa show system files ;; show log system direction equal backward subtype equal g
 ju show system core-dumps ;; show chassis routing-engine | match reason ;; show log messages | match "panic|reboot"
 ci show version | include reason ;; dir crashinfo: ;; show logging onboard uptime detail ;; [NX-OS] show system reset-reason ;; [NX-OS] show cores
 ar show boot-history all ;; show core-dump
-= images | Installed software images and boot order | firmware partition upgrade version file
+= images | Installed software images and boot order | firmware partition upgrade version file boot system install mode rommon boot variable
 fo diagnose sys flash list
 fo> System > Firmware & Registration
 pa request system software info ;; ~request system software check ;; ~request system software download version {{new_ver}} ;; ~request system software install version {{new_ver}}
@@ -258,11 +258,11 @@ pa show lacp aggregate-ethernet all ;; show interface {{lag}}
 ju show lacp interfaces {{lag}} ;; show lacp statistics interfaces ;; show interfaces {{lag}} extensive
 ci show etherchannel summary ;; show lacp neighbor ;; show etherchannel {{lag}} detail ;; show interfaces port-channel {{lag}} ;; [NX-OS] show port-channel summary ;; [NX-OS] show lacp interface {{interface}} ;; [ASA] show port-channel summary
 ar show lacp interfaces ;; show lacp aggregates ;; show interface lag {{lag}} ;; [AOS-S] show trunks ;; [AOS-S] show lacp
-= mclag | Multi-chassis pairs (vPC, VSX, MC-LAG) | peer link vpc vsx stack redundancy
+= mclag | Multi-chassis pairs (vPC, VSX, MC-LAG) | peer link vpc vsx stack redundancy peer-link peer link peer-keepalive split-detect
 ju show interfaces mc-ae ;; show iccp
 ci [NX-OS] show vpc ;; [NX-OS] show vpc consistency-parameters global ;; [NX-OS] show vpc role ;; [NX-OS] show vpc peer-keepalive ;; show stackwise-virtual ;; show switch virtual
 ar show vsx status ;; show vsx brief ;; show vsx config-consistency ;; show lacp aggregates vsx-peer ;; show vsx status linkup-delay
-= stack | Switch stack members | virtual chassis stackwise vsf member master
+= stack | Switch stack members | virtual chassis stackwise vsf member master mastership vc-port member
 ju show virtual-chassis ;; show virtual-chassis vc-port ;; show virtual-chassis protocol adjacency
 ci show switch ;; show switch detail ;; show switch stack-ports summary
 ar show vsf ;; show vsf detail ;; show vsf link ;; [AOS-S] show stacking
@@ -276,8 +276,8 @@ fo> WiFi & Switch Controller > FortiSwitch Security Policies, or User & Authenti
 ju show dot1x interface ;; show dot1x interface {{interface}} detail ;; show ethernet-switching interface {{interface}} ;; ~clear dot1x interface {{interface}}
 ci show authentication sessions ;; show authentication sessions interface {{interface}} details ;; show dot1x all ;; show port-security ;; show port-security interface {{interface}} ;; ~clear authentication sessions interface {{interface}}
 ar show port-access clients ;; show port-access clients interface {{interface}} detail ;; show aaa authentication port-access interface all client-status ;; [AOS-S] show port-access clients
-= storm | Storm control and broadcast traffic | loop broadcast multicast flood
-ju show interfaces {{interface}} extensive | match -i "broadcast|multicast" ;; show configuration forwarding-options storm-control-profiles
+= storm | Storm control and broadcast traffic | loop broadcast multicast flood loop protect
+ju show interfaces {{interface}} extensive | match "broadcast|multicast" ;; show configuration forwarding-options storm-control-profiles
 ci show storm-control ;; show interfaces {{interface}} counters ;; show interfaces | include is up|broadcast
 ar show interface {{interface}} statistics ;; show loop-protect
 = cable | Test a copper cable | tdr cable diagnostics broken pair length
@@ -295,7 +295,7 @@ fo> Network > Interfaces > software or hardware switch > SPAN
 ju show analyzer ;; show forwarding-options analyzer ;; ~set forwarding-options analyzer MON input ingress interface {{interface}} ;; ~set forwarding-options analyzer MON input egress interface {{interface}} ;; ~set forwarding-options analyzer MON output interface {{interface_2}}
 ci show monitor session all ;; ~monitor session 1 source interface {{interface}} both ;; ~monitor session 1 destination interface {{interface_2}} ;; ~no monitor session 1
 ar show mirror ;; ~mirror session 1\n source interface {{interface}} both\n destination interface {{interface_2}}\n enable
-= vxlan | VXLAN and EVPN | overlay fabric vtep evpn vni datacenter
+= vxlan | VXLAN and EVPN | overlay fabric vtep evpn vni datacenter nve vni vtep otv overlay fabric
 ju show evpn instance extensive ;; show evpn database ;; show route table bgp.evpn.0 ;; show ethernet-switching vxlan-tunnel-end-point remote
 ci [NX-OS] show nve peers ;; [NX-OS] show nve vni ;; [NX-OS] show bgp l2vpn evpn summary ;; [NX-OS] show l2route evpn mac all
 ar show interface vxlan vteps ;; show evpn evi ;; show bgp l2vpn evpn summary ;; show evpn vtep-neighbor all-vrfs
@@ -672,7 +672,7 @@ fo* "execute ha failover set" keeps the unit in failover until you unset it.
 = hasync | HA members out of sync | checksum mismatch configuration synchronize
 fo diagnose sys ha checksum show ;; diagnose sys ha checksum cluster ;; ~diagnose sys ha checksum recalculate ;; ~execute ha synchronize start ;; diagnose debug application hasync -1
 pa> Dashboard > High Availability > Sync to peer
-pa show high-availability state | match -i sync ;; ~request high-availability sync-to-remote running-config ;; show jobs all
+pa show high-availability state ;; ~request high-availability sync-to-remote running-config ;; show jobs all
 ju [SRX] show chassis cluster information configuration-synchronization ;; [SRX] show chassis cluster status ;; ~commit synchronize
 ci [ASA] ~write standby ;; [ASA] show failover config-sync status ;; show redundancy config-sync failures mcl
 ar show vsx config-consistency ;; show vsx status config-sync ;; show running-config vsx-sync peer-diff
@@ -747,7 +747,7 @@ ci show ip arp {{src_ip}} ;; show mac address-table address {{mac}} ;; show cdp 
 ci* First IP to MAC on the gateway, then MAC to port on the switch. If the port leads to another switch, repeat there.
 ar show arp | include {{src_ip}} ;; show mac-address-table address {{mac}} ;; show lldp neighbor-info
 ve> Orchestrator: Remote Diagnostics > List Clients
-= vsys | Virtual systems and contexts | vdom vsys context logical system tenant
+= vsys | Virtual systems and contexts | vdom vsys context logical system tenant vdc virtual device context
 fo> System > VDOM
 fo config vdom\nedit {{vdom}} ;; config global ;; diagnose sys vd list ;; sudo {{vdom}} get system status
 pa> Device > Virtual Systems
@@ -765,6 +765,104 @@ sp* Type ? after a word to see what comes next. Enter "enable" first, then "conf
 ve debug -h ;; diag -h ;; seainfo
 ve* The options depend on the release and on your access level, so start with -h.
 
+## Less common
+= vtp | VTP and VLAN pruning | vtp domain mode server client transparent revision pruning dtp dynamic trunk vlan disappeared
+ci show vtp status ;; show vtp password ;; show interfaces {{interface}} switchport | include Negotiation ;; [NX-OS] show vtp status ;; ~vtp mode transparent
+ci* Before you add an old switch to a network, set it to transparent. A higher revision number can overwrite all VLANs.
+= edgeport | PortFast, BPDU guard, loop guard and UDLD | portfast bpduguard bpdu guard bpdufilter root guard loop guard udld edge port stp protection
+ci show spanning-tree interface {{interface}} detail ;; show spanning-tree summary ;; show spanning-tree inconsistentports ;; show udld {{interface}} ;; show udld neighbors ;; show errdisable recovery
+ju show spanning-tree interface ;; show configuration protocols rstp ;; show configuration protocols layer2-control ;; ~clear error bpdu interface {{interface}}
+ar show spanning-tree detail ;; show running-config interface {{interface}} ;; show loop-protect
+= dmvpn | DMVPN, NHRP and FlexVPN | nhrp mgre spoke hub flexvpn getvpn gdoi multipoint gre
+ci show dmvpn ;; show dmvpn detail ;; show ip nhrp ;; show ip nhrp nhs detail ;; show crypto session detail ;; show interfaces tunnel {{tunnel}} ;; show crypto gdoi ;; !clear ip nhrp
+= bgprr | Route reflector and confederation | route reflector client cluster id rr confederation ibgp full mesh
+fo get router info bgp neighbors {{peer_ip}} ;; show router bgp
+pa show routing protocol bgp peer peer-name {{peer_name}}
+ju show configuration protocols bgp | match cluster ;; show bgp neighbor {{peer_ip}} ;; show route receive-protocol bgp {{peer_ip}} detail
+ci show ip bgp neighbors {{peer_ip}} | include Reflector ;; show running-config | section router bgp ;; show ip bgp {{prefix}}
+ar show running-config bgp ;; show bgp ipv4 unicast neighbors {{peer_ip}}
+= vrfleak | Routes between VRFs (route leaking) | route leaking leak vrf import export route target rib group instance import inter vrf inter-vrf vdom link
+fo show system vdom-link ;; get router info routing-table all ;; show router static
+pa show routing route virtual-router {{vr}}
+ju show configuration routing-options rib-groups ;; show configuration routing-instances {{vrf}} ;; show route table {{vrf}}.inet.0 ;; show route instance {{vrf}} detail
+ci show vrf detail {{vrf}} ;; show ip route vrf {{vrf}} ;; show ip bgp vpnv4 vrf {{vrf}} ;; show running-config vrf {{vrf}}
+ar show vrf ;; show ip route vrf {{vrf}} ;; show running-config vrf
+= fex | Fabric extenders (FEX) | nexus fex fabric extender 2000 satellite switch
+ci [NX-OS] show fex ;; [NX-OS] show fex <number> detail ;; [NX-OS] show interface fex-fabric ;; [NX-OS] show interface port-channel <number> fex-intf
+= arpsec | ARP inspection and IP source guard | dai dynamic arp inspection ip source guard dhcp snooping binding ipsg arp spoofing denied
+ci show ip arp inspection ;; show ip arp inspection interfaces ;; show ip arp inspection vlan {{vlan_id}} ;; show ip verify source ;; show ip dhcp snooping binding ;; show ip dhcp snooping
+ju show dhcp-security arp inspection statistics ;; show dhcp-security binding ;; show dhcp-security binding ip-source-guard
+ar show arp inspection interface ;; show arp inspection statistics ;; show dhcpv4-snooping binding
+ci* A device with a static address is not in the snooping table, so ARP inspection drops it. Trust the port or add an ARP access list.
+= automate | Scripts and actions on the device (EEM, event options, NAE) | eem event manager applet event-options script automation stitch nae agent scheduled command
+fo show system automation-stitch ;; show system automation-trigger ;; show system auto-script
+ju show configuration event-options ;; show configuration system scripts
+ci show event manager policy registered ;; show event manager history events ;; show running-config | section event manager ;; show archive config rollback timer
+ar show nae-script ;; show nae-agent
+= debugoff | Turn off all debugging | undebug all stop debug no debug terminal monitor traceoptions off
+fo diagnose debug disable ;; diagnose debug reset ;; diagnose debug flow trace stop ;; diagnose debug info
+pa debug dataplane packet-diag set filter off ;; debug dataplane packet-diag set capture off ;; debug dataplane packet-diag clear all ;; debug dataplane packet-diag show setting
+ju show configuration | display set | match traceoptions ;; ~deactivate security flow traceoptions
+ci undebug all ;; show debugging ;; terminal monitor ;; terminal no monitor
+ar ~no debug all ;; show debug
+= erase | Back to factory settings | factory reset zeroize write erase wipe default config erase startup
+fo !!execute factoryreset ;; !!execute factoryreset2
+pa !!request system private-data-reset
+ju !!request system zeroize
+ci !!write erase ;; !!delete flash:vlan.dat ;; [NX-OS] !!write erase boot ;; [ASA] !!configure factory-default
+ar !!erase all zeroize ;; [AOS-S] !!erase startup-config
+fo* "factoryreset2" keeps the interface addresses, VDOMs and static routes, so you can still reach the firewall.
+ju* A new root password is needed after the restart.
+= rip | RIP | rip v2 routing protocol
+fo get router info rip database ;; get router info rip interface ;; show router rip
+pa show routing protocol rip summary ;; show routing protocol rip peer ;; show routing protocol rip database
+ju show rip neighbor ;; show rip statistics ;; show route protocol rip
+ci show ip rip database ;; show ip protocols ;; show ip route rip
+= sessend | Why did a session end? (session end reason) | session end reason incomplete insufficient data aged out aged-out tcp rst reset from client server policy deny tcp fin not applicable unknown tcp udp server-rst client-rst timeout close teardown syn timeout
+fo execute log filter category traffic ;; execute log filter field srcip {{src_ip}} ;; execute log filter field dstip {{dst_ip}} ;; execute log display
+pa show log traffic direction equal backward src in {{src_ip}} ;; show session all filter source {{src_ip}} destination {{dst_ip}} ;; show session id <session id>
+ju show log messages | match RT_FLOW_SESSION_CLOSE | last 50 ;; show security flow session source-prefix {{src_ip}}
+ci [ASA] show logging | include Teardown ;; [ASA] show conn address {{src_ip}} detail
+pa* Application "incomplete": the TCP handshake did not finish, or no data came after it. Usually the server did not answer, or the answer takes another way. "insufficient-data": too little data to see the application. "unknown-tcp": data, but no known application. "not-applicable": dropped before the application was known, by a rule on port or address.
+pa* End reasons: "aged-out" = nothing more came until the timeout. That is normal for UDP and ping. For TCP it often means no answer. "tcp-fin" = normal end. "tcp-rst-from-server" = the server refused or closed it. "tcp-rst-from-client" = the client closed it. "policy-deny" = a rule. "threat" = a security profile. "decrypt-error" and the like = decryption.
+fo* Action in the log: "close" = normal end. "server-rst" = the server refused or closed it. "client-rst" = the client closed it. "timeout" = no more packets, often no answer. "deny" = a rule. "ip-conn" = the connection failed.
+ci* "SYN Timeout" = no answer from the server. "TCP FINs" = normal end. "TCP Reset-I" = reset from the more secure side, "TCP Reset-O" = from the less secure side.
+= offload | Hardware acceleration (offload) | npu asic np6 np7 offload fastpath fast path hardware acceleration auto-asic-offload session offload capture shows nothing
+fo diagnose sys session filter src {{src_ip}} ;; diagnose sys session list ;; diagnose npu np6 port-list ;; diagnose npu np7 port-list
+fo* "npu_state" and "offload=" in the session show it. A sniffer does not see offloaded packets. For a test, turn it off in one rule: "set auto-asic-offload disable".
+pa show session id <session id> | match offload ;; show session info | match offload ;; ~set session offload no ;; ~set session offload yes
+pa* A capture does not see offloaded packets. Turning it off costs CPU, so use it only for a short test and turn it on again.
+ju show security flow session services-offload ;; show chassis fpc pic-status
+= nonsyn | TCP without a handshake (non-SYN, asymmetric) | non syn tcp reject non syn check no-syn-check asymmetric bypass tcp state bypass asymroute out of state first packet not syn
+fo get router info routing-table details {{dst_ip}} ;; show system settings | grep asymroute ;; diagnose debug flow show function-name enable
+pa show session info | match -i "syn" ;; show counter global filter delta yes severity drop | match non_syn ;; ~set session tcp-reject-non-syn no ;; ~set session tcp-reject-non-syn yes
+ju show configuration security flow tcp-session ;; show security flow statistics
+ci [ASA] show asp drop ;; [ASA] show service-policy ;; [ASA] show conn address {{src_ip}} detail
+pa* The "set session" change only lasts until the next commit or restart. The lasting setting is in the GUI, in the TCP settings or a zone protection profile.
+any* The better fix is almost always the routing: both directions over the same firewall. Turning the check off weakens the firewall.
+= commiterr | Why does a commit or change fail? | commit failed error warning validation install failed push failed revert
+fo diagnose debug config-error-log read ;; diagnose debug cli 8 ;; diagnose debug enable
+pa show jobs all ;; show jobs id <job id> ;; show config list changes ;; show commit-locks ;; show config-locks
+ju commit check ;; show | compare ;; show system commit ;; show configuration | compare rollback 1
+ci show running-config | begin {{search}} ;; show logging | last 20 ;; [NX-OS] show accounting log | last 20
+pa* The job shows the text of the error. Common causes: a rule that uses a deleted object, a lock of another administrator, or a zone without an interface.
+= pwrecover | Password lost | password recovery forgot password reset root enable confreg rommon maintenance mode console
+ci show version | include register
+ju show configuration system root-authentication
+fo* If nobody can log in: restore a backup that has a working account, or load the firmware again over the console, which erases the settings. The "maintainer" account is gone since 7.2.4.
+pa* If nobody can log in: maintenance mode on the console only offers a factory reset. Another superuser or Panorama can set a new password.
+ju* On the console, stop the boot, start in single-user mode and choose "recovery". Then set a new root password and commit.
+ci* On the console, stop the boot, skip the startup-config (config register 0x2142, or the boot variable on newer switches), load the config, set a new password, and set the register back.
+ar* Only on the console, in the service OS. The way differs per model, so open the guide for it first. "zeroize" there erases everything.
+= policyhits | Move, copy or rename a rule | clone copy move rule reorder insert before after top rename
+fo config firewall policy ;; ~move {{policy_id}} before <other id> ;; ~clone {{policy_id}} to <new id> ;; end
+pa ~move rulebase security rules "{{policy_name}}" top ;; ~set rulebase security rules "{{policy_name}}" disabled yes ;; ~rename rulebase security rules "{{policy_name}}" to "<new name>"
+ju ~insert security policies from-zone {{src_zone}} to-zone {{dst_zone}} policy {{policy_name}} before policy <other rule> ;; ~deactivate security policies from-zone {{src_zone}} to-zone {{dst_zone}} policy {{policy_name}}
+ci show access-lists {{acl}} ;; ip access-list resequence {{acl}} 10 10 ;; [ASA] show access-list {{acl}}
+
+= wccp | Traffic redirected to a proxy (WCCP) | wccp redirect web cache proxy service group
+ci show ip wccp ;; show ip wccp web-cache detail ;; [ASA] show wccp ;; show running-config | include wccp
+
 ## Not confirmed
 // Commands that could not be found in the vendor's public documentation (checked December 2026).
 // The app marks them. Write them exactly as above, or a whole platform in [brackets]. Remove a line once you have seen it work.
@@ -778,3 +876,7 @@ ve* The options depend on the release and on your access level, so start with -h
 ?ar show ip fib ;; show bgp all-vrf all summary ;; show arp all-vrfs ;; diagnostics ;; show access-list ;; show access-list hitcounts ip {{acl}} interface {{interface}} ;; show copp-policy statistics
 ?ar show logging -r -n 50 ;; show clock ;; show ip interface brief ;; show ip mroute ;; show ip pim neighbor ;; show ipv6 interface brief ;; show https-server ;; clear bgp {{peer_ip}} soft out
 ?ar no page ;; show running-config | begin 20 {{search}} ;; list | include {{search}} ;; repeat
+?ar show arp inspection interface ;; show arp inspection statistics ;; show dhcpv4-snooping binding ;; show nae-script ;; show nae-agent
+?pa set session offload no ;; set session offload yes ;; show session id <session id> | match offload
+?ju show security flow session services-offload ;; clear error bpdu interface {{interface}}
+?fo diagnose npu np6 port-list ;; diagnose npu np7 port-list ;; show system automation-trigger

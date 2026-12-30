@@ -82,7 +82,7 @@ function kbMerge(own, add) {
 function kbSource(x) {
   if (x.re) return [`= ${x.v}${x.u ? ' ?' : ''} | ${x.t}`, ...x.re.map(r => '~ ' + r.source), ...x.weak.map(r => '~? ' + r.source), ...x.ex.map(e => 'e ' + e), ...(x.why ? ['. ' + x.why] : []), ...x.causes.map(c => '- ' + c), ...x.cmds.map(c => `> ${c.c}${c.d ? ' -- ' + c.d : ''}`), ...(x.note ? ['! ' + x.note] : [])].join('\n');
   const M = { chg: '~', dis: '!', del: '!!' }, one = s => s.replace(/\n/g, '\\n'), out = [...(x.cat ? ['## ' + x.cat] : []), `= ${x.id} | ${x.t}${x.k ? ' | ' + x.k : ''}`];
-  Object.entries(x.v).forEach(([v, y]) => { const c = KB_CODE[v]; if (y.gui) out.push(`${c}> ${kbCut(y.gui)}`); (y.cli || []).forEach(z => out.push(`${c} ${z.p ? `[${z.p}] ` : ''}${M[z.r] || ''}${one(z.cmd)}${z.d ? ' -- ' + z.d : ''}`)); if (y.note) out.push(`${c}* ${kbCut(y.note)}`); });
+  Object.entries(x.v).forEach(([v, y]) => { const c = KB_CODE[v]; if (y.gui) out.push(`${c}> ${kbCut(y.gui)}`); (y.cli || []).forEach(z => out.push(`${c} ${z.p ? `[${z.p}] ` : ''}${M[z.r] || ''}${z.g !== undefined ? '@' + z.g : one(z.cmd)}${z.d ? ' -- ' + z.d : ''}`)); if (y.note) out.push(`${c}* ${kbCut(y.note)}`); });
   Object.entries(x.v).forEach(([v, y]) => (y.cli || []).filter(z => z.u).forEach(z => out.push(`?${KB_CODE[v]} ${z.p ? `[${z.p}] ` : ''}${one(z.cmd)}`))); return out.join('\n');
 }
 /* The two forms */

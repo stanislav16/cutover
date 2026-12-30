@@ -1,0 +1,1607 @@
+// The right pages for a question, in the order to look at them, with what to do there.
+// = id | Name | phrases; ...   then "- words" when it is about something else, then: vendor path -- what to do there
+// n vendor name; ...   what each vendor calls it.   * task ids   the tasks to show first.
+// ~ words   what to search for when a vendor has no pages here.
+// Every path must be in gui.txt.
+
+= breakout | Local internet breakout | break out locally; breakout zoom; office 365 breakout; o365 breakout; exclude from breakout; exclude subnet from breakout; saas breakout; teams breakout; break out internet; directly internet; direct internet traffic; send directly internet; break out office 365; break out teams; local breakout; internet breakout; breakout; break out locally; direct internet access; dia; direct internet; traffic directly to internet; local internet; internet backhaul; backhaul internet; backhaul
+- home remote employee laptop vpn ssl globalprotect forticlient anyconnect trends
+* sdwan pbr
+sp Configuration > Overlays & Security > Business Intent Overlays -- For all sites of an overlay. Open the overlay and "Breakout Traffic to Internet & Cloud Services", and put "Break Out Locally" on top of the preferred order. Keep "Backhaul Via Overlay" below it: with nothing below it, traffic can be dropped when the line is bad.
+sp Configuration > Templates & Policies > Policies > Route Policies -- For one site or an exception. Match the IP, application or ACL, and set the destination to pass-through. Use a number between 10000 and 19999: templates overwrite 1000 to 9999, and 20000 to 24999 belong to Orchestrator.
+sp Configuration > Overlays & Security > Internal Subnets -- Networks in this list never break out. Look here when a public address still goes through the overlay.
+sp Monitoring > Bandwidth > Flows -- Check it: find the flow and look at its outbound tunnel. Reset the flow after a change, because running flows can keep the old path.
+sp Monitoring > Performance > Internet Breakout -- See the quality of the lines that are used for breakout.
+ve Configure > Edges > [edge] > Business Policy -- Add a rule with destination Internet. Network Service "Direct" breaks out at the site, "Internet Backhaul" sends it to a hub. The first rule that matches counts.
+ve Configure > Profiles -- The same rule for all sites with this profile: open the profile, then Business Policy.
+ve Configure > Edges > [edge] > Device > VPN Services > Cloud VPN -- Conditional BackHaul: use the hub only when the internet line of the site is down.
+ve Monitor > Edges > [edge] > Flows -- Check it: see the business policy and the next hop of the flow.
+fo Network > SD-WAN > SD-WAN Rules -- Add a rule for the internet service or destination, and choose the internet lines instead of the VPN. Put it above the wider rules.
+fo Policy & Objects > Firewall Policy -- Allow it from the LAN to the internet zone, with NAT on.
+fo Network > Static Routes -- The internet line also needs a default route. SD-WAN rules only choose between lines that have a route.
+fo Network > Policy Routes -- Without SD-WAN: send this source or destination to the internet line.
+pa Policies > Policy Based Forwarding > Forwarding -- Send this source or destination to the internet interface. Matching on an application is not advised here.
+pa Policies > SD-WAN > Path Selection -- With SD-WAN: choose the profile that uses the internet lines.
+pa Policies > NAT > Translated Packet -- The traffic needs a source NAT rule to the internet zone.
+pa Policies > Security -- Allow it from the inside zone to the internet zone.
+
+= routepolicy | Route policy | business policy; send subnet another path; send subnet over another line; pbr rule; route policy; policy route; policy based routing; pbr; policy based forwarding; steer traffic; force traffic over; exception from overlay; exclude from overlay; bypass overlay; outside overlay; pass-through traffic; passthrough traffic; not through overlay
+- bgp prefix map
+n fo policy route; pa policy based forwarding (PBF); ju filter based forwarding; ci policy based routing (route-map); ar policy based routing; sp route policy; ve business policy
+* pbr
+~ policy based routing
+sp Configuration > Templates & Policies > Policies > Route Policies -- For an exception to the overlays: match the IP, application or ACL, and choose an overlay, pass-through or drop. Use a number between 10000 and 19999: templates overwrite 1000 to 9999, and 20000 to 24999 belong to Orchestrator.
+sp Configuration > Overlays & Security > Business Intent Overlays -- For all sites: the match of the overlays decides first which traffic goes where. Orchestrator makes the route policies from it.
+sp Configuration > Templates & Policies > ACLs > Access Lists -- Make the access list that the policy or the overlay matches on.
+sp Monitoring > Bandwidth > Flows -- Check which overlay and tunnel the flow uses now. Reset the flow after a change.
+ve Configure > Edges > [edge] > Business Policy -- Match the traffic, then choose the network service and the link.
+ve Configure > Edges > [edge] > Device > Routing & NAT > Static Route Settings -- To send a whole network to another next hop.
+fo Network > Policy Routes -- Match the source, destination and port, then choose the interface and gateway. Policy routes come before SD-WAN rules.
+fo Network > SD-WAN > SD-WAN Rules -- With SD-WAN, use a rule here instead.
+fo Network > Routing Objects -- Did you mean a route map or prefix list for BGP or OSPF? Those are here.
+pa Policies > Policy Based Forwarding > Forwarding -- Match the source and destination, then choose the interface and next hop. A monitor turns the rule off when the next hop is down.
+pa Policies > Policy Based Forwarding > Source -- Choose the zone or interface where the traffic comes in.
+
+= overlay | Which overlay the traffic uses | bio match; bio order; match order; wrong overlay; which overlay; overlay not matching; flow overlay; traffic overlay; overlay policy; business intent overlay; bio; intent overlay; overlay; change overlay; overlay match
+- tunnel apply down
+* overlaypol
+~ sd-wan
+sp Monitoring > Bandwidth > Flows -- Find the flow and see its overlay and tunnels.
+sp Configuration > Overlays & Security > Business Intent Overlays -- See the order and the match of the overlays. The first one that matches is used.
+sp Configuration > Templates & Policies > Policies > Route Policies -- See if a rule with a lower number sends it somewhere else.
+sp Configuration > Overlays & Security > Apply Overlays -- See which overlays are on this site.
+ve Configure > Edges > [edge] > Business Policy -- See which rule matches. The first one counts.
+ve Monitor > Edges > [edge] > Flows -- See the business policy of the flow.
+
+= chooselink | Send traffic over a chosen line | wan2 backup; wan as backup; backup line; send traffic to hub; hot standby; private link; public link; auto detect overlay; user defined overlay; prefer mpls; mpls over internet; prefer internet line; prefer isp; internet over mpls; prefer one link; prefer line; application over mpls; send over mpls; traffic over mpls; over internet line; link steering; path selection; best line; voice over line; use backup line; failover backup link; backup link; backup line; primary link; link priority; link order; wan failover
+- bgp hub
+* sdwan track
+~ ip sla track
+sp Configuration > Overlays & Security > Business Intent Overlays -- Open the overlay. Primary, Secondary and Backup choose the lines, and the service levels say when to change.
+sp Configuration > Templates & Policies > Policies > Route Policies -- For an exception at one site.
+sp Configuration > Overlays & Security > Interface Labels -- The names of the lines, such as MPLS and INET.
+sp Configuration > Networking > Deployment -- Check which label each WAN port has.
+sp Monitoring > Bandwidth > Flows -- Check which tunnel the flow uses. Reset it after a change.
+ve Configure > Edges > [edge] > Business Policy -- Link Steering: choose the transport group, interface or WAN link, and Mandatory, Preferred or Available.
+ve Configure > Edges > [edge] > Device > Connectivity > Interfaces > WAN Link Configuration > [link] -- For a backup line: set the link mode here.
+fo Network > SD-WAN > SD-WAN Rules -- Put the lines in the order you want, or choose by quality.
+fo Network > SD-WAN > Performance SLAs -- The test that decides if a line is good enough.
+fo Network > Static Routes -- Without SD-WAN: use distance and priority.
+pa Policies > SD-WAN > Path Selection -- With SD-WAN: choose the traffic distribution profile.
+pa Policies > Policy Based Forwarding > Forwarding -- Without SD-WAN: send it to one interface, with a monitor.
+pa Objects > SD-WAN Link Management > Traffic Distribution Profile -- The order of the lines.
+
+= sdsite | New site | ztp; zero touch provisioning; zero touch; edge activation; activation key; activate edge; approve appliance; discovered appliance; replace edge; replace appliance; edge replacement; onboard site; onboard new site; bring new edge; new site; add site; bring up site; new appliance; new edge; add appliance; add edge; zero touch; ztp; preconfigure; preconfiguration; new branch
+* activate
+sp Configuration > Overlays & Security > Discovery > Preconfiguration -- Prepare the settings before the appliance is online.
+sp Configuration > Overlays & Security > Discovery > Discovered Appliances -- Approve the appliance when it calls in.
+sp Configuration > Networking > Deployment -- Interfaces, IPs, next hops, labels and bandwidth.
+sp Configuration > Overlays & Security > Apply Overlays -- Add the site to the overlays.
+sp Configuration > Templates & Policies > Apply Template Groups -- Add the standard settings.
+ve Configure > Edges -- Add Edge, choose the profile, and send the activation email.
+ve Configure > Edges > [edge] > Device > Connectivity > Interfaces > [interface] -- Set the WAN and LAN addresses.
+
+= sdaddr | IP address, gateway or VLAN of a site | wan ip; lan ip; interface ip; public ip; next hop; gateway ip; isp ip; change wan; change isp; change provider; ip address interface
+- peer vpn nat dhcp route bgp vrrp block allow object
+* intf svi
+~ interface ip address
+sp Configuration > Networking > Deployment -- All addresses, VLANs, labels, zones and next hops of the site are here. A change can interrupt the site.
+sp Configuration > Networking > Interfaces -- See the state and address of each port.
+sp Configuration > Networking > Routing > Routes -- For a new LAN network: check that it is announced to the other sites.
+ve Configure > Edges > [edge] > Device > Connectivity > Interfaces > [interface] -- Address, gateway and VLAN of a routed port. Check the override box first.
+ve Configure > Edges > [edge] > Device > Connectivity > VLAN -- LAN networks, with their gateway address and DHCP.
+fo Network > Interfaces > [interface] -- Address, VLAN and allowed access. For a new VLAN: Create New > Interface.
+fo Network > Static Routes -- The gateway of the provider.
+pa Network > Interfaces > Ethernet > [Layer 3 interface] -- The address, zone and virtual router.
+pa Network > Interfaces > Ethernet > [Layer 3 subinterface] -- For a VLAN: the tag, address and zone.
+
+= sdbw | Bandwidth of a line | increase bandwidth; bandwidth increase; increase bandwidth of site; bandwidth measurement; measure bandwidth; burst mode; slow start; wan link speed; change bandwidth; line bandwidth; wan bandwidth; circuit speed; line speed; bandwidth upgrade; inbound bandwidth; outbound bandwidth; upgrade line
+- who usage using top limit application user
+* wanlink
+~ interface bandwidth
+sp Configuration > Networking > Deployment -- Outbound and inbound bandwidth of each WAN port. Change both, and check the total against the license.
+sp Configuration > Templates & Policies > Shaping > Shaper -- The share that each traffic class gets.
+sp Configuration > Overlays & Security > Licensing > Licenses -- Check that the license allows the new speed.
+ve Configure > Edges > [edge] > Device > Connectivity > Interfaces > WAN Link Configuration > [link] -- Bandwidth measurement, or type the speed yourself.
+
+= sdroute | Networks and routes between sites | add subnet; advertise subnet; advertise route; announce subnet; announce network; site subnet; subnet sharing; share subnet; lan subnet; add static route; static route; add route; subnet not reachable; redistribute route
+- bgp vpn phase tunnel proxy ipsec ospf address object
+* static route
+~ static route
+sp Configuration > Networking > Routing > Routes -- Add Route for a network behind another router. The options on top announce the local networks to the other sites.
+sp Configuration > Networking > Deployment -- For a new network directly on the appliance: add the VLAN or address here.
+sp Configuration > Networking > Routing > Admin Distance -- Which kind of route wins when two are the same.
+sp Support > Technical Assistance > Routing Peer Table -- See what the other sites send and receive.
+ve Configure > Edges > [edge] > Device > Routing & NAT > Static Route Settings -- Add the network and turn on Advertise.
+ve Configure > Overlay Flow Control -- See which site announces a network, and which one is preferred.
+ve Configure > Edges > [edge] > Device > Connectivity > VLAN -- Advertise for a LAN network.
+
+= sdreturn | Traffic goes and returns another way | symmetric return; enforce symmetric return; bandwidth measurement asymmetric; asymmetric routing; asymmetric; asymmetric traffic; prefer hub; prefer one hub; hub priority; preferred hub; return path
+- packet
+* route
+~ route
+sp Monitoring > Bandwidth > Flows -- Look at the same flow on both sites, and compare the tunnels.
+sp Configuration > Networking > Routing > Peer Priority -- Prefer one hub when several announce the same network.
+sp Configuration > Networking > Routing > Routes -- Compare the metric of the network on both hubs.
+sp Configuration > Networking > Routing > Admin Distance -- Which kind of route wins.
+ve Configure > Overlay Flow Control -- See and change the preferred exit for the network.
+ve Configure > Edges > [edge] > Device > VPN Services > Cloud VPN -- The order of the hubs.
+fo Network > SD-WAN > SD-WAN Rules -- Check that both directions use the same line.
+fo Dashboard > Network -- Routing widget: look up the route in both directions.
+pa Network > Virtual Routers > Static Routes -- Compare the routes for both directions.
+pa Policies > Policy Based Forwarding > Forwarding -- Enforce Symmetric Return sends answers back the way they came.
+
+= sdfirewall | Allow or block traffic | remove policy; remove old policy; remove rule; add ips to rule; existing rule; block traffic with firewall; block traffic; acl entry; firewall rule; add firewall rule; allow ip; block ip; block traffic; allow traffic; open port; security policy; zone policy; block between zones; allow between zones; traffic between zones; firewall policy; new rule; add rule; blocked by firewall; deny traffic
+- nat global website country application appliance publish matrix url
+n fo firewall policy; pa security policy; ju security policy; ci access rule (ACL); ar ACL; sp firewall zone policy; ve firewall rule
+* policy
+~ access rule security policy
+sp Configuration > Overlays & Security > Security > Firewall Zone Security Policies -- The rules between the zones of a site.
+sp Configuration > Overlays & Security > Security > Firewall Zone Matrix -- The rules for all sites at once.
+sp Configuration > Networking > Deployment -- See which zone each interface is in, and the firewall mode of the WAN ports.
+sp Configuration > Templates & Policies > ACLs > Address Groups -- Make a group when you need many addresses.
+sp Monitoring > Security Insights & Experience > Firewall Drops -- See what is blocked.
+ve Configure > Edges > [edge] > Firewall -- New Rule. Rules of the edge come before those of the profile.
+ve Configure > Object Groups > Address Groups -- Make a group when you need many addresses.
+ve Monitor > Firewall Logs -- See what is blocked. Logging has to be on in the rule.
+fo Policy & Objects > Firewall Policy -- Create New. Put it above any wider deny rule.
+fo Policy & Objects > Addresses -- Make the address objects first.
+fo Log & Report > Forward Traffic -- See what is allowed and blocked.
+pa Policies > Security -- Add, then put it above any wider deny rule, and commit.
+pa Objects > Addresses -- Make the address objects first.
+pa Monitor > Logs > Traffic -- See what is allowed and blocked.
+
+= sdguest | Guest network with internet only | guest wifi; guest network; guest internet; guest wifi internet; internet only; guest vlan
+* vlan
+~ vlan
+sp Configuration > Networking > Deployment -- Make the VLAN, and give it its own zone or segment.
+sp Configuration > Overlays & Security > Security > Firewall Zone Security Policies -- Allow the guest zone to the internet, and nothing else.
+sp Configuration > Overlays & Security > Business Intent Overlays -- Use a guest overlay that breaks out locally.
+ve Configure > Edges > [edge] > Device > Connectivity > VLAN -- Make the VLAN, in its own segment.
+ve Configure > Edges > [edge] > Firewall -- Allow the guests to the internet, and nothing else.
+ve Configure > Edges > [edge] > Business Policy -- Send the guests out with "Direct".
+fo Network > Interfaces > [interface] -- Make the VLAN, with DHCP.
+fo Policy & Objects > Firewall Policy -- Allow the guest network to the internet with NAT, and nothing else.
+pa Network > Interfaces > Ethernet > [Layer 3 subinterface] -- Make the VLAN, in its own zone.
+pa Policies > Security -- Allow the guest zone to the internet zone, and nothing else.
+pa Policies > NAT > Translated Packet -- Check that a source NAT rule covers the guests.
+
+= sdtunnel | Tunnels between sites | site cannot reach site; site cant reach another site; site to site unreachable; tunnel settings; auto tunnel; tunnel exception; ipsec udp; ipsec key rotation; tunnel down; overlay down; overlay tunnel down; tunnel status; tunnel state; tunnel health; site tunnel; underlay tunnel; tunnel flapping
+- phase user sso
+* vpn vpndbg
+~ ipsec vpn
+sp Configuration > Networking > Tunnels > Tunnels -- See the state of the overlay and underlay tunnels. When only one line is down, only its underlay tunnels are down.
+sp Monitoring > Tunnel Health > Live View -- Loss, latency and jitter now.
+sp Monitoring > Summary > Alarms -- See when it went down.
+sp Configuration > Networking > Tunnels > Tunnel Troubleshooting -- Look for the cause.
+sp Configuration > Networking > Interfaces -- Check that the WAN port is up.
+ve Monitor > Edges > [edge] > Paths -- The state and quality to each other site.
+ve Monitor > Network Services -- Tunnels to other vendors.
+ve Monitor > Events -- See when it went down.
+fo Dashboard > Network -- IPsec widget: see the state, and bring the tunnel up.
+fo VPN > IPsec Tunnels -- See the state and the settings.
+fo Log & Report > System Events -- VPN events: see why it went down.
+pa Network > IPSec Tunnels -- See the state. Tunnel Info and IKE Info show the details.
+pa Monitor > Logs > System -- Search for "( subtype eq vpn )" to see why it went down.
+pa Network > Network Profiles > IKE Gateways > General -- The settings of phase 1.
+
+= sdipsec | IPsec tunnel to another vendor | remote subnet not reachable; not reachable over vpn; nsd; nsd via gateway; nsd via edge; vpn tunnel green; tunnel green red; ipsec third party; third party ipsec; ipsec to other vendor; ipsec tunnel; third party tunnel; tunnel to third party; third party vpn; tunnel to customer; passthrough tunnel; site to site vpn; new vpn; ipsec vpn; tunnel to firewall; tunnel to azure; tunnel to aws; non sd-wan
+- down user ssl remote subnet network key psk
+* vpn
+~ ipsec vpn
+sp Configuration > Networking > Tunnels > Tunnels -- Passthrough > Add Tunnel. Fill in both IPs, IKE, IPsec and the key.
+sp Configuration > Networking > Virtual Tunnel Interfaces (VTI) -- Needed for BGP or routes through the tunnel.
+sp Configuration > Networking > Routing > Routes -- Send the network of the other side to the VTI.
+sp Configuration > Cloud Services > Service Orchestration -- For the same service from many sites.
+ve Configure > Network Services -- Make the Non SD-WAN Destination, via Gateway or via Edge.
+ve Configure > Edges > [edge] > Device > VPN Services > Non SD-WAN Destination via Edge -- Turn it on for this edge, and choose the WAN link.
+ve Monitor > Network Services -- See if the tunnel is up.
+fo VPN > IPsec Tunnels -- Create New. In 7.6 and newer: VPN > VPN Tunnels.
+fo Network > Static Routes -- Route the other network into the tunnel.
+fo Policy & Objects > Firewall Policy -- Allow it in both directions, without NAT.
+pa Network > IPSec Tunnels -- Phase 2, the tunnel interface and the proxy IDs.
+pa Network > Network Profiles > IKE Gateways > General -- Phase 1: the peer and the key.
+pa Network > Virtual Routers > Static Routes -- Route the other network into the tunnel.
+
+= sdquality | Loss, latency and jitter | packet loss; loss; latency; jitter; link quality; line quality; bad line; slow line; slow site; voice quality; bad voice; mos; bad calls; brownout; high latency
+- ftp port error
+* wanlink intf
+~ interfaces
+sp Monitoring > Tunnel Health > Live View -- What happens now, for each tunnel.
+sp Monitoring > Tunnel Health > Loss -- Over time. Compare the lines: when one line is bad to all sites, it is the provider.
+sp Monitoring > Tunnel Health > Latency -- Over time.
+sp Monitoring > Tunnel Health > MOS -- Voice quality.
+sp Monitoring > Bandwidth > Interface Bandwidth -- Check that the line is not just full.
+sp Administration > Tools > Link Integrity Test -- Test the line between two sites.
+ve Monitor > Edges > [edge] > QoE -- Quality for voice, video and data, and how much the edge repaired.
+ve Monitor > Edges > [edge] > Links -- Loss, latency and jitter of each line.
+ve Monitor > Edges > [edge] > Paths -- The same, to each other site.
+fo Network > SD-WAN > Performance SLAs -- Loss, latency and jitter of each line.
+fo Dashboard > Network -- SD-WAN and interface widgets.
+
+= sdoffline | Site or appliance is offline | appliance offline; site offline; edge offline; appliance unreachable; site down; edge down; appliance down; not reachable in orchestrator; unreachable appliance; appliance not reachable; lost connection to orchestrator
+* edgeconn
+sp Monitoring > Summary > Alarms -- See when it was lost, and what else went down.
+sp Administration > Tools > Reachability -- See if Orchestrator reaches the appliance.
+sp Configuration > Networking > Tunnels > Tunnels -- On another site: when its tunnels are up, only the management connection is lost.
+sp Monitoring > Summary > Health Map -- See since when.
+ve Monitor > Events -- See when the edge and its links went down.
+ve Monitor > Edges > [edge] > Overview -- The state of the links.
+ve Diagnostics > Remote Actions > [edge] -- Restart the service or the edge, when it is still connected.
+
+= sdwebsite | Block or allow a website | response pages; url admin override; password for blocked page; url category; custom url category; web filtering; webfilter override; url filtering profile; safe search; block page; response page; block website; allow website; block url; url filter; url exception; web filter; url filtering; website blocked; allow url; whitelist url; blocked category
+* utm
+~ web filtering url
+sp Security > Appliance Security > Secure Web Services -- URL filtering, on versions and licenses that have it.
+sp Configuration > Overlays & Security > Security > Firewall Zone Security Policies -- Block by application or domain in a rule.
+sp Configuration > Overlays & Security > Business Intent Overlays -- See if web traffic goes to a cloud service such as Zscaler. Then block it there.
+fo Security Profiles > Web Filter > [profile] -- Categories and the static URL filter. Add an exception to the URL filter with "Exempt" or "Allow".
+fo Policy & Objects > Firewall Policy -- Check which web filter profile the rule uses.
+fo Security Profiles > Web Rating Overrides -- Put a site in another category.
+pa Objects > Security Profiles > URL Filtering -- Choose what to do with each category.
+pa Objects > Custom Objects > URL Category -- Make a list for sites to allow or block.
+pa Monitor > Logs > URL Filtering -- See what is blocked, and its category.
+
+= sdzscaler | Cloud security such as Zscaler | saas via zscaler; send via zscaler; zscaler; zia; netskope; cloud security; cloud proxy; secure web gateway; prisma access; sse
+sp Configuration > Cloud Services > Zscaler Internet Access -- The account, the lines and the tunnels to Zscaler.
+sp Configuration > Overlays & Security > Business Intent Overlays -- Put Zscaler in the preferred order of the breakout, or no traffic goes there.
+sp Configuration > Cloud Services > Service Orchestration -- For other cloud services.
+sp Configuration > Networking > Tunnels > Tunnels -- See if the passthrough tunnels are up.
+ve Configure > Network Services -- Make the Cloud Security Service.
+ve Configure > Edges > [edge] > Device > VPN Services > Cloud Security Service -- Turn it on for this edge.
+ve Configure > Edges > [edge] > Business Policy -- Send the web traffic there with "Internet Backhaul".
+ve Monitor > Network Services -- See if the tunnels are up.
+
+= sdusage | Who uses the bandwidth | who uses bandwidth; bandwidth usage; bandwidth user; top talkers; top talker; line full; link full; bandwidth report; utilisation; utilization; traffic report; who downloads
+* toptalkers
+~ top applications traffic
+sp Monitoring > Bandwidth > Top Talkers -- The addresses with the most traffic.
+sp Monitoring > Bandwidth > Application Bandwidth -- The applications with the most traffic.
+sp Monitoring > Bandwidth > Interface Bandwidth -- How full each line is.
+sp Monitoring > Bandwidth > Flows -- What runs now. Sort by bytes.
+ve Monitor > Edges > [edge] > Sources -- The devices with the most traffic.
+ve Monitor > Edges > [edge] > Applications -- The applications with the most traffic.
+ve Monitor > Edges > [edge] > Links -- How full each line is.
+fo Dashboard > FortiView Sources -- The addresses with the most traffic.
+fo Dashboard > FortiView Applications -- The applications with the most traffic.
+pa ACC > ACC Tabs -- Network Activity: the users, addresses and applications with the most traffic.
+pa Monitor > App Scope > Network Monitor -- Traffic over time.
+
+= sdflow | Follow one connection | flow; see flows; active flows; reset flow; session; sessions; flow table; current connections; where does traffic go; flow details
+- export netflow cli monitor quota
+n fo session; pa session; ju flow session; ci connection (conn); sp flow; ve flow
+* session
+~ session
+sp Monitoring > Bandwidth > Flows -- Filter on the IP. You see the overlay, the tunnels, the zones and the application. Reset is here too, and it interrupts the connection.
+sp Support > Technical Assistance > Packet Capture -- When the flow is not there at all: see if packets arrive.
+sp Monitoring > Security Insights & Experience > Firewall Drops -- See if a zone rule blocks it.
+ve Monitor > Edges > [edge] > Flows -- Filter on the IP. You see the business policy, the firewall rule and the next hop.
+ve Diagnostics > Remote Diagnostics > [edge] -- "List Active Flows", and "Flush Flows" to end them. Flushing interrupts connections.
+
+= sdqos | QoS and bandwidth limits | per ip shaper; shared shaper; guaranteed bandwidth; scheduler; class map; policy map; egress max; dscp; tos; class of service; cos; limit bandwidth; bandwidth limit; rate limit user; police; policer; policing; qos; quality of service; traffic class; shaper; shaping; limit bandwidth; rate limit; prioritise voice; prioritize voice; priority for application; dscp marking; dscp
+- dos report
+n fo traffic shaping; pa QoS; ju class of service (CoS); ci QoS; ar QoS; sp shaper; ve business policy
+* qos
+~ qos
+sp Configuration > Overlays & Security > Business Intent Overlays -- Each overlay gives its traffic a traffic class and DSCP.
+sp Configuration > Templates & Policies > Shaping > Shaper -- Priority, and lowest and highest bandwidth of each traffic class.
+sp Configuration > Templates & Policies > Policies > QoS Policies -- For an exception: give certain traffic another class or DSCP.
+sp Monitoring > Bandwidth > Traffic Class Bandwidth -- Check how much each class uses.
+ve Configure > Edges > [edge] > Business Policy -- Priority, rate limit and DSCP of the traffic.
+ve Monitor > Edges > [edge] > Business Priority -- Check how much each priority uses.
+fo Policy & Objects > Traffic Shaping > Traffic Shaping Policies -- Which traffic is limited, and by which shaper.
+fo Policy & Objects > Traffic Shaping > Traffic Shapers -- The limits themselves.
+pa Policies > QoS -- Give the traffic a class.
+pa Network > QoS -- Turn it on for the outgoing interface.
+pa Network > Network Profiles > QoS -- The limits of each class.
+
+= sdnat | NAT | lan side nat; lan-side nat; nat on lan; nat; branch nat; nat rule; overlapping subnet; outgoing address; translate address
+- port forward destination publish inbound dnat server
+* nat
+~ nat
+fo Policy & Objects > Firewall Policy -- Source NAT is a switch in the rule.
+fo Policy & Objects > Virtual IPs > Create New > Virtual IP -- Destination NAT: publish a server.
+fo Policy & Objects > IP Pools -- Other outgoing addresses for source NAT.
+pa Policies > NAT > Original Packet -- Which traffic the rule is for. The first rule that matches counts.
+pa Policies > NAT > Translated Packet -- What the source or destination becomes.
+sp Configuration > Networking > Branch NAT -- Translate addresses on the LAN side, for example for overlapping networks.
+sp Configuration > Networking > Deployment -- NAT to the internet address: the firewall mode "Stateful+SNAT" of the WAN port.
+sp Configuration > Overlays & Security > Security > Inbound Port Forwarding -- To reach a server from outside.
+sp Configuration > Networking > Routing > Routing Segmentation (VRF) -- NAT between segments.
+ve Configure > Edges > [edge] > Device > Routing & NAT > LAN-Side NAT Rules -- Translate LAN addresses, for example for overlapping networks.
+ve Configure > Edges > [edge] > Firewall > Port Forwarding & 1:1 NAT -- To reach a server from outside.
+ve Configure > Edges > [edge] > Business Policy -- NAT for traffic that a rule sends out directly.
+
+= sdapp | Your own application | first packet iq; custom app; custom application; application definition; define application; own application; unknown application; app definition; application not recognised; application group
+- fmc
+~ application
+pa Objects > Applications -- Add your own: by port, or with a signature. Then use it in a rule.
+pa Policies > Application Override > Protocol/Application -- Give traffic on a port this application. It is then not inspected further.
+fo Security Profiles > Application Signatures -- Your own application signature.
+sp Configuration > Templates & Policies > Applications & SaaS > Application Definitions -- Define it by domain, address or port.
+sp Configuration > Templates & Policies > Applications & SaaS > Application Groups -- Put it in a group that overlays and rules use.
+sp Monitoring > Bandwidth > Flows -- Check that the flow has the right application. New definitions count for new flows.
+
+= sdha | Two appliances at one site | failover active; failover standby; ha pair; edgeha; edge ha; high availability; ha; redundant appliance; second appliance; ha failover; ha status; active standby
+n fo HA cluster; pa high availability; ju chassis cluster; ci failover; ar VSX; sp EdgeHA; ve high availability
+* ha
+~ high availability cluster
+sp Configuration > Networking > Deployment -- EdgeHA: turn it on and choose the HA interface.
+sp Configuration > Networking > VRRP -- See which of the two is the master.
+sp Monitoring > Summary > Alarms -- See when it switched over.
+ve Configure > Edges > [edge] > Device > High Availability -- Turn on the pair, or a cluster.
+ve Diagnostics > Remote Actions > [edge] -- Force HA Failover. This interrupts traffic for a moment.
+ve Monitor > Events -- See when it switched over.
+
+= sdbackup | Back up and restore | backup config; back up; backup; restore; restore config; configuration history; roll back; rollback; compare config; old config; revert
+- line link isp hub overlay database
+* backup rollback
+~ configuration backup
+sp Administration > Software > Backup & Restore > Backup Now -- Make one before a change.
+sp Administration > Software > Backup & Restore > Configuration History -- Compare, download or restore an older one.
+sp Orchestrator > Orchestrator Server > Tools > Audit Logs -- See what was changed, and by whom.
+
+= sdwho | Who changed something | who changed; audit log; audit; what changed; change log; last change
+* whochanged
+~ audit log
+sp Orchestrator > Orchestrator Server > Tools > Audit Logs -- Filter on the appliance and the time.
+sp Administration > Software > Backup & Restore > Configuration History -- Compare two versions of the configuration.
+ve Monitor > Events -- Filter on the edge and the time. You see the user.
+
+= sdalarm | Alarms | tca; threshold crossing alert; threshold alert; alarm; alarms; active alarms; alerts; site alarms; current problems
+- email mail receiver
+* alarm
+~ alarms
+sp Monitoring > Summary > Alarms -- Active and old alarms. Acknowledge or clear them here.
+sp Support > User Documentation > Alarm Descriptions -- What each alarm means, and what to do.
+ve Monitor > Alerts -- What was sent, and when.
+ve Monitor > Events -- Everything that happened.
+
+= sdsyslog | Send logs to a syslog server | syslog; syslog server; remote logging; send logs; log server; siem
+* syslog
+~ syslog
+sp Administration > General Settings > Setup > Logging -- See the log servers of an appliance.
+sp Configuration > Templates & Policies > Templates -- To change it for many sites: the Logging template.
+sp Support > Technical Assistance > Orchestrator Remote Log Receivers -- For the logs of Orchestrator itself.
+
+= sdtemplate | Templates | template; template group; apply template; templates; standard settings; template not applied
+- deployment profile
+sp Configuration > Templates & Policies > Templates -- Change the template itself. This counts for all sites that use it.
+sp Configuration > Templates & Policies > Apply Template Groups -- Choose which sites use it.
+sp Administration > Tools > Synchronize Appliance Configuration -- When Orchestrator and the appliance do not show the same.
+ve Configure > Profiles -- A profile holds the settings for many edges.
+
+= sdupgrade | Upgrade | upgrade orchestrator; upgrade appliance; upgrade; upgrade edge; new version; firmware; upgrade ecos
+- line bandwidth
+* images
+~ software upgrade
+sp Administration > Software > Upgrade > Software Versions -- See the version on both partitions.
+sp Administration > Software > Backup & Restore > Backup Now -- Make a backup first.
+sp Administration > Software > Upgrade > Upgrade Appliances -- Choose the version and the time. Upgrade Orchestrator first when the new version needs it.
+ve Configure > Edges -- Select the edge, then Assign Software Image. The edge restarts.
+
+= sdsegment | Segments (VRF) | segment; vrf; new segment; segmentation; routing segment; inter segment routing; between segments
+- sctp
+n fo VRF or VDOM; pa virtual router; ju routing instance; ci VRF; ar VRF; sp segment; ve segment
+* vrf
+~ vrf
+sp Configuration > Networking > Routing > Routing Segmentation (VRF) -- Make the segment, and choose its overlays, zones and the routing to other segments.
+sp Configuration > Networking > Deployment -- Put the interface in the segment.
+ve Configure > Segments -- Make the segment.
+ve Configure > Profiles > [profile] > Device -- Add the segment to the profile.
+
+= sdlinkdown | Port or line is down | flapping; port flapping; link flapping; interface flapping; link down; interface down; port down; line down; circuit down; wan down; isp down; interface status; port status
+- turn
+* intf
+~ interfaces
+sp Configuration > Networking > Interfaces -- State, speed and duplex of each port.
+sp Monitoring > Summary > Alarms -- See when it went down.
+sp Configuration > Networking > Tunnels > Tunnels -- Port up, but all tunnels of that line down? Then it is the provider.
+ve Monitor > Edges > [edge] > Links -- The state of each line.
+ve Monitor > Events -- See when it went down.
+ve Diagnostics > Remote Diagnostics > [edge] -- "Interface Status" shows speed and duplex.
+
+// Words of all vendors, also for the same thing on another vendor.
+= vdom | Virtual firewalls | vdom; virtual domain; vsys; virtual system; security context; context; multi context; logical system; lsys; tenant; multi vdom; multi tenancy
+n fo VDOM; pa virtual system (vsys); ju logical system or tenant system; ci security context
+* vsys
+~ virtual system logical systems contexts
+fo System > VDOM -- Make and see the VDOMs. Turn on VDOMs first under System > Settings.
+pa Device > Virtual Systems -- Make and see the virtual systems. They need a license on most models.
+
+= vrouter | Virtual router and VRF | virtual router; logical router; routing instance; vrf lite; virtual routing
+- segment
+n fo VRF; pa virtual router, or logical router; ju routing instance; ci VRF; ar VRF
+* vrf
+~ vrf routing instance
+fo Network > Interfaces > [interface] -- The VRF ID is a setting of the interface.
+pa Network > Virtual Routers -- The routes, interfaces and protocols. "More Runtime Stats" shows the routing table.
+pa Network > Routing > Logical Routers -- The same with Advanced Routing turned on.
+
+= vip | Destination NAT (publish a server) | vip; virtual ip; dnat; destination nat; port forward; port forwarding; port mapping; pat inbound; static nat; one to one nat; 1:1 nat; mip; publish server; inbound nat; nat inbound; expose server
+- vrrp hsrp gateway cluster vpn
+n fo virtual IP (VIP); pa destination NAT rule; ju destination NAT or static NAT; ci object NAT (static); sp inbound port forwarding; ve port forwarding
+* nat
+~ destination nat
+fo Policy & Objects > Virtual IPs > Create New > Virtual IP -- The public address and port, and the real server behind it.
+fo Policy & Objects > Firewall Policy -- Allow it from the internet, with the virtual IP as the destination.
+pa Policies > NAT > Translated Packet -- Destination translation: the real server. In the original packet, both zones are the internet zone.
+pa Policies > Security -- Allow it from the internet zone to the zone of the server, with the public IP as the destination.
+sp Configuration > Overlays & Security > Security > Inbound Port Forwarding -- The public port, and the server and port behind it.
+sp Configuration > Networking > Deployment -- Check the firewall mode of the WAN port.
+ve Configure > Edges > [edge] > Firewall > Port Forwarding & 1:1 NAT -- The public port or address, and the server behind it.
+
+= ippool | Source NAT | source nat; snat; source nat pool; nat pool; no nat rule; outgoing nat; ip pool; nat overload; dynamic nat; outbound nat; hide nat; masquerade; central nat; central snat; pat; dipp; dynamic ip and port; interface nat; nat exemption; no nat; nat0; identity nat; nat exempt
+n fo IP pool; pa source NAT rule (dynamic IP and port); ju source NAT pool; ci dynamic PAT
+* nat
+~ source nat
+fo Policy & Objects > Firewall Policy -- NAT is a switch in the rule: use the address of the interface, or an IP pool. Turn it off for no NAT.
+fo Policy & Objects > IP Pools -- Other outgoing addresses.
+fo Policy & Objects > Central SNAT -- Only when central NAT is on. Then the rules are here.
+pa Policies > NAT > Translated Packet -- Source translation: "Dynamic IP And Port". For no NAT, choose "None" and put the rule on top.
+pa Policies > NAT > Original Packet -- Which traffic the rule is for.
+sp Configuration > Networking > Deployment -- NAT to the internet address: the firewall mode "Stateful+SNAT" of the WAN port.
+sp Configuration > Networking > Branch NAT -- Translate addresses on the LAN side.
+ve Configure > Edges > [edge] > Device > Connectivity > Interfaces > [interface] -- NAT Direct Traffic: NAT to the address of the port.
+ve Configure > Edges > [edge] > Device > Routing & NAT > LAN-Side NAT Rules -- Translate addresses on the LAN side.
+
+= proxyid | Networks in a VPN (phase 2) | ipsec sa; security ipsec sa; auto negotiate; replay; proxy id; proxy ids; phase 2; phase2; phase 2 selector; phase2 selector; quick mode selector; traffic selector; encryption domain; crypto acl; interesting traffic; crypto map; add subnet vpn; add subnet tunnel; add network vpn; ipsec crypto; ts unacceptable; selector mismatch
+- phase1 blackhole
+n fo phase 2 selectors; pa proxy ID; ju traffic selector or proxy identity; ci crypto ACL (interesting traffic)
+* vpn vpndbg
+~ ipsec vpn
+fo VPN > IPsec Tunnels > [tunnel] > Phase 2 Selectors -- The local and remote networks, and the phase 2 encryption. Both sides have to match.
+fo Network > Static Routes -- Route the remote network into the tunnel.
+fo Policy & Objects > Firewall Policy -- Add the network to the rules of the tunnel.
+pa Network > IPSec Tunnels > Proxy IDs -- The local and remote networks. Both sides have to match.
+pa Network > Network Profiles > IPSec Crypto -- The encryption, DH group (PFS) and lifetime of phase 2.
+pa Network > Virtual Routers > Static Routes -- Route the remote network to the tunnel interface.
+sp Configuration > Networking > Tunnels > Tunnels -- Passthrough tunnel, IPSec tab. The networks are routes to the VTI.
+ve Configure > Network Services -- Non SD-WAN Destination: the site subnets.
+
+= phase1 | Phase 1 of a VPN | security ike; ike sa; aggressive mode; certificate based vpn; replay detection; phase 1; phase1; ike; ike gateway; ikev2; ikev1; isakmp; ike crypto; ike proposal; dh group; diffie hellman; pfs; dpd; dead peer detection; nat traversal; nat-t; pre shared key; preshared key; psk; change psk; vpn key; vpn peer; peer ip; remote gateway; ike policy; tunnel group; vpn encryption; ike version; local id; peer id
+- bgp ospf bfd sla
+n fo phase 1; pa IKE gateway; ju IKE gateway and IKE policy; ci tunnel-group and IKE policy
+* vpn vpndbg
+~ ipsec vpn ike
+fo VPN > IPsec Tunnels > [tunnel] > Network -- The peer address, interface, NAT traversal and dead peer detection.
+fo VPN > IPsec Tunnels > [tunnel] > Authentication -- The key, IKE version and peer ID.
+fo VPN > IPsec Tunnels > [tunnel] > Phase 1 Proposal -- The encryption, DH group and lifetime.
+pa Network > Network Profiles > IKE Gateways > General -- The peer address, key, IKE version and IDs.
+pa Network > Network Profiles > IKE Crypto -- The encryption, DH group and lifetime.
+pa Network > Network Profiles > IKE Gateways > Advanced Options -- NAT traversal, passive mode and dead peer detection.
+sp Configuration > Networking > Tunnels > Tunnels -- Passthrough tunnel, IKE tab.
+ve Configure > Network Services -- Non SD-WAN Destination: the peer, IKE settings and key.
+
+= dialup | Remote access VPN | ssl vpn; sslvpn; ssl vpn user; vpn user; remote access; remote access vpn; globalprotect; global protect; gp; anyconnect; secure client; forticlient; dialup vpn; client vpn; user vpn; webvpn; vpn portal; vpn pool; portal and gateway; ra vpn
+- split dns timeout idle certificate log logs mfa two factor hip bookmark restart
+n fo SSL VPN or dialup IPsec; pa GlobalProtect; ju Juniper Secure Connect; ci AnyConnect (Secure Client)
+* ravpn vpndns
+~ remote access vpn
+fo VPN > SSL-VPN Settings -- The port, the address pool, and which group gets which portal. Newer versions have no SSL VPN tunnel mode, use dialup IPsec there.
+fo VPN > SSL-VPN Portals > [portal] -- Split tunneling and the address pool for each portal.
+fo VPN > SSL-VPN Clients -- Only for a FortiGate that connects as a client.
+fo User & Authentication > User Groups -- Who may log in.
+fo Policy & Objects > Firewall Policy -- The rule from the SSL VPN interface to the inside, with the group.
+fo Dashboard > Network -- SSL-VPN widget: who is connected, and End Session.
+pa Network > GlobalProtect > Gateways -- Where users connect. "Remote Users" shows who is connected, and disconnects them.
+pa Network > GlobalProtect > Portals > [portal] > General -- What users get first: the settings of the app.
+pa Network > GlobalProtect > Gateways > [gateway] > Agent > Client Settings > [config] -- The address pool and split tunnel.
+pa Monitor > Logs > GlobalProtect -- Why a login failed.
+
+= split | Split tunneling | split tunnel; split tunneling; split tunnelling; full tunnel; tunnel all; access route; local breakout home users; local breakout vpn users; internet not through vpn
+n fo split tunneling; pa access route (split tunnel); ci split-tunnel policy in the group policy
+* ravpn
+~ remote access vpn
+fo VPN > SSL-VPN Portals > [portal] -- Split tunneling: off, or only for the destinations in the rules.
+fo Policy & Objects > Firewall Policy -- The destinations in the VPN rules decide what goes into the tunnel.
+fo VPN > IPsec Tunnels > [tunnel] > Network -- For dialup IPsec: "Enable IPv4 Split Tunnel" and the networks.
+pa Network > GlobalProtect > Gateways > [gateway] > Agent > Client Settings > [config] -- Split Tunnel tab: the networks, domains and applications to include or exclude.
+pa Network > GlobalProtect > Gateways > [gateway] > Agent > Video Traffic -- Keep video out of the tunnel.
+
+= edl | Block list from outside | edl; external dynamic list; external block list; threat feed; ip feed; ip block list; blocklist; blacklist; dynamic block list; security intelligence; secintel; ban ip; quarantine ip; block bad ip
+n fo external connector (threat feed); pa external dynamic list (EDL); ju SecIntel feed; ci Security Intelligence
+* objects
+~ security intelligence feed address
+fo Security Fabric > External Connectors -- Make the threat feed.
+fo Policy & Objects > Firewall Policy -- Use the feed as source or destination in a deny rule on top.
+fo Dashboard > Assets & Identities -- Quarantine: see and remove banned addresses.
+pa Objects > External Dynamic Lists -- Make the list. "Test Source URL" checks it.
+pa Policies > Security -- Use the list as source or destination in a deny rule on top.
+pa Monitor > Block IP List > View or Delete Block IP List Entries -- Addresses that are blocked now.
+
+= geoip | Block a country | geo ip; geoip; geo block; geoblock; geo blocking; geolocation; country block; block country; region; geography; allow country
+- sp overlay aws azure sdwan
+* objects
+~ geolocation country
+fo Policy & Objects > Addresses > Create New > Address -- Type "Geography", then choose the country.
+fo Policy & Objects > Firewall Policy -- Use it in a rule. For virtual IPs, the deny rule needs match-vip.
+fo Policy & Objects > Local-In Policy -- For traffic to the firewall itself, such as VPN logins.
+pa Policies > Security > [rule] > Source -- Choose the country in the address list.
+pa Objects > Regions -- Your own regions.
+
+= appid | Application in a rule | application dependency; application shift; application depends on; prefilter; app override; app-id; appid; app id; application default; app control; application control; application filter; layer 7; l7; dpi; nbar; appsecure; appfw; application override; block application; unknown tcp; ssl application
+n fo application control; pa App-ID; ju AppSecure (dynamic application); ci application visibility (NBAR)
+* policy utm
+~ application
+fo Security Profiles > Application Control > [sensor] -- Block or allow categories and single applications.
+fo Policy & Objects > Firewall Policy -- Choose the sensor in the rule. SSL inspection helps to recognise more.
+fo Security Profiles > Application Signatures -- Your own signatures.
+pa Policies > Security > [rule] > Application -- The applications of the rule.
+pa Policies > Security > [rule] > Service/URL Category -- "application-default" allows only the normal ports.
+pa Objects > Applications -- Look up an application and its ports, or make your own.
+pa Policies > Application Override > Protocol/Application -- Skip App-ID for certain traffic.
+
+= utm | Security profiles | ids; ids ips; custom signature; intrusion policy; threat vault; vulnerability profile; vulnerability protection; threat exception; utm; security profile; security profiles; threat prevention; ips; ips signature; idp; intrusion prevention; antivirus; anti spyware; antispyware; wildfire; sandbox; vulnerability protection; signature exception; false positive; virus blocked; threat id; security profile group
+- url web
+n fo security profile; pa security profile; ju UTM (content security) and IDP; ci IPS policy
+* utm signatures
+~ intrusion prevention ips
+fo Security Profiles > Intrusion Prevention > [sensor] -- Signatures and exceptions.
+fo Security Profiles > AntiVirus -- What to scan.
+fo Log & Report > Security Events -- See what was blocked, and the signature.
+fo Policy & Objects > Firewall Policy -- Which profiles each rule uses.
+pa Monitor > Logs > Threat -- See what was blocked. An exception can be made from the threat name.
+pa Objects > Security Profiles > Vulnerability Protection -- Rules and exceptions.
+pa Objects > Security Profiles > Antivirus -- What to scan, and exceptions.
+pa Objects > Security Profiles > Anti-Spyware Profile -- Also DNS security.
+pa Objects > Security Profile Groups -- The group that the rules use.
+
+= decrypt | SSL inspection | ssl inspection; ssl decryption; decryption; deep inspection; certificate inspection; ssl forward proxy; ssl proxy; tls inspection; https inspection; decrypt; decryption exclusion; exempt from inspection; do not decrypt
+n fo SSL/SSH inspection; pa decryption; ju SSL proxy; ci decryption policy
+* ssl
+~ ssl proxy decryption
+fo Security Profiles > SSL/SSH Inspection > [profile] -- Certificate or deep inspection, and the exemptions.
+fo Policy & Objects > Firewall Policy -- Which inspection profile the rule uses.
+pa Policies > Decryption > Options -- Decrypt or not. Put a "no decrypt" rule on top for exceptions.
+pa Device > Certificate Management > SSL Decryption Exclusion -- Sites that are never decrypted.
+pa Objects > Decryption Profile -- What to do with bad certificates and old versions.
+pa Monitor > Logs > Decryption -- See why it fails.
+
+= mgmtprofile | Access to the firewall itself | j-web; jweb; web interface access; change management ip; management ip; vty; ssh; ssh access; asdm access; ssh to edge; edge access; management profile; interface management profile; mgmt profile; administrative access; allowaccess; host inbound traffic; host-inbound-traffic; local in policy; local-in policy; trusted host; trusted hosts; permitted ip; permitted ip addresses; management access; allow ping; allow ping interface; allow ssh; allow https management; control plane acl; vty acl; management interface; mgmt interface; mgmt port
+- vm bmc
+n fo administrative access and trusted hosts; pa interface management profile; ju host-inbound-traffic; ci http/ssh allowed networks or VTY access list; sp appliance IP allow list; ve edge access
+* mgmtaccess
+~ management access
+fo Network > Interfaces > [interface] -- Administrative Access: ping, HTTPS, SSH and SNMP for each interface.
+fo System > Administrators -- Trusted hosts: from where each administrator may log in.
+fo Policy & Objects > Local-In Policy -- Rules for traffic to the firewall itself.
+pa Network > Network Profiles > Interface Mgmt -- Ping, HTTPS, SSH and SNMP, and the permitted addresses. Then choose it on the interface.
+pa Device > Setup > Interfaces -- The management port: address, services and permitted addresses.
+pa Network > Interfaces > Ethernet > [Layer 3 interface] -- Advanced: choose the management profile.
+sp Administration > General Settings > Users & Authentication > Appliance IP Allow List -- From where the appliance can be managed.
+ve Configure > Edges > [edge] > Device > Edge Services > Edge Access -- Support, SSH, SNMP and local web access.
+ve Configure > Edges > [edge] > Device > Connectivity > Interfaces > [interface] -- ICMP Echo Response: allow ping.
+
+= serviceroute | Source address of the firewall's own traffic | service route; source interface; source ip; local out; local-out; local out routing; management traffic source; ip source interface; update-source; own traffic
+- policy rule bgp ping nat guard
+n fo source IP / local out routing; pa service route; ju source-address; ci source-interface; sp management services
+* dns syslog
+~ management services source interface
+fo System > Feature Visibility -- Turn on "Local Out Routing", then Network > Local Out Routing shows the source of each service.
+pa Device > Setup > Services > IPv4 and IPv6 Support for Service Route Configuration -- Service Route Configuration: the source interface of each service.
+pa Device > Setup > Services > Destination Service Route -- For one destination.
+sp Configuration > Networking > Routing > Management Services -- The source interface of each service.
+ve Configure > Edges > [edge] > Device > Connectivity > Management Traffic -- The source interface.
+
+= hasync | HA settings | fgsp; ineligible; node ineligible; session sync cluster; preemptive; ha link state; ha3; cluster disabled; active/active; ha passive link state; hsrp firewall; ha sync; ha priority; ha override; preempt; preemption; heartbeat; ha1; ha2; hb interface; path monitoring; link monitoring; monitored interface; failover condition; chassis cluster; redundancy group; reth; fab link; active passive; split brain; cluster sync
+- vrrp hub ip bgp static route sla
+* ha hasync
+~ high availability cluster
+fo System > HA -- Mode, priority, heartbeat and monitored interfaces. The members and their sync state are here too.
+fo Log & Report > System Events -- HA events: see when and why it switched over.
+pa Device > High Availability > General -- Mode, priority, preemption and the peer.
+pa Device > High Availability > HA Communications -- The HA1 and HA2 links.
+pa Device > High Availability > Link and Path Monitoring -- What makes it fail over.
+pa Dashboard > Dashboard Widgets -- High Availability widget: state and sync.
+
+= hafo | Force a failover | suspend active; switch to standby; switch asa to standby; force failover; manual failover; switch over; switchover; suspend ha; failover test; make active; request failover
+- line link isp hub wan bgp
+* failover ha
+~ high availability cluster
+fo System > HA -- Change the priority of a member. The command in the task below is safer for a planned test.
+pa Device > High Availability > General -- Operational Commands: "Suspend local device". Make it functional again after the test.
+ve Diagnostics > Remote Actions > [edge] -- Force HA Failover. This interrupts traffic for a moment.
+
+= routemap | Route filters | ospf export rules; export rules; route summarization; aggregate route; summary route; route map; route-map; routemap; prefix list; prefix-list; prefix filter; as path; as-path; as path prepend; prepend; local preference; local pref; med; community; policy statement; policy-statement; export policy; import policy; bgp filter; distribute list; route filter; redistribution; redistribution profile; redistribute; bgp attributes; weight
+- sla user snmp panorama
+n fo route map; pa import and export rules, redistribution profile; ju policy-statement; ci route-map; ar route-map; sp BGP route map; ve BGP filter list
+* bgpfilter bgp
+~ bgp route filter
+fo Network > Routing Objects -- Route maps, prefix lists, AS paths and communities.
+fo Network > BGP -- Use them on the neighbour, for incoming or outgoing routes.
+pa Network > Virtual Routers > BGP > Import and Export -- Filters, and what to change: local preference, MED and AS path.
+pa Network > Virtual Routers > BGP > Redist Rules -- What is put into BGP.
+pa Network > Routing > Routing Profiles > Filters -- With Advanced Routing: route maps and prefix lists.
+sp Configuration > Networking > Routing > BGP -- Select the peer: inbound and outbound route map, MED, local preference and AS prepend.
+sp Configuration > Templates & Policies > Templates -- Route Redistribution Maps, for many sites.
+ve Configure > Edges > [edge] > Device > Routing & NAT > BGP -- Filter List, then choose it as inbound or outbound filter of the neighbour.
+
+= bgp | BGP | bgp routes received; received bgp routes; stop advertising; stop advertising prefix; prefix not advertised; subnet not advertised; advertised prefix; bgp neighbor idle; bgp aggregate; conditional advertisement; bgp; bgp neighbor; bgp neighbour; bgp peer; bgp session; bgp down; bgp summary; bgp status; ebgp; ibgp; add bgp neighbor; new bgp peer; as number; bgp timers
+- filter map prefix announce advertise reset clear
+* bgp
+~ bgp
+fo Network > BGP -- Our AS, the neighbours and the networks to announce.
+fo Dashboard > Network -- Routing widget, BGP Neighbors: the state.
+pa Network > Virtual Routers > BGP > Peer Group -- The neighbours.
+pa Network > Virtual Routers > BGP > General -- Our AS and router ID.
+pa Network > Virtual Routers > More Runtime Stats > Routing Stats for a Logical Router -- BGP: the state of the neighbours, and the routes in and out.
+sp Configuration > Networking > Routing > BGP -- The AS, the peers and their state.
+ve Configure > Edges > [edge] > Device > Routing & NAT > BGP -- The AS and the neighbours.
+ve Monitor > Routing -- BGP Edge Neighbor State.
+
+= ospf | OSPF | ospf; ospf area; ospf neighbor; ospf neighbour; ospf adjacency; ospf cost; ospf interface; exstart; ospf down
+* ospf ospfstuck
+~ ospf
+fo Network > OSPF -- Areas, networks and interfaces.
+fo Dashboard > Network -- Routing widget, OSPF Neighbors: the state.
+pa Network > Virtual Routers > OSPF -- Areas, interfaces and export rules.
+pa Network > Virtual Routers > More Runtime Stats > Routing Stats for a Logical Router -- OSPF: the state of the neighbours.
+sp Configuration > Networking > Routing > OSPF -- Areas, interfaces and neighbours.
+ve Configure > Edges > [edge] > Device > Routing & NAT > OSPF -- Areas and what is redistributed. OSPF is turned on at the interface.
+
+= routing | Routing table | route for destination; check route; route distance; blackhole; discard; priority of route; preference; routing table; route table; rib; fib; route lookup; show routes; routing monitor; default route; default gateway; gateway of last resort; administrative distance; admin distance; ecmp; blackhole route; null route; floating static; static route priority
+- add create delete policy vm
+* route static
+~ static routes routing
+fo Dashboard > Network -- Routing widget: the routing table and Route Lookup.
+fo Network > Static Routes -- Static and default routes, with distance and priority. A black hole route is made here too.
+pa Network > Virtual Routers > More Runtime Stats > Routing Stats for a Logical Router -- The routing table (RIB) and what is used (FIB).
+pa Network > Virtual Routers > Static Routes -- Static and default routes, with distance and metric. The next hop "Discard" makes a black hole.
+sp Configuration > Networking > Routing > Routes -- All routes of the appliance.
+sp Configuration > Networking > Routing > Admin Distance -- Which kind of route wins.
+ve Diagnostics > Remote Diagnostics > [edge] -- "Route Table Dump".
+ve Configure > Overlay Flow Control -- All routes of the customer, and the preferred exits.
+
+= vlanif | VLAN interface | vlan; vlans; add vlan; new vlan; create vlan; layer 2 subinterface; vlan member; sub interface vlan; svi; irb; vlan interface; subinterface; sub interface; sub-interface; dot1q; 802.1q; vlan tag; tagged interface; tagged; untagged; native vlan; trunk; trunk port; access port; switchport; allowed vlan; allowed vlans; vlan trunk; l3 interface; layer 3 interface; bvi; add vlan trunk; port vlan
+- vm stack
+n fo VLAN interface; pa subinterface or VLAN interface; ju IRB or logical unit; ci SVI (interface Vlan) or subinterface; ar VLAN interface; sp VLAN in Deployment; ve VLAN
+* vlan svi
+~ vlan interface
+fo Network > Interfaces > Create New > Interface -- Type VLAN: the parent port and the VLAN number.
+fo Network > Interfaces > [interface] -- An existing VLAN: address, access and DHCP.
+fo WiFi & Switch Controller > FortiSwitch Ports -- On a managed FortiSwitch: the native and allowed VLANs of a port.
+pa Network > Interfaces > Ethernet > [Layer 3 subinterface] -- The tag, address, zone and virtual router.
+pa Network > Interfaces > VLAN -- An address for a layer 2 VLAN.
+sp Configuration > Networking > Deployment -- The VLAN is next to the interface.
+ve Configure > Edges > [edge] > Device > Connectivity > VLAN -- LAN networks.
+ve Configure > Edges > [edge] > Device > Connectivity > Interfaces > [interface] -- For a switched port: access or trunk, and the VLANs.
+
+= lag | Link aggregation | pagp; lag; lacp; port channel; port-channel; portchannel; etherchannel; ether channel; aggregate; aggregate ethernet; ae interface; ae; bond; bonding; link aggregation; trk; 802.3ad; channel group; add port lag
+- vm bgp
+n fo 802.3ad aggregate; pa aggregate Ethernet (AE) group; ju aggregated Ethernet (ae); ci port channel (EtherChannel); ar LAG; sp link aggregation
+* lag
+~ link aggregation port channel lag
+fo Network > Interfaces > Create New > Interface -- Type 802.3ad Aggregate: choose the member ports.
+fo Network > Interfaces > [interface] -- An existing one: add or remove members.
+pa Network > Interfaces > Aggregate Ethernet (AE) Interface Group -- Make the group and turn on LACP.
+pa Network > Interfaces > Aggregate Ethernet (AE) Interface -- Put a port in the group: type "Aggregate Ethernet".
+sp Configuration > Networking > Link Aggregation -- The groups and their members.
+
+= mlag | Two switches as one | peer link; peer-link; peer keepalive; vpc peer keepalive; split detect; mastership; vc port; member split; vpc; vpc peer link; vsx; mc-lag; mclag; mlag; mc lag; isl; inter switch link; multi chassis; multichassis; virtual chassis; vsf; stack; stacking; stackwise; stackwise virtual; irf; switch stack; stack member
+- vm aws
+n fo MCLAG (FortiSwitch); ju MC-LAG or virtual chassis; ci vPC or StackWise; ar VSX or VSF
+* mclag stack
+~ vsx stack
+
+= loadbal | Load balancing | load balancer; load balancing; virtual server; health check; real server; server load balance; vserver
+- link isp wan
+n fo virtual server
+fo Policy & Objects > Virtual Servers -- The public address and the real servers.
+fo Policy & Objects > Health Check -- How the servers are tested.
+fo System > Feature Visibility -- Turn on "Load Balance" when the menu is not there.
+
+= objects | Address and service objects | create address group; address group with ips; address object; address group; object group; object-group; address book; address-book; network object; service object; service group; fqdn; fqdn object; fqdn address; wildcard address; custom service; dynamic address group; dag; tag; address set; address entry; host object; custom port; service port; isdb; internet service
+- vlan bgp vm ztna
+n fo address and address group; pa address object and address group; ju address book and address set; ci network object and object-group; ar object group; sp address group; ve address group
+* objects
+~ address object group
+fo Policy & Objects > Addresses -- Addresses, FQDNs and groups. "Ref." shows where each one is used.
+fo Policy & Objects > Services -- Ports and service groups.
+fo Policy & Objects > Internet Service Database -- Ready lists of cloud services, such as Microsoft 365.
+pa Objects > Addresses -- Addresses and FQDNs.
+pa Objects > Address Groups -- Static groups, and dynamic groups by tag.
+pa Objects > Services -- Ports.
+pa Objects > Service Groups -- Groups of ports.
+sp Configuration > Templates & Policies > ACLs > Address Groups -- Groups of addresses.
+sp Configuration > Templates & Policies > ACLs > Service Groups -- Groups of ports.
+ve Configure > Object Groups > Address Groups -- Groups of addresses and domains.
+ve Configure > Object Groups > Service Groups -- Groups of ports.
+
+= zone | Security zones | zone; zones; security zone; security zones; interface zone; nameif; security level; firewall zone; trust zone; untrust zone; add interface to zone; intrazone; interzone; intra zone; inter zone
+- protection dns sdwan sd-wan
+n fo zone; pa zone; ju security zone; ci nameif and security level; sp firewall zone
+* zones
+~ zones
+fo Network > Interfaces > Create New > Zone -- Make a zone and choose its interfaces. Rules use the zone then, not the interface.
+fo Network > Interfaces > [interface] -- See which zone an interface is in.
+pa Network > Zones -- Make a zone and choose its interfaces.
+pa Network > Interfaces > Ethernet > [Layer 3 interface] -- Choose the zone of the interface.
+pa Policies > Security -- "intrazone-default" allows traffic inside a zone, "interzone-default" blocks it between zones.
+sp Configuration > Overlays & Security > Security > Firewall Zone Definition -- The names of the zones.
+sp Configuration > Networking > Deployment -- The zone of each interface.
+sp Configuration > Overlays & Security > Security > Firewall Zone Matrix -- What is allowed between the zones.
+
+= zoneprot | Protection against attacks | zone protection; dos policy; dos protection; ddos; syn flood; flood protection; screen; security screen; screens; ids option; port scan; reconnaissance; brute force; spoofing; anti spoofing; rpf; reverse path; urpf; land attack
+n fo DoS policy; pa zone protection profile and DoS protection; ju screen; ci threat detection; sp firewall protection profile; ve network and flood protection
+* dos
+~ screen flood protection
+fo Policy & Objects > IPv4 DoS Policy -- Limits for floods and scans on an interface.
+fo Security Profiles > Intrusion Prevention > [sensor] -- Rate based signatures, such as brute force.
+fo Log & Report > Security Events -- Anomaly: see what was found.
+pa Network > Network Profiles > Zone Protection > Flood Protection -- Limits for the whole zone. Then choose the profile in Network > Zones.
+pa Network > Network Profiles > Zone Protection > Reconnaissance Protection -- Port scans.
+pa Policies > DoS Protection > Option/Protection -- Limits for one server.
+pa Monitor > Logs > Threat -- See what was found.
+sp Configuration > Overlays & Security > Security > Firewall Protection Profiles -- Limits for each zone.
+ve Configure > Edges > [edge] > Firewall -- Network & Flood Protection.
+
+= userid | Users in rules | device-id; device id; user mapping; jims; user firewall; terminal server; user mapping ip; ad group in rule; ad group rule; user-id; userid; user id; fsso; fortinet single sign on; user mapping; ip user mapping; group mapping; terminal server agent; identity; ad group; user group rule; ise; identity firewall; captive portal; authentication portal
+- vlan admin ip-address
+n fo FSSO; pa User-ID; ju identity management (JIMS); ci identity policy (ISE)
+* userid
+~ user identification identity
+fo Security Fabric > External Connectors -- FSSO: the agent or domain controller.
+fo Dashboard > Assets & Identities -- Firewall Users: see who has which address.
+fo User & Authentication > User Groups -- The group that the rule uses.
+fo User & Authentication > Authentication Settings -- The login page (captive portal).
+pa Device > User Identification > User Mapping > Palo Alto Networks User-ID Agent Setup > Server Monitor -- Where the firewall reads the logins.
+pa Device > User Identification > Group Mapping Settings -- The groups from the directory.
+pa Monitor > Logs > User-ID -- See who has which address.
+pa Network > Zones -- "Enable User Identification" has to be on for the zone.
+pa Device > User Identification > Authentication Portal Settings -- The login page.
+
+= aaa | Login with RADIUS, TACACS+ or LDAP | kerberos; aaa new-model; radius; tacacs; tacacs+; ldap; ldap server; radius server; tacacs server; aaa; active directory; authentication profile; authentication server; saml; sso; single sign on; mfa; 2fa; two factor; fortitoken; idp; entra; azure ad; okta
+- fsso
+* aaa
+~ radius tacacs ldap authentication servers
+fo User & Authentication > LDAP Servers -- The directory. "Test Connectivity" and "Test User Credentials" check it.
+fo User & Authentication > RADIUS Servers -- The RADIUS servers, with the same tests.
+fo User & Authentication > Single Sign-On -- SAML.
+fo User & Authentication > FortiTokens -- Two-factor tokens.
+fo User & Authentication > User Groups -- Use the server in a group.
+fo System > Administrators -- For the login of administrators.
+pa Device > Server Profiles > LDAP -- The directory.
+pa Device > Server Profiles > RADIUS -- The RADIUS servers.
+pa Device > Server Profiles > TACACS+ -- The TACACS+ servers.
+pa Device > Server Profiles > SAML Identity Provider -- SAML.
+pa Device > Authentication Profile -- Uses the server profile, and says who may log in. MFA is here too.
+pa Device > Setup > Management -- Authentication Settings: which profile administrators use.
+sp Administration > General Settings > Users & Authentication > Auth/RADIUS/TACACS+ -- Login to the appliances.
+sp Orchestrator > Orchestrator Server > Users & Authentication > Authentication -- Login to Orchestrator.
+ve Configure > Edges > [edge] > Device > Edge Services > Authentication -- RADIUS for 802.1X.
+ve Global Settings > User Management -- Login to the Orchestrator, with SSO.
+
+= admins | Administrators | login class; aaa new-model user; admin; admin user; administrator; admin account; admin profile; admin role; read only user; read-only admin; admin password; change admin password; reset admin password; local user; role based access; rbac; superuser; password reset; user account; add user; login user
+- lockout vpn domain vm timeout state
+* users aaa
+~ administrator users
+fo System > Administrators -- Accounts, passwords and trusted hosts.
+fo System > Admin Profiles -- What each profile may see and change.
+pa Device > Administrators -- Accounts and passwords. Commit after a change.
+pa Device > Admin Roles -- What each role may see and change.
+sp Administration > General Settings > Users & Authentication > Appliance Users -- Accounts on the appliances.
+sp Orchestrator > Orchestrator Server > Users & Authentication > Orchestrator Users -- Accounts of Orchestrator.
+sp Orchestrator > Orchestrator Server > Users & Administration > Role Based Access Control -- What each account may see and change.
+ve Global Settings > User Management -- Accounts, roles and passwords of the Orchestrator.
+
+= trafficlog | Traffic logs | threat log; traffic log; traffic log; traffic logs; forward traffic; see blocked traffic; blocked traffic; denied traffic; implicit deny; default deny; deny log; dropped traffic; drops; dropped packets; policy deny; why blocked; hit count; rule hit; log at session end; logs; log; view logs; threat log; firewall log; firewall logs
+- syslog send server who changed forward quota retention storage disk
+* logs drop
+~ logs traffic
+fo Log & Report > Forward Traffic -- Filter on source and destination. Policy ID 0 is the implicit deny, and it only logs when you turn that on in the rule.
+fo Log & Report > Local Traffic -- Traffic to the firewall itself.
+fo Log & Report > Security Events -- Blocked by a security profile.
+fo Network > Diagnostics > Debug Flow -- Follow one connection and see why it is dropped.
+pa Monitor > Logs > Traffic -- Filter, for example "( addr.src in 10.1.1.5 )". The default deny only logs after you override it.
+pa Monitor > Logs > Threat -- Blocked by a security profile.
+pa Monitor > Logs > URL Filtering -- Blocked websites.
+sp Monitoring > Security Insights & Experience > Firewall Drops -- Blocked by a zone rule.
+sp Monitoring > Bandwidth > Flows -- Live connections.
+ve Monitor > Firewall Logs -- Blocked or allowed by a rule with logging.
+
+= pcap | Packet capture | sniff; sniff traffic; sniffer; packet capture; capture; pcap; sniffer; sniff; tcpdump; wireshark; packet sniffer; debug flow; packet tracer; packet-tracer; flow trace; flow basic; packet diag; monitor session; monitor traffic; policy lookup; test policy; policy match
+- span mirror
+n fo sniffer and debug flow; pa packet capture and packet-diag; ju monitor traffic and flow trace; ci capture and packet-tracer; ar mirror to CPU or tshark; sp packet capture; ve PCAP bundle
+* pcap policy
+~ packet capture
+fo Network > Diagnostics > Packet Capture -- Newer versions. Filter on the address and port.
+fo Network > Packet Capture -- Older versions.
+fo Network > Diagnostics > Debug Flow -- See the route, rule and NAT of a connection, and why it is dropped.
+fo Policy & Objects > Firewall Policy -- "Policy lookup" (or "Policy match") finds the rule for a connection.
+pa Monitor > Packet Capture -- Set the filter first, then the stages receive, firewall, transmit and drop. Turn it off after the test.
+pa Policies > Security > Test Policy Match -- Finds the rule for a connection.
+sp Support > Technical Assistance > Packet Capture -- Choose the appliances, interface and address.
+ve Diagnostics > Diagnostic Bundles -- Request PCAP Bundle.
+
+= dhcp | DHCP | dhcp for vlan; dhcp for new vlan; dhcp; dhcp server; dhcp scope; dhcp pool; dhcp relay; ip helper; ip helper-address; helper address; dhcp helper; bootp relay; dhcp lease; dhcp leases; dhcp reservation; reservation; static lease; fixed ip; mac reservation; dhcp option; option 43; option 82; option 60; option 66; option 150; dhcp range; dhcp snooping
+- wan vm spoof inspection guard
+* dhcp
+~ dhcp
+fo Network > Interfaces > [interface] > DHCP Server -- The range, options, reservations and relay. Relay is under Advanced > Mode.
+fo Dashboard > Network -- DHCP widget: the leases. Make a reservation with a right click.
+pa Network > DHCP > Server -- The pools, options and reservations.
+pa Network > DHCP > Relay -- Send the requests to another server.
+sp Configuration > Networking > Deployment -- DHCP server or relay for each LAN interface, with the reservations.
+sp Configuration > Networking > DHCP Leases -- Who has which address.
+ve Configure > Edges > [edge] > Device > Connectivity > VLAN -- DHCP server or relay, and Fixed IPs for reservations.
+
+= dnsj | DNS | dns; dns server; dns servers; dns proxy; dns forwarder; dns forwarding; conditional forwarding; dns filter; dns sinkhole; sinkhole; dns security; split dns; name server; dns database; dns resolution
+- vpn client user mail
+* dns
+~ dns
+fo Network > DNS -- The servers that the firewall uses itself.
+fo Network > DNS Servers -- When clients use the firewall as their DNS server, and for your own names.
+fo Security Profiles > DNS Filter > [profile] -- Block names and categories.
+pa Device > Setup > Services > Global Services Settings -- The servers that the firewall uses itself.
+pa Network > DNS Proxy > Settings -- When clients use the firewall as their DNS server.
+pa Objects > Security Profiles > Anti-Spyware Profile -- DNS Policies: DNS security and the sinkhole.
+sp Administration > General Settings > Setup > DNS -- The servers that the appliance uses itself.
+sp Configuration > Networking > DNS Proxy -- When clients use the appliance as their DNS server.
+ve Configure > Edges > [edge] > Device > Routing & NAT > DNS -- Forwarding and local names for the clients.
+
+= certs | Certificates | pki; certificate; certificates; csr; generate csr; import certificate; ssl certificate; certificate expired; renew certificate; intermediate certificate; root ca; ca certificate; pfx; pkcs12; p12; trustpoint; ssl tls profile; acme; lets encrypt; letsencrypt
+- warning inspection vm
+n fo local and CA certificates; pa certificates and SSL/TLS service profile; ju certificates (PKI); ci trustpoint
+* ssl
+~ certificates
+fo System > Certificates -- Create a CSR, or import a certificate or CA.
+fo System > Settings -- The certificate of the admin page.
+fo VPN > SSL-VPN Settings -- The certificate of the SSL VPN.
+pa Device > Certificate Management > Certificates -- Generate a CSR, or import a certificate or CA.
+pa Device > Certificate Management > SSL/TLS Service Profile -- Which certificate GlobalProtect and the admin page use.
+sp Administration > General Settings > Setup > HTTPS Certificate -- The certificate of the appliance page.
+sp Configuration > Overlays & Security > Security > End Entity Certificates -- Certificates of the appliances.
+ve Configure > Edges > [edge] > Overview -- Authentication mode of the edge.
+
+= licence | Licenses and support | licensing; license; licence; licenses; subscription; support contract; support expired; fortiguard; fortiguard subscription; smart license; smart licensing; contract; boost; tier; entitlement
+* lic
+~ license
+fo System > FortiGuard -- All subscriptions, their dates and updates.
+pa Device > Licenses -- All licenses and their dates. "Retrieve license keys" reads them again.
+pa Device > Support -- The support contract.
+sp Configuration > Overlays & Security > Licensing > Licenses -- Tier and Boost of each appliance.
+sp Configuration > Networking > Deployment -- The license and Boost that the site uses.
+ve Configure > Edges > [edge] > Overview -- The license of the edge.
+ve Administration > Edge Licensing -- All licenses.
+
+= updates | Signature updates | ips signature update; dynamic updates; content update; content updates; signature update; signature updates; av update; ips update; threat update; update signatures; apps and threats; security package
+- software
+* signatures
+~ security package updates
+fo System > FortiGuard -- Versions, the update schedule, and update now.
+pa Device > Dynamic Updates -- Check Now, download and install, and the schedule.
+
+= firmware | Software | firmware; firmware upgrade; software upgrade; upgrade; upgrade firewall; software image; new firmware; downgrade; image; hotfix; maintenance release; patch; os upgrade; pan-os; fortios; junos upgrade; ios upgrade; boot image
+- line vm license fan panel cable switch
+* images
+~ software upgrade
+fo System > Firmware & Registration -- Upgrade, with the upgrade path. Make a backup first.
+fo System > Fabric Management -- The same page in older versions.
+pa Device > Software -- Check Now, download, install and reboot.
+pa Device > Dynamic Updates -- Install the newest content before the upgrade.
+pa Device > Setup > Operations -- Export a configuration snapshot first.
+sp Administration > Software > Upgrade > Upgrade Appliances -- Choose the version and the time.
+sp Administration > Software > Upgrade > Software Versions -- The version on both partitions.
+ve Configure > Edges -- Select the edge, then Assign Software Image.
+
+= cfgbackup | Backup and revisions | apply-groups; apply groups; backup before change; before change; load merge; load override; configure terminal revert; reload in config; configure exclusive; configure private; show compare; rescue config; config replace; copy run start; copy running startup; checkpoint; archive config; take lock; configuration lock; config revision; configuration revision; revision; candidate config; candidate configuration; running config; startup config; revert to running; config audit; config version; snapshot config; named snapshot; export config; import config; load config; config diff; preview changes; commit; commit lock; commit force; validate commit; config lock; commit confirmed; commit check; tftp backup; save config; write memory
+- vm line hub
+n fo revisions (changes are live at once); pa candidate and running configuration, with a commit; ju candidate configuration, commit and rollback; ci running-config and startup-config; ar running-config, startup-config and checkpoints
+* savecfg backup rollback
+~ configuration backup history
+fo Admin menu (top right) > Configuration > Backup -- Download the configuration.
+fo Admin menu (top right) > Configuration > Revisions -- Save, compare and go back.
+fo Admin menu (top right) > Configuration > Restore -- Load a file. The firewall restarts.
+pa Device > Setup > Operations -- Save, load, export and import snapshots, and revert to the running configuration.
+pa Device > Config Audit -- Compare two versions.
+pa Commit (top right) > Commit -- Preview the changes, validate and commit.
+sp Administration > Software > Backup & Restore > Backup Now -- Make one before a change.
+sp Administration > Software > Backup & Restore > Configuration History -- Compare, download or restore an older one.
+
+= logfwd | Send logs out | logging; log forwarding; log forwarding profile; syslog; syslog server; syslog profile; send logs; log collector; siem; splunk; fortianalyzer; faz; remote logging; logging host; forward logs; log settings; log export
+- snmp netflow
+* syslog
+~ syslog
+fo Log & Report > Log Settings -- Syslog, FortiAnalyzer and which events are sent.
+pa Device > Server Profiles > Syslog -- The server.
+pa Objects > Log Forwarding -- Which traffic and threat logs go there. Then choose it in the rules.
+pa Device > Log Settings > Select Log Forwarding Destinations -- System and configuration logs.
+sp Administration > General Settings > Setup > Logging -- The log servers of an appliance.
+sp Support > Technical Assistance > Orchestrator Remote Log Receivers -- For the logs of Orchestrator itself.
+ve Configure > Edges > [edge] > Device > Telemetry > Syslog -- The servers, for edge and firewall events.
+
+= monitoring | SNMP, NetFlow and alerts | snmp; snmp community; snmp v3; snmpv3; snmp trap; traps; snmp user; netflow; ipfix; sflow; flow export; flow collector; email alert; mail alert; alert email; automation stitch; webhook; notification
+- vm
+* snmp
+~ snmp
+fo System > SNMP -- Communities, users and traps. SNMP also has to be allowed on the interface.
+fo Security Fabric > Automation -- Send a mail or do something when an event happens.
+fo Log & Report > Email Alert Settings -- Simple mail alerts, in older versions.
+pa Device > Setup > Operations > Enable SNMP Monitoring -- SNMP version, community and users.
+pa Device > Server Profiles > SNMP Trap -- Where traps go.
+pa Device > Server Profiles > NetFlow -- The collector. Then choose it on the interface.
+pa Device > Server Profiles > Email -- The mail server for alerts.
+sp Administration > General Settings > Setup > SNMP -- Community, users and trap receivers.
+sp Administration > General Settings > Setup > Flow Export -- NetFlow and IPFIX.
+sp Monitoring > Summary > Alarms -- Alarm Email Recipients.
+ve Configure > Edges > [edge] > Device > Telemetry > SNMP -- Community and users.
+ve Configure > Edges > [edge] > Device > Telemetry > Netflow -- The collector.
+ve Configure > Alerts & Notifications -- Mails, SMS and webhooks.
+
+= sla | Line monitoring | tunnel monitor; tunnel monitoring; vpn monitor; ip sla; ipsla; sla; link monitor; link-monitor; performance sla; sla target; health check line; rpm probe; rpm; ip monitoring; track; object tracking; path monitor; route monitoring; static route tracking; dead gateway detection; detect server; sd-wan health check
+- ha pim
+n fo performance SLA and link monitor; pa path monitoring; ju RPM and IP monitoring; ci IP SLA and track; ar IP SLA; sp IP SLA; ve ICMP probe
+* track
+~ ip sla monitoring
+fo Network > SD-WAN > Performance SLAs -- Test the lines, and set the limits.
+fo Network > SD-WAN > SD-WAN Rules -- The rules that use the test.
+pa Network > Virtual Routers > Static Routes -- Path Monitoring: take a route away when the test fails.
+pa Network > Network Profiles > Monitor -- The monitor for policy based forwarding and tunnels.
+sp Configuration > Templates & Policies > TCAs > IP SLA -- What is tested, and what happens when it fails.
+sp Monitoring > Performance > IP SLA -- The results.
+ve Configure > Edges > [edge] > Device > Routing & NAT > ICMP Probes -- The probe for a static route.
+
+= sdwanrule | SD-WAN rules | sd-wan; sdwan; sd-wan rule; sd wan rule; sd-wan policy; sd-wan zone; sd-wan member; service rule; lowest cost; best quality; virtual wan link; adom sdwan; load balance isp; dual isp; dual wan; two isp; two internet lines
+- vmanage
+* sdwan
+~ sd-wan
+fo Network > SD-WAN > SD-WAN Rules -- Which traffic uses which line.
+fo Network > SD-WAN > SD-WAN Zones -- The lines and their gateways.
+fo Network > SD-WAN > Performance SLAs -- The tests of the lines.
+pa Policies > SD-WAN > Path Selection -- Which traffic uses which lines.
+pa Network > Interfaces > SD-WAN -- The lines together.
+pa Objects > SD-WAN Link Management > Path Quality Profile -- When a line is too bad.
+sp Configuration > Overlays & Security > Business Intent Overlays -- Which traffic uses which lines.
+sp Configuration > Networking > Deployment -- The lines of a site.
+ve Configure > Edges > [edge] > Business Policy -- Which traffic uses which lines.
+
+= vwire | Transparent mode | virtual wire; vwire; v-wire; virtual wire pair; transparent mode; layer 2 mode; bridge mode; inline mode; tap; tap mode; bump in the wire
+- vm kvm
+n fo virtual wire pair or transparent mode; pa virtual wire; ju transparent mode; ci transparent mode; sp bridge mode
+~ bridge transparent
+fo Network > Interfaces > Create New > Virtual Wire Pair -- Two ports as one wire.
+fo Policy & Objects > Firewall Virtual Wire Pair Policy -- The rules for it.
+pa Network > Virtual Wires -- Two ports as one wire.
+pa Network > Interfaces > Ethernet > [Virtual Wire interface] -- Set the type of the ports.
+sp Configuration > Networking > Deployment -- Mode: Bridge.
+
+= tunnelif | Tunnel, loopback and GRE | tunnel interface; vti; st0; route based vpn; gre; gre tunnel; loopback; loopback interface; numbered tunnel
+- sslvpn
+n fo tunnel interface (made with the VPN); pa tunnel interface; ju st0; ci VTI (interface Tunnel); sp VTI; ve loopback
+* gre
+~ tunnel interface
+fo Network > Interfaces > [interface] -- The tunnel is below its WAN port. Set addresses here for BGP.
+fo Network > Interfaces > Create New > Interface -- Type Loopback Interface.
+pa Network > Interfaces > Tunnel -- The virtual router, zone and address of the tunnel.
+pa Network > Interfaces > Loopback -- Loopback addresses.
+pa Network > GRE Tunnels -- GRE.
+sp Configuration > Networking > Virtual Tunnel Interfaces (VTI) -- For BGP or routes through a passthrough tunnel.
+sp Configuration > Networking > Loopback Interfaces -- Loopback addresses.
+ve Configure > Edges > [edge] > Device > Connectivity > Loopback Interfaces -- Loopback addresses.
+
+= mtuj | MTU and MSS | mtu; mss; tcp mss; mss clamping; adjust mss; tcp-mss; jumbo; jumbo frames; fragmentation; df bit; pmtud
+* mtu
+~ mtu
+fo Network > Interfaces > [interface] -- MTU is only in the CLI. MSS is set in the rule or on the interface, also in the CLI.
+pa Network > Interfaces > Ethernet > [Layer 3 interface] -- Advanced: MTU and "Adjust TCP MSS".
+pa Device > Setup > Session > Session Settings -- Jumbo frames for the whole firewall.
+sp Configuration > Networking > Interfaces -- MTU of each port.
+sp Configuration > Networking > Tunnels > Tunnels -- MTU of each tunnel.
+ve Configure > Edges > [edge] > Device > Connectivity > Interfaces > [interface] -- MTU of the port.
+
+= alg | SIP and voice | mpf; modular policy framework; service-policy; sip alg; alg; sip helper; session helper; sip inspection; disable sip alg; voip; sip; one way audio
+- vlan poe
+n fo SIP ALG and session helper; pa SIP ALG in the application; ju ALG; ci inspect sip
+~ alg sip
+fo Security Profiles > VoIP -- The VoIP profile. The session helper itself is only in the CLI.
+pa Objects > Applications -- Search "sip", then turn off ALG in the application.
+pa Policies > Application Override > Protocol/Application -- Skip App-ID for the voice traffic.
+
+= sessionto | Session timeouts | session timeout; session ttl; tcp timeout; idle timeout; udp timeout; half open; session limit; max sessions; session count; session table full
+- admin vpn ssl globalprotect gui web
+* session
+~ session timeout flow
+fo Policy & Objects > Services -- Session TTL of a service, in newer versions.
+fo Dashboard > Status -- Sessions widget: how many there are.
+pa Device > Setup > Session > Timeouts -- For all traffic.
+pa Objects > Services -- For one port: "Session Timeout: Override".
+pa Objects > Applications -- For one application.
+pa Monitor > Session Browser -- The sessions now.
+
+= sessions | Live sessions | session; sessions; session table; session browser; session list; conn table; connection table; xlate; nat table; clear session; kill session; active sessions; fortiview sessions; established sessions
+- timeout limit vm admin
+* session killsession
+~ session
+fo Dashboard > FortiView Sessions -- Filter on the address. End a session with a right click.
+pa Monitor > Session Browser -- Filter on the address. End a session with the X.
+
+= devhealth | CPU, memory and resources | cpu high on re; routing engine cpu; management plane high cpu; dataplane high cpu; process cpu; packet buffer; npu; cpu; cpu usage; high cpu; memory; memory usage; high memory; conserve mode; dataplane; dataplane cpu; management plane; resource usage; system resources; uptime; temperature; fan; power supply; disk usage
+- vm host interface poe switch bypass logging offload
+* cpu status env disk
+~ system cpu memory
+fo Dashboard > Status -- CPU, memory and sessions widgets, and the uptime.
+fo System > Global Resources -- Limits of the VDOMs.
+pa Dashboard > Dashboard Widgets -- System Resources: management and data plane CPU, and sessions.
+sp Orchestrator > Orchestrator Server > Server Management > Server Information -- CPU, memory and disk of Orchestrator.
+sp Administration > Software > Upgrade > System Information -- Model, serial number and uptime of an appliance.
+ve Monitor > Edges > [edge] > System -- CPU, memory, flows and tunnels.
+
+= wizinfo | Serial number and version | software version; serial; serial number; model; version; software version; os version; device info; system information; hostname; host name; rename device
+- http tls ssl vm ike snmp
+* status
+~ system information hostname
+fo Dashboard > Status -- System Information: name, serial number, version and uptime.
+fo System > Settings -- Host name.
+pa Dashboard > Dashboard Widgets -- General Information: name, serial number, version and uptime.
+pa Device > Setup > Management -- General Settings: host name and login banner.
+sp Administration > Software > Upgrade > System Information -- Name, model, serial number and uptime.
+ve Configure > Edges > [edge] > Overview -- Name, serial number and activation.
+
+= timej | Date and time | ntp; ntp server; time; clock; timezone; time zone; date; daylight saving; summer time
+- timeout schedule up out session change
+* time
+~ ntp time
+fo System > Settings -- System Time: the time zone and NTP server.
+pa Device > Setup > Services > Global Services Settings -- NTP tab: the servers.
+pa Device > Setup > Management -- General Settings: the time zone.
+sp Administration > General Settings > Setup > Date/Time -- The time zone and NTP server.
+ve Configure > Edges > [edge] > Device > Edge Services > NTP -- The servers.
+
+= sched | Schedule for a rule | schedule; time based rule; recurring schedule; one time schedule; rule schedule; temporary rule; expire rule; rule expiration
+- upgrade report reboot backup
+~ schedule
+fo Policy & Objects > Schedules -- Make it, then choose it in the rule.
+fo Policy & Objects > Firewall Policy -- Schedule and policy expiration.
+pa Objects > Schedules -- Make it.
+pa Policies > Security > [rule] > Actions -- Choose the schedule.
+
+= rulehits | Unused and shadowed rules | clone rule; clone policy; reorder rule; reorder policy; clean up rule; disable policy; unused rule; unused rules; rule usage; hit counter; shadow rule; shadowed rule; shadow; rule order; move rule; policy order; policy optimizer; last hit; rule cleanup; disable rule; delete rule
+* policy
+~ security policy
+fo Policy & Objects > Firewall Policy -- Show the columns "Hit Count" and "Last Used". Move rules in "By Sequence", and disable with a right click.
+pa Policies > Security -- Hit count, last hit and "Highlight Unused Rules". Move, disable and delete are at the bottom.
+pa Policies > Security > Policy Optimizer -- Unused rules, and rules without applications.
+sp Configuration > Overlays & Security > Security > Firewall Zone Security Policies -- The priority decides the order.
+ve Configure > Edges > [edge] > Firewall -- The order of the list counts.
+
+= tacfile | Files for support | support information; tac; tac report; debug report; tech support; tech support file; techsupport; support bundle; support file; tac case; rma; diagnostic bundle; request support information; show tech
+* tac
+~ support
+fo Admin menu (top right) > System -- Or System > Settings: download the debug logs.
+pa Device > Support -- Tech Support File: generate and download.
+sp Support > Technical Assistance > Tech Support - Appliances -- Make the files and upload them to the case.
+sp Support > Technical Assistance > RMA Wizard -- Replace an appliance.
+ve Diagnostics > Diagnostic Bundles -- Request Diagnostic Bundle.
+
+= rebootj | Restart | reboot; restart; reload; shutdown; shut down device; power off; restart device; schedule reboot; schedule reload; commit reboot
+- vm port interface service why host bgp process
+* reboot
+~ reboot
+fo Admin menu (top right) > System -- Reboot or shut down.
+pa Device > Setup > Operations -- Reboot Device, or Shutdown Device.
+sp Administration > Tools > Reboot > Appliance Reboot / Shutdown -- Restart now.
+sp Administration > Tools > Reboot > Schedule Appliance Reboot -- Restart later.
+ve Diagnostics > Remote Actions > [edge] -- Reboot, Restart Service or Shut down.
+
+= central | Managed from somewhere else | add firewall to panorama; panorama push; push to firewall from panorama; template; panorama template; collector group; managed collector; commit push; central; panorama push failed; panorama disconnected; security director; panorama; device group; template stack; push; push to devices; fortimanager; fmg; adom; policy package; central management; managed device; override template; security director; fmc
+- url
+n fo FortiManager; pa Panorama; ju Security Director; ci FMC; ar Aruba Central
+fo Security Fabric > Fabric Connectors -- Central Management: the FortiManager of this firewall. Change rules there, not here.
+pa Device > Setup > Management -- Panorama Settings: the servers of this firewall.
+pa Panorama > Managed Devices > Summary > Managed Firewall Administration -- On Panorama: the firewalls, and if they are in sync.
+pa Panorama > Device Groups -- On Panorama: rules and objects for a group of firewalls.
+pa Panorama > Templates -- On Panorama: network and device settings.
+
+= featurevis | A menu is missing | feature visibility; hidden menu; missing menu; menu not visible; menu missing; cannot find menu; feature select
+n fo Feature Visibility
+fo System > Feature Visibility -- Turn on the menu here.
+
+= hairpin | NAT back to the inside (hairpin) | hairpin nat; hairpin; u-turn nat; uturn; u turn; nat loopback; nat reflection; internal users public ip; inside access public address; same-security-traffic
+* nat
+~ nat
+fo Policy & Objects > Virtual IPs > Create New > Virtual IP -- Set the interface of the virtual IP to "any", so it also works from the inside.
+fo Policy & Objects > Firewall Policy -- A rule from the inside to the zone of the server, with the virtual IP as destination. Turn NAT on when both are in the same network.
+pa Policies > NAT > Original Packet -- A rule on top: from the inside zone to the internet zone, with the public IP as destination.
+pa Policies > NAT > Translated Packet -- Translate the destination to the real server. When both are in the same zone, also translate the source.
+pa Policies > Security -- Allow it from the inside zone to the zone of the server, with the public IP as destination.
+
+= sessend | Why a session ended | tcp rst; rst in logs; incomplete in traffic log; session end reason; end reason; incomplete; insufficient data; insufficient-data; aged out; aged-out; tcp rst from server; tcp rst from client; tcp-rst-from-server; server rst; client rst; server-rst; client-rst; tcp fin; not-applicable; syn timeout; tcp reset; policy deny; connection reset
+- bgp
+* sessend
+~ traffic log session
+fo Log & Report > Forward Traffic -- The column "Action" or "Result" says how it ended. The meaning is below.
+fo Network > Diagnostics > Debug Flow -- Try it again and follow the packets.
+pa Monitor > Logs > Traffic -- The column "Session End Reason". The meaning is below.
+pa Monitor > Packet Capture -- See if the server answers.
+
+= offload | Hardware acceleration | hardware offload; asic offload; npu offload; npu acceleration; np7; np6; session offload; fastpath; fast path; hardware acceleration; auto asic offload; hardware bypass
+* offload
+fo Policy & Objects > Firewall Policy > [policy] -- Turning it off for one rule is only in the CLI: "set auto-asic-offload disable".
+pa Device > Setup > Session > Session Settings -- Settings for all sessions.
+pa Monitor > Session Browser -- The details of a session show if it is offloaded.
+
+= nonsyn | TCP without a handshake | non syn; non-syn; non-syn-tcp; non syn tcp; reject non syn; tcp reject non syn; tcp syn check; no-syn-check; asymmetric bypass; tcp state bypass; asymroute; out of state; asymmetric path
+* nonsyn
+pa Device > Setup > Session > TCP Settings -- For the whole firewall: "Asymmetric Path" and the check of the TCP state.
+pa Network > Network Profiles > Zone Protection > Packet Based Attack Protection > TCP Drop -- For one zone: "Reject Non-SYN TCP" and "Asymmetric Path". Better than for the whole firewall.
+pa Policies > Policy Based Forwarding > Forwarding -- "Enforce Symmetric Return" sends the answer back the way it came.
+fo Dashboard > Network -- Look at the routes in both directions. The setting "asymroute" itself is only in the CLI.
+
+= commiterr | A commit or change fails | commit failed; commit error; commit warning; commit fails; push failed; validation error; revert failed; deploy failed; deployment failed
+* commiterr
+~ deploy
+pa Commit (top right) > Commit -- "Validate Commit" shows the errors without a commit.
+pa Device > Config Audit -- Compare the running and the candidate configuration.
+pa Device > Setup > Operations -- Revert to the running configuration.
+
+= ngfwmode | Working mode of the firewall | ngfw mode; policy based ngfw; policy based mode; profile based; flow based; proxy based; inspection mode; flow mode; proxy mode; operation mode; central nat mode
+n fo NGFW mode and inspection mode
+fo System > Settings -- NGFW mode: profile-based or policy-based, for a firewall without VDOMs. A change removes the existing rules, so check first.
+fo System > VDOM -- The same setting for each VDOM.
+fo Policy & Objects > Firewall Policy > [policy] -- Inspection Mode: flow-based or proxy-based, for each rule.
+fo Policy & Objects > Security Policy -- The rules in policy-based mode.
+
+= advpn | VPN with many sites | branch to branch vpn; branch to branch; dynamic branch to branch; branch to hub; hub and spoke vpn; hub spoke; advpn; dial up hub; mesh vpn; dmvpn; nhrp; mgre; flexvpn; getvpn; lsvpn; large scale vpn; satellite; auto vpn; overlay orchestrator; full mesh vpn; shortcut tunnel
+- silver
+n fo ADVPN; pa Large Scale VPN (LSVPN); ju AutoVPN and ADVPN; ci DMVPN or FlexVPN; sp overlay; ve Cloud VPN
+* dmvpn
+~ vpn hub
+fo VPN > Fabric Overlay Orchestrator -- Makes the hub and spoke tunnels in newer versions.
+fo VPN > IPsec Tunnels > [tunnel] > Network -- A single tunnel. "Auto discovery" for ADVPN is only in the CLI in many versions.
+pa Network > GlobalProtect > Portals > [portal] > Satellite -- Which firewalls may join.
+pa Network > GlobalProtect > Gateways > [gateway] > Satellite -- The tunnel settings, addresses and routes for them.
+pa Panorama > SD-WAN > VPN Clusters -- Hubs and branches with SD-WAN.
+sp Configuration > Overlays & Security > Business Intent Overlays -- Topology of an overlay: mesh, hub and spoke, or regional.
+sp Configuration > Overlays & Security > Hubs -- Which sites are hubs.
+ve Configure > Edges > [edge] > Device > VPN Services > Cloud VPN -- Branch to hub, and branch to branch.
+
+= bond | How an overlay uses the lines | link bonding; path conditioning; fec; forward error correction; high availability overlay; high quality; high throughput; high efficiency; service level objective; packet order correction; pol; blackout; link bonding policy; dmpo; bonding policy
+- interface lacp port
+* overlaypol tunnels
+sp Configuration > Overlays & Security > Business Intent Overlays -- Link Bonding Policy, the limits for loss, latency and jitter, and FEC.
+sp Monitoring > Tunnel Health > Live View -- See loss, latency and brownouts of each tunnel now.
+ve Configure > Edges > [edge] > Business Policy -- Error correction and link steering are done by itself. A rule can force a line.
+ve Monitor > Edges > [edge] > QoE -- See when lines were bad, and when it was corrected.
+pa Objects > SD-WAN Link Management > Error Correction Profile -- FEC or packet duplication.
+pa Objects > SD-WAN Link Management > Path Quality Profile -- The limits for loss, latency and jitter.
+
+= topo | Hubs, regions and topology | cluster interconnect; hub; hub site; regional hub; regions; mesh; full mesh; hub and spoke; topology; hub cluster; cluster hub; hub order; backhaul site; interconnect
+- vpn aws azure ha
+~ hub
+sp Configuration > Overlays & Security > Hubs -- Which sites are hubs.
+sp Configuration > Overlays & Security > Business Intent Overlays -- Topology of each overlay.
+sp Configuration > Overlays & Security > Regions -- The regions, and which site is in which.
+sp Configuration > Networking > Routing > Peer Priority -- Which hub is used first.
+sp Monitoring > Summary > Topology -- The map of the tunnels.
+ve Configure > Edges > [edge] > Device > VPN Services > Hub or Cluster Interconnect -- Hubs and clusters.
+ve Configure > Edges > [edge] > Device > VPN Services > Cloud VPN -- The hubs and their order. Often set in the profile.
+ve Configure > Network Services -- Make a hub cluster.
+fo Security Fabric > Physical Topology -- The map of the connected devices.
+
+= labels | Interface labels and deployment profiles | interface label; wan label; lan label; label; labels; deployment profile; port label
+sp Configuration > Overlays & Security > Interface Labels -- The names of the lines, such as MPLS and INET1. Overlays use them.
+sp Configuration > Networking > Deployment -- Which label a port has.
+sp Configuration > Overlays & Security > Deployment Profiles -- The same settings for many sites.
+
+= wanopt | WAN optimization | wan optimization; boost traffic; optimization policy; tcp acceleration; network memory; compression; deduplication; saas optimization
+sp Configuration > Templates & Policies > Policies > Optimization Policies -- What is optimized, for exceptions.
+sp Configuration > Overlays & Security > Business Intent Overlays -- Boost for each overlay.
+sp Configuration > Overlays & Security > Licensing > Licenses -- Boost bandwidth of each site.
+sp Monitoring > Bandwidth > WAN Optimization -- How much it saves.
+
+= sdmode | How the appliance is placed | inline router; inline router mode; router mode; bridge mode; server mode; deployment mode; one-arm; one arm; firewall mode; stateful snat; stateful; hardened; allow all; wan hardening; harden
+- access
+sp Configuration > Networking > Deployment -- The mode is on top: inline router, router, bridge or server. The firewall mode of each WAN port: Allow All, Stateful, Stateful+SNAT or Hardened.
+
+= vrrpj | Gateway redundancy (VRRP) | hsrp priority; hsrp active; hsrp active router; change hsrp priority; vrrp; hsrp; glbp; standby group; virtual gateway; active gateway; gateway redundancy; vrid; wccp redirect; carp
+n fo VRRP; pa HA with a floating IP; ju VRRP; ci HSRP, VRRP or GLBP; ar VRRP or VSX active gateway; sp VRRP; ve VRRP
+* vrrp
+~ vrrp
+sp Configuration > Networking > VRRP -- The groups, priority and state.
+ve Configure > Edges > [edge] > Device > High Availability -- VRRP with another router.
+pa Device > High Availability > Active/Active Config -- Virtual address. Active/passive needs no VRRP, both firewalls share the addresses.
+
+= bfdj | BFD | bfd; bfd session; bfd timers; bfd profile; fast failure detection
+* bfd
+~ bfd
+pa Network > Network Profiles > BFD Profile -- The timers. Then choose the profile in BGP, OSPF or a static route.
+pa Network > Virtual Routers > More Runtime Stats > Routing Stats for a Logical Router -- BFD Summary Information.
+ve Configure > Edges > [edge] > Device > Routing & NAT > BFD -- The peers and timers.
+ve Monitor > Routing -- The state.
+fo Network > BGP -- BFD itself is only in the CLI, on the interface and the neighbour.
+
+= mcast | Multicast | multicast; pim; igmp; igmp snooping; rendezvous point; rp; mroute; multicast routing; multicast policy
+- port
+* multicast
+~ multicast
+fo Network > Multicast -- PIM and the rendezvous point.
+fo Policy & Objects > Multicast Policy -- Multicast also needs its own rules.
+pa Network > Virtual Routers > IP Multicast -- PIM, IGMP and the rendezvous point.
+pa Network > Routing > Logical Routers > Multicast -- The same with Advanced Routing.
+pa Policies > Security -- The destination zone is "multicast".
+ve Configure > Edges > [edge] > Device > Routing & NAT > Multicast -- The rendezvous point and PIM.
+
+= eigrpj | EIGRP, IS-IS and RIP | eigrp; isis; is-is; rip; ripv2; rip database
+* rip eigrp isis
+~ rip eigrp
+fo Network > RIP -- Networks and interfaces. IS-IS is only in the CLI.
+pa Network > Virtual Routers > RIP > Interfaces -- RIP. There is no EIGRP and no IS-IS.
+
+= portset | Speed, duplex and settings of a port | admin state; flapping port settings; port speed; change port speed; duplex; speed duplex; speed; autoneg; auto negotiation; interface alias; interface description; port description; description; shut port; shutdown port; disable port; enable port; no shutdown; no shut; bring up port; admin down; admin status down; link state auto; split port; breakout cable; interface status admin
+- bandwidth vpn slow test
+* shut q-if-speed intf
+~ interface port
+fo Network > Interfaces > [interface] -- Alias, and "Status" to turn the port off or on. Speed and duplex are only in the CLI in most versions.
+pa Network > Interfaces > Ethernet > [Layer 3 interface] -- Advanced: speed, duplex and link state. The comment is on top.
+sp Configuration > Networking > Interfaces -- Speed, duplex and admin state of each port.
+ve Configure > Edges > [edge] > Device > Connectivity > Interfaces > [interface] -- Turn the port on or off, and L2 settings: autonegotiate, speed and duplex.
+
+= porterr | Errors on a port | crc errors; crc; input errors; output errors; interface counters; port errors; errors; output drops; input drops; discards; giants; runts; clear counters; interface errors; optics; transceiver; sfp; dom; light level; optical power
+- commit log
+* q-if-err optic intf
+~ interface statistics
+sp Configuration > Networking > Interfaces -- State and speed of the ports.
+ve Diagnostics > Remote Diagnostics > [edge] -- "Interface Status": speed and errors.
+
+= arpj | ARP and MAC addresses | arp; arp table; clear arp; proxy arp; gratuitous arp; garp; static arp; arp cache; arp entry; arp timeout; sticky arp; arp request
+- inspection object sticky-mac filter vm
+* arp mac q-ip-mac
+~ arp
+fo Dashboard > Network -- ARP is not shown in all versions. The command below always works.
+fo Policy & Objects > IP Pools -- "ARP Reply": the firewall answers for the pool.
+pa Network > Interfaces > Ethernet > [Layer 3 interface] -- Advanced, "ARP Entries": static entries.
+ve Diagnostics > Remote Diagnostics > [edge] -- "ARP Table Dump" and "Flush".
+ve Configure > Edges > [edge] > Device > Connectivity > ARP Timeouts -- The timeouts.
+
+= lldpj | LLDP and CDP | lldp; cdp; neighbor discovery; neighbour discovery; connected switch; what is connected; lldp neighbor; cdp neighbor
+* lldp
+~ lldp discovery
+fo Network > Interfaces > [interface] -- Receive and transmit LLDP.
+pa Network > LLDP -- Turn it on for the firewall and the ports, and see the neighbours.
+pa Network > Network Profiles > LLDP Profile -- What is sent.
+
+= ipv6j | IPv6 | ipv6; ipv6 address; dhcpv6; router advertisement; slaac; nat64; nat46; nptv6; nat66; ipv6 firewall; prefix delegation; ndp; neighbor discovery ipv6
+- dos
+* ipv6
+~ ipv6
+fo System > Feature Visibility -- Turn on IPv6 first, then the fields are on the other pages.
+fo Network > Interfaces > [interface] -- IPv6 address, router advertisement and DHCPv6.
+fo Policy & Objects > IP Pools -- NAT64 and NAT46.
+pa Device > Setup > Session > Session Settings -- "Enable IPv6 Firewalling" has to be on.
+pa Network > Interfaces > Ethernet > [Layer 3 interface] -- IPv6 tab: address and router advertisement.
+pa Policies > NAT > General -- NAT type: ipv4, nat64 or nptv6.
+ve Configure > Edges > [edge] > Device > Connectivity > Global IPv6 -- General settings.
+
+= ztnaj | ZTNA and FortiClient EMS | ztna; ztna tag; ztna server; ztna rule; access proxy; zero trust; ems; forticlient ems; ems tag; security posture tag; hip; hip check; hip object; hip profile; posture check; compliance check
+- touch
+~ zero trust
+fo Policy & Objects > ZTNA -- The servers and tags.
+fo Security Fabric > Fabric Connectors -- FortiClient EMS: the connection to EMS.
+fo Policy & Objects > Proxy Policy -- ZTNA rules in older versions.
+fo Policy & Objects > Firewall Policy > [policy] -- Use the tags in a rule.
+fo Log & Report > ZTNA Traffic -- See why somebody is blocked.
+pa Objects > GlobalProtect > HIP Objects > [HIP object] > General -- What the computer must have.
+pa Objects > GlobalProtect > HIP Profiles -- Objects together. Use the profile in a security rule.
+pa Network > GlobalProtect > Portals > [portal] > Agent > [config] > HIP Data Collection -- What the client reports.
+
+= webproxy | Proxy | wccp redirect list; explicit proxy; web proxy; proxy; pac file; transparent proxy; proxy policy; pac; wccp; http proxy; squid
+- id arp dns ztna ssl forward based ids
+n fo explicit proxy; ci WCCP
+* wccp
+fo Network > Explicit Proxy -- Turn it on, with the port and PAC file. First turn on "Explicit Proxy" in Feature Visibility.
+fo Policy & Objects > Proxy Policy -- Who may use it, and for what.
+fo Policy & Objects > Authentication Rules -- Login for the proxy.
+
+= fswitch | FortiSwitch and FortiAP | show ap database; ap database; mist; fortilink; fortiswitch; managed switch; fortiap; managed ap; access point; ssid; wifi; wireless; wlan; wifi password; rogue ap; ap offline; ssid password; wifi clients; authorize ap; switch controller; roaming; aruba controller; wireless controller
+* wifi
+~ wireless client
+fo WiFi & Switch Controller > Managed FortiSwitches -- Authorize a switch, and see its state.
+fo WiFi & Switch Controller > FortiSwitch Ports -- VLANs, PoE and state of the ports.
+fo WiFi & Switch Controller > FortiLink Interface -- The connection to the switches.
+fo WiFi & Switch Controller > Managed FortiAPs -- Authorize an access point, and see its state.
+fo WiFi & Switch Controller > SSIDs > [SSID] -- Name, password and security of the wireless network.
+fo WiFi & Switch Controller > WiFi Clients -- Who is connected, and how good the signal is.
+ve Configure > Edges > [edge] > Device > Connectivity > Wi-Fi Radio -- The radio. The network name and password are in the interface list.
+
+= ddnsj | DDNS, PPPoE and LTE | ddns; dynamic dns; pppoe; lte; lte modem; 4g; 5g; cellular; sim card; sim; dhcp client wan; dial up line; fortiextender
+- vpn
+~ cellular pppoe
+fo Network > DNS -- FortiGuard DDNS: a name for a changing address.
+fo Network > Interfaces > [interface] -- Addressing mode: Manual, DHCP or PPPoE with user and password.
+fo Network > Interfaces > Create New > FortiExtender -- LTE with a FortiExtender.
+pa Network > Interfaces > Ethernet > [Layer 3 interface] -- IPv4 tab: PPPoE or DHCP client. Advanced: DDNS.
+pa Network > Interfaces > Cellular -- LTE and 5G.
+sp Configuration > Networking > Deployment -- LTE ports are WAN ports here.
+ve Configure > Edges > [edge] > Device > Connectivity > Interfaces > [interface] -- Addressing type, and the cellular settings with SIM and APN.
+
+= secip | More addresses on a port | secondary ip; secondary address; second ip; additional ip; additional address; more addresses interface; multiple ip interface
+* q-if-conf intf
+~ interface ip address
+fo Network > Interfaces > [interface] -- Turn on "Secondary IP address", then add it.
+pa Network > Interfaces > Ethernet > [Layer 3 interface] -- IPv4 tab: add a second address to the list.
+sp Configuration > Networking > Interfaces -- Addresses of the ports.
+ve Configure > Edges > [edge] > Device > Connectivity > Interfaces > [interface] -- Secondary IP addresses.
+
+= swif | Software and hardware switch | software switch; hardware switch; vlan switch; switch interface; bridge ports; join ports; internal switch
+- fortiswitch managed
+fo Network > Interfaces > Create New > Interface -- Type "Software Switch", "Hardware Switch" or "VLAN Switch": choose the member ports. A port in use by a rule cannot be chosen.
+fo Network > Interfaces > [interface] -- An existing one: add or remove ports.
+pa Network > Interfaces > VLAN -- Layer 2 ports together, with an address.
+
+= logdisk | Space for logs | disk space; disk space logs; request system storage cleanup; log quota; log retention; log storage; log disk; log disk full; disk logging; memory logging; keep logs longer; log to memory; log expiration; how long logs are kept; logs missing old
+* disk s-diskfull
+~ disk
+fo Log & Report > Log Settings -- Log to disk, memory or FortiAnalyzer, and how long.
+pa Device > Setup > Management -- Logging and Reporting Settings: the space and days for each kind of log.
+pa Device > Log Settings > Clear Logs -- Delete logs.
+sp Administration > Tools > Disk Management -- The disks of an appliance.
+
+= syslogj | System and login events | logging buffer; event log; event logs; system log; system logs; vpn events; user events; admin login failed; failed login; login failed admin; login attempts; config log; admin login log
+- windows
+* logs users
+~ system events logs
+fo Log & Report > System Events -- All events: system, VPN, user, HA and router. Choose the kind on top.
+pa Monitor > Logs > System -- Logins, VPN, HA, routing and hardware.
+pa Monitor > Logs > Configuration -- Who changed what.
+sp Orchestrator > Orchestrator Server > Tools > Audit Logs -- Logins and changes.
+ve Monitor > Events -- All events of the edges and users.
+
+= guito | Session time of administrators | admin timeout; idle timeout gui; gui timeout; exec-timeout; exec timeout; admin idle timeout; logged out too fast; web session timeout; inactivity timeout; admin port; change admin port; https port; port 443 conflict; gui port; login banner; banner; password policy; password complexity; minimum password; admin lockout; lockout; failed attempts; account locked
+- vpn ssl globalprotect ddos
+* mgmtaccess users
+~ timeout password policy banner
+fo System > Settings -- Administration Settings: the idle timeout and the HTTP, HTTPS and SSH ports. The password policy is also here.
+fo System > Administrators -- The accounts.
+pa Device > Setup > Management -- Authentication Settings: idle timeout, failed attempts and lockout time. Minimum Password Complexity and the login banner are on the same page.
+pa Device > Administrators -- Unlock an account: click the lock in the column "Locked User".
+sp Administration > General Settings > Setup > Banners -- The text at the login.
+sp Administration > General Settings > Users & Authentication > Appliance Password Settings -- Rules for passwords.
+sp Administration > Tools > Active Sessions -- Who is logged in.
+ve Global Settings > Enterprise Settings -- Rules for the login.
+
+= apikeys | API access | api key; api token; rest api; api admin; api user; rest api admin; rest api user; xml api; netconf; script access
+* users
+~ rest api
+fo System > Administrators -- Create New > REST API Admin. The key is shown once.
+pa Device > Admin Roles -- XML API and REST API tabs: what the role may do.
+pa Device > Setup > Management -- API key lifetime.
+ve Global Settings > User Management -- API tokens of a user.
+
+= logged | Who is logged in | who logged in; who is logged in; logged in admins; admin session; admin sessions; active admins; logged in users; kick admin; disconnect admin; current admins
+- vpn
+* users
+~ users sessions
+fo Dashboard > Status -- Administrators widget: see and disconnect them.
+pa Dashboard > Dashboard Widgets -- Logged In Admins.
+sp Administration > Tools > Active Sessions -- Who is logged in to the appliances.
+
+= reportsj | Reports | report; reports; custom report; scheduled report; schedule report; pdf report; user activity report; bandwidth report; email report; saas report; botnet report; usage report; acc report
+- log threat
+~ reports
+fo Log & Report > Reports -- Local reports. For your own reports, use FortiAnalyzer.
+pa Monitor > Manage Custom Reports -- Make your own.
+pa Monitor > PDF Reports > User Activity -- For one user or group.
+pa Monitor > PDF Reports > Email Scheduler -- Send reports by mail.
+pa ACC > ACC Tabs -- Live charts, with export.
+sp Monitoring > Reporting > Schedule & Run Reports -- Make and send reports.
+sp Monitoring > Reporting > View Reports -- The finished reports.
+ve Monitor > Reports -- Make and send reports.
+
+= topapps | Top applications and websites | top applications; top application; top app; app usage; top websites; top destinations; top domains; top countries; application usage; fortiview; acc; application visibility; top sources; interface bandwidth; bandwidth widget; interface utilisation
+* toptalkers q-if-load
+~ top applications traffic
+fo Dashboard > FortiView Sources -- Who. FortiView has more pages: destinations, applications, websites and sessions.
+fo Dashboard > FortiView Destinations -- Where to.
+fo Dashboard > Network -- Add the widget "Interface Bandwidth" for a chart of one port.
+pa ACC > ACC Tabs -- Network Activity: applications, users, sources and destinations. Click to filter.
+pa Monitor > App Scope > Network Monitor -- Bandwidth over time.
+sp Monitoring > Bandwidth > Application Bandwidth -- By application.
+sp Monitoring > Bandwidth > Interface Bandwidth -- By port.
+sp Monitoring > Bandwidth > Top Domains -- By website.
+ve Monitor > Edges > [edge] > Applications -- By application.
+ve Monitor > Edges > [edge] > Sources -- By computer.
+ve Monitor > Edges > [edge] > Destinations -- By destination.
+
+= dlpj | Files, mail and data | dlp; data leak prevention; data loss prevention; data filtering; file filter; file blocking; block exe; block file type; email filter; antispam; spam; waf; web application firewall; botnet; c&c; command control; virtual patching; casb; credential phishing; icap
+* utm
+~ content filtering antivirus
+fo Security Profiles > Data Loss Prevention -- Block files with certain content.
+fo Security Profiles > File Filter -- Block file types.
+fo Security Profiles > Email Filter -- Spam.
+fo Security Profiles > Web Application Firewall -- Protect a web server.
+fo Security Profiles > Intrusion Prevention > [sensor] -- Botnet C&C: block or monitor.
+fo System > Feature Visibility -- Some of these menus have to be turned on here first.
+pa Objects > Security Profiles > File Blocking -- Block file types.
+pa Objects > Security Profiles > Data Filtering -- Block files with certain content.
+pa Objects > Security Profiles > Anti-Spyware Profile -- Command and control traffic.
+pa Objects > Security Profiles > URL Filtering > User Credential Detection -- Stop passwords from being entered on foreign sites.
+sp Configuration > Overlays & Security > Security > IDS/IPS -- Attacks in the traffic.
+
+= acl | Access lists and firewall filters | protect routing engine; acl hit counts; acl hits; access list; access lists; access-list; acl; acls; named acl; extended acl; standard acl; firewall filter; lo0 filter; protect re; access-group; ip access-list; match criteria; access policy
+- crypto vty
+* policy s-dorule
+~ access list firewall filter
+fo Policy & Objects > Firewall Policy -- The rules. They are stateful, so the answer needs no rule.
+pa Policies > Security -- The rules. They are stateful, so the answer needs no rule.
+sp Configuration > Templates & Policies > ACLs > Access Lists -- Lists that policies and overlays match on.
+sp Configuration > Overlays & Security > Security > Firewall Zone Security Policies -- To block or allow traffic.
+ve Configure > Edges > [edge] > Firewall -- The rules.
+
+= cloudcon | Cloud connectors | vm information source; fabric connector; sdn connector; aws connector; azure connector; vmware connector; security fabric; cloud hub; transit gateway; cloud onramp
+- telemetry sse
+fo Security Fabric > External Connectors -- AWS, Azure, VMware and others. Then use them in a dynamic address.
+fo Policy & Objects > Addresses > Create New > Address -- Type "Dynamic", with the connector and a filter.
+fo Security Fabric > Fabric Connectors -- FortiAnalyzer, FortiManager, EMS and the Security Fabric.
+pa Device > VM Information Sources > Settings to Enable VM Information Sources for VMware ESXi and vCenter Servers -- VMware as a source for tags.
+pa Objects > Address Groups -- A dynamic group uses the tags.
+sp Configuration > Cloud Services > Deploy Cloud Hubs in AWS -- A hub in AWS.
+sp Configuration > Cloud Services > Azure Network Manager -- Azure Virtual WAN.
+
+= testtools | Ping, traceroute and tests | ping; traceroute; trace route; tracert; ping test; test connection; link test; link integrity test; iperf; speed test; bandwidth test; remote diagnostics; test and troubleshoot; vpn test; path test; broadcast cli; send command; run command; cli session; cli console; open cli; command line
+- vm
+* ping tcptest
+~ ping commands
+fo Network > Diagnostics > Debug Flow -- Ping itself is in the CLI: click ">_" on top of the page.
+sp Administration > Tools > Link Integrity Test -- Loss and speed between two sites.
+sp Administration > Tools > Broadcast CLI -- One command to many appliances.
+sp Monitoring > Performance > IP SLA -- Tests that run all the time.
+ve Diagnostics > Remote Diagnostics > [edge] -- Ping, traceroute, VPN test, path and interface state.
+
+= procs | Restart a service | restart service; restart process; restart management server; management server restart; restart globalprotect; restart gui; gui hangs; web interface hangs; process restart; restart daemon; kill process; restart sslvpn
+- edge
+* process
+~ restart
+fo Admin menu (top right) > System -- Only the whole firewall. Single processes are restarted in the CLI.
+pa Device > Setup > Operations -- "Restart Dataplane" stops all traffic. The management server is restarted in the CLI.
+
+= masterkey | Master key and FIPS | master key; key expiration; fips; fips mode; cc mode; encryption key config; private data encryption
+~ master key
+pa Device > Master Key and Diagnostics -- Change it before it expires. Both HA members need the same key.
+pa Device > Master Key and Diagnostics > Deploy Master Key -- From Panorama to the firewalls.
+fo System > Settings -- "private-data-encryption" and FIPS are only in the CLI.
+
+= gpset | Settings of the GlobalProtect app | pre-logon; prelogon; pre logon; always on vpn; always-on; on demand vpn; connect method; globalprotect app; globalprotect client version; vpn client version; cookie authentication; authentication override; clientless vpn; client upgrade; vpn bookmark; sslvpn bookmark; web mode
+* ravpn
+~ remote access vpn client
+fo VPN > SSL-VPN Portals > [portal] -- Bookmarks, web mode and tunnel mode.
+pa Network > GlobalProtect > Portals > [portal] > Agent > [config] > App -- Connect method: pre-logon, always on or on demand. Also upgrades and what users may change.
+pa Network > GlobalProtect > Portals > [portal] > Agent > [config] > Authentication -- Cookies for less logins.
+pa Device > GlobalProtect Client -- Download and activate a client version.
+pa Network > GlobalProtect > Portals > [portal] > Clientless VPN -- Applications in the browser.
+
+= vpnuto | VPN session time | vpn idle timeout; sslvpn idle timeout; ssl vpn timeout; vpn timeout; vpn login lifetime; vpn disconnects after; vpn session timeout; globalprotect timeout; inactivity logout
+- phase
+* ravpn
+~ vpn session timeout
+fo VPN > SSL-VPN Settings -- "Idle Logout". The longest session time ("auth-timeout") is in the CLI.
+pa Network > GlobalProtect > Gateways > [gateway] > Agent > Connection Settings -- Login lifetime and inactivity logout.
+
+= fallb | Rules with more conditions | negate; negate source; negate destination; any any rule; policy uuid; policy comment; policy comments; rule description; rule tag; policy expiration; log all sessions; no log; rule without logging; source user rule; any any
+* policy
+~ security policy
+fo Policy & Objects > Firewall Policy > [policy] -- Comments, logging, expiration, and "Negate" next to source and destination in newer versions.
+fo Policy & Objects > Firewall Policy -- Right click the column titles to show more, such as UUID and comments.
+pa Policies > Security > [rule] > Actions -- Logging at session start and end, and the log forwarding.
+pa Policies > Security > [rule] > Source -- "Negate" is below the list.
+pa Policies > Security -- The description and tags are in the General tab of a rule.
+
+= sharedgw | Between virtual systems | shared gateway; inter vsys; inter-vsys; inter vsys routing; external zone; vdom link; inter vdom; inter-vdom; inter vrf; route leaking; leak routes; vrf leaking; rib group; instance import; inter segment; inter-segment; import export route target
+* vrfleak
+~ vrf import export
+fo System > VDOM -- The VDOMs.
+fo Network > Interfaces > [interface] -- The link between two VDOMs: Create New > VDOM Link.
+pa Network > Zones -- Type "External": choose the other virtual systems.
+pa Device > Virtual Systems -- "Visible Virtual System" has to allow the other one.
+pa Device > Shared Gateways -- One internet port for all virtual systems.
+pa Network > Virtual Routers > Static Routes -- The next hop "Next VR" sends to another virtual router.
+sp Configuration > Networking > Routing > Routing Segmentation (VRF) -- The segments, and what goes between them.
+ve Configure > Segments -- The segments.
+
+= vswitchl2 | Spanning tree | spanning tree; stp; rstp; mstp; pvst; root bridge; bridge priority; portfast; bpdu guard; bpduguard; bpdu filter; root guard; loop guard; udld; loop protect; loop; edge port; topology change
+* stp edgeport errdis
+~ spanning tree stp loop
+fo WiFi & Switch Controller > FortiSwitch Ports -- STP, edge port, loop guard and BPDU guard for managed switches.
+
+= vtpj | VTP and trunk negotiation | vtp; vtp mode; vlan pruning; pruning; dtp; vtp domain; vtp revision
+* vtp
+= fexj | Fabric extenders | fex; fabric extender; nexus 2000
+* fex
+= dot1xj | 802.1X and port security | dot1x auth failed; dot1x; 802.1x; mab; mac auth; mac authentication; port security; port-security; sticky mac; sticky-mac; nac; clearpass; cppm; port access; user role; downloadable user role; dur; network access control
+- vpn
+* portsec aaa
+~ authentication port access
+fo WiFi & Switch Controller > NAC Policies -- VLAN by device or user.
+fo WiFi & Switch Controller > FortiSwitch Port Policies -- 802.1X on managed switches.
+sp Configuration > Overlays & Security > Security > Network Access Control (NAC) -- 802.1X and MAC authentication.
+ve Configure > Edges > [edge] > Device > Edge Services > Authentication -- The RADIUS server for 802.1X.
+= arpsecj | ARP inspection and source guard | arp inspection; dynamic arp inspection; dai; ip source guard; ip verify source; ipsg; arp spoofing
+* arpsec
+~ arp inspection
+= errdisj | Port turned off by protection | err-disabled; errdisable; err disabled; error disabled; errdisable recovery; bpdu error
+* errdis edgeport
+= spanj | Copy traffic of a port | span session; span; rspan; erspan; mirror; port mirror; port mirroring; mirror session; mirror port; monitor session; span port
+- spanning tree
+* svcmirror
+~ mirror
+fo WiFi & Switch Controller > Managed FortiSwitches -- For a managed switch. On the firewall itself, use a packet capture.
+pa Network > Interfaces > Ethernet > [Tap interface] -- When the firewall receives a copy.
+sp Support > Technical Assistance > Packet Capture -- There is no port mirror, use a capture.
+= poej | Power over Ethernet | poe; power over ethernet; power inline; no power; poe budget; poe reset; phone no power; ap no power
+- supply
+* poe
+~ poe
+fo WiFi & Switch Controller > FortiSwitch Ports -- PoE for each port, also "Reset PoE".
+pa Network > Interfaces > PoE -- Models with PoE.
+= stormj | Storm control | storm control; broadcast storm; broadcast suppression; unknown unicast; flooding vlan
+* storm
+~ storm control
+= vxlanj | VXLAN and EVPN | vxlan; evpn; nve; vni; vtep; otv; overlay fabric; anycast gateway
+* vxlan
+~ vxlan
+fo Network > Interfaces > Create New > Interface -- Type VXLAN, in newer versions.
+pa Policies > Tunnel Inspection -- Look into VXLAN traffic.
+= mplsj | MPLS | mpls; ldp; l3vpn; mpls vpn; label switching; l2vpn; vpls; pseudowire; te tunnel; segment routing
+- over prefer line
+* mpls
+~ mpls
+= rrj | Route reflector | route reflector; rr client; confederation; cluster id; ibgp full mesh; next-hop-self; next hop self
+* bgprr bgp
+~ bgp
+fo Network > BGP -- Neighbour: "Route reflector client" and "Next hop self".
+pa Network > Virtual Routers > BGP > Peer Group -- Type and "Reflector Client" of a peer.
+= bgpsoft | Reset a BGP session | soft reset; soft reconfiguration; clear bgp; reset bgp; bgp refresh; route refresh; graceful restart
+* bgpreset
+~ bgp
+= fibj | Forwarding table | adjacency; cef; fib table; adjacency table; ip cef; forwarding table; next hop adjacency; null0; discard route
+- ospf
+* route static
+~ routing table
+fo Dashboard > Network -- Routing widget.
+pa Network > Virtual Routers > More Runtime Stats > Routing Stats for a Logical Router -- "Forwarding Table" is what is used.
+= eemj | Scripts on the device | eem; event manager; applet; event-options; event options; auto script; nae; analytics engine; scheduled command; cron; kron
+* automate
+~ automation scripts
+fo Security Fabric > Automation -- Triggers, actions and CLI scripts.
+fo Admin menu (top right) > Configuration > Scripts -- Upload and run a script.
+= dbgoff | Turn off debugging | debug; undebug all; undebug; stop debug; debug off; disable debug; no debug all; turn off debug; terminal monitor; traceoptions; flow traceoptions; debug still running
+* debugoff
+= erasej | Back to factory settings | factory reset; factory default; zeroize; write erase; wipe device; reset to factory; erase config; erase startup; deactivate edge; decommission; remove appliance
+* erase
+~ factory reset
+sp Administration > Software > Remove Appliance from Orchestrator and Account -- When a site is closed.
+ve Diagnostics > Remote Actions > [edge] -- "Deactivate" sets the edge back to factory settings.
+= pwlost | Password lost | password recovery; lost password; forgot password; locked out completely; recover password; root password; enable secret; enable password; rommon
+- vpn user
+* pwrecover aaa
+~ password
+= bootj | Which software starts | boot system; boot variable; install mode; bundle mode; boot primary; boot secondary; boot partition; partition; issu; nssu; alternate partition; software add; snapshot junos; core dump; fpc offline
+* images rebootwhy
+~ software boot
+sp Administration > Software > Upgrade > Software Versions -- The version on both partitions, and which one starts next.
+pa Device > Software -- Installed versions, with "Currently Installed".
+= vpnmode | Route based or policy based VPN | policy based vpn; policy-based vpn; route-based vpn; vpn monitor; tunnel mode; transport mode; transform set; group policy; connection profile; l2tp; ipip; wireguard; dynamic vpn; secure connect
+* vpn ravpn
+~ ipsec vpn
+fo VPN > IPsec Tunnels -- Route based is the normal kind. L2TP is a template of the wizard. There is no WireGuard.
+pa Network > IPSec Tunnels -- Always route based: a tunnel interface with routes. For a policy based device on the other side, fill in the proxy IDs.
+= capwapq | Traffic to the CPU | copp; control plane policing; control-plane; cpu queue; cpu protection
+* dos
+= envj | Temperature, fans and power | environment; temperature; fan; fans; power supply; psu; overheating; hardware alarm; redundant power
+- poe inline
+* env alarm
+~ environment power supply fan
+sp Monitoring > Summary > Alarms -- Hardware alarms.
+sp Support > Reporting > Appliance Hardware Debug -- Values of the sensors.
+pa Dashboard > Dashboard Widgets -- The state of the hardware is in the system log and the CLI.
+= gwj | Gateways of the SD-WAN | partner gateway; gateway handoff; gateway assignment; velocloud gateway; super gateway; handoff
+ve Configure > Edges > [edge] > Device > VPN Services > Gateway Handoff Assignment -- How a partner gateway hands traffic over.
+ve Configure > Edges > [edge] > Device > VPN Services > SD-WAN Gateway Assignment -- Which gateways a site uses.
+ve Global Settings > Customer Configuration -- The gateway pool.
+= macj | MAC addresses | mac address; mac address table; mac table; find mac; mac-address-table; mac learning; mac location; which port mac; clear mac table; cam table
+- filter vm object sticky virtual
+* mac q-mac-port q-ip-mac
+~ mac address table
+fo WiFi & Switch Controller > WiFi Clients -- For wireless. For a cable, the command below shows the port or the address.
+fo Dashboard > Assets & Identities -- Computers the firewall has seen.
+ve Diagnostics > Remote Diagnostics > [edge] -- "ARP Table Dump": address and MAC of each computer.

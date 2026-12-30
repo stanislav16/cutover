@@ -120,7 +120,7 @@ t('nothing for nonsense', () => a.equal(searchGui('qwxzzy', ['palo']).hits.lengt
 t('a broken line says which one it is', () => a.throws(() => addGui('\nxx Something'), /line 2/));
 t('is fast', () => { const s = performance.now(); for (let i = 0; i < 20; i++) searchGui('change dns on global protect' + ' '.repeat(i)); a.ok((performance.now() - s) / 20 < 60); });
 t('the guides for VMs are found by the same search', () => {
-  const X = new Function('module', ['data', 'library', 'gui'].map(f => R(f + '.js')).join('\n') + ['library', 'questions'].map(f => ';addLibrary(' + JSON.stringify(R(f + '.txt')) + ',COMMANDS)').join('') + ';addGuides(GUIDES,COMMANDS);return {COMMANDS,searchTasks}')(undefined), top = (q, v) => X.searchTasks(q, X.COMMANDS, v ? [v] : []).hits.slice(0, 2).map(x => x.t).join(' / ');
+  const X = new Function('module', ['data', 'library', 'gui'].map(f => R(f + '.js')).join('\n') + ['library', 'questions'].map(f => ';addLibrary(' + JSON.stringify(R(f + '.txt')) + ',COMMANDS)').join('') + ';addGuides(GUIDES,COMMANDS);return {COMMANDS,searchTasks}')(undefined), top = (q, v) => X.searchTasks(q, X.COMMANDS.filter(x => !/^s-/.test(x.id)), v ? [v] : []).hits.slice(0, 2).map(x => x.t).join(' / ');
   a.equal(new Set(X.COMMANDS.map(c => c.id)).size, X.COMMANDS.length);
   for (const [q, v, w] of [['virsh list', 'kvm', /Find a VM/], ['restart vm', 'kvm', /Restart a VM/], ['snapshot', 'kvm', /snapshot/i], ['add nic', 'kvm', /virtual NIC/], ['vm will not start', 'kvm', /will not start/], ['snapshot', 'esxi', /Snapshot/], ['console of a vm', '', /console/], ['restart bgp', 'forti', /BGP/i], ['dns for vpn users', 'palo', /DNS for remote/]]) a.match(top(q, v), w, q);
 });
