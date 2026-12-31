@@ -37,7 +37,15 @@ function readForm(text, taught) {
   const tasks = INTENTS.map(i => i.id).filter(x => T.has(x)), vars = ops.includes('policy') ? { ...q.vars } : {}; delete vars.device; if (info.device) vars.device = info.device; const byTask = Object.create(null); tasks.forEach(k => { byTask[k] = k === 'policy' ? q.byTask?.policy || {} : {}; });
   return { ...q, ...(more ? { flags: more.flags } : { flags: [] }), text: text.trim(), title: info.type || q.title, num: q.num || info.num, customer: info.customer || q.customer, site: info.site || q.site, tasks, vars, byTask, unknown: more?.unknown || [], said: more?.said || [], other: null, rules: q.rules, flags: [...(more?.flags || []), `This is a form with ${S.map(s => s.name).join(', ')} filled in. Open it in Bulk config to get the config for every row.`, ...(info.date ? [`Date in the form: ${info.date}.`] : [])] };
 }
+// IPv6: every address gets a stand-in while the text is read, and is put back afterwards. So all the wording works for both.
 function readRequest(text, taught) {
+  text = String(text ?? ''); let b = 251; while (b > 200 && text.includes(`10.${b}.`)) b--; const seen = new Map(), back = {}; let hosts = 0, nets = 0;
+  const flat = text.replace(new RegExp(V6.source, 'gi'), m => { const x = parse6(m); if (!x || !/[0-9a-f]/i.test(m)) return m; if (!seen.has(m)) { const one = !/\//.test(m); if ((one ? hosts : nets) > 238) return m; const a = one ? `10.${b}.250.${++hosts}` : `10.${b}.${++nets}.${x.addr === x.network ? 0 : 1}`; back[a] = { a: x.addr, l: one ? 128 : x.len }; seen.set(m, one ? a : a + '/24'); } return seen.get(m); });
+  if (!seen.size) return readRequest4(text, taught);
+  const re = new RegExp(`10\\.${b}\\.\\d+\\.\\d+(\\/\\d+)?`, 'g'), put = s => s.replace(re, (m, l) => { const x = back[m.split('/')[0]]; return x ? x.a + (l ? '/' + x.l : '') : m; }), walk = v => typeof v === 'string' ? put(v) : Array.isArray(v) ? v.map(walk) : v instanceof Set ? new Set([...v].map(walk)) : v && Object.getPrototypeOf(v) !== RegExp.prototype && typeof v === 'object' ? Object.assign(Object.create(Object.getPrototypeOf(v)), Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)]))) : v;
+  const q = walk(readRequest4(flat, taught)); if (q.tasks.length) q.flags.push('It has IPv6 addresses, and the commands of the steps are mostly for IPv4. Use Bulk config for rules, objects and routes: it writes both.'); return q;
+}
+function readRequest4(text, taught) {
   { const f = readForm(String(text ?? ''), taught); if (f) return f; }
   const { text: t, house } = splitNotes(String(text ?? '').replace(/\r\n?/g, '\n').replace(/[\u00a0\u2007\u202f]/g, ' ').replace(/[\u200b\u200c\u200d\ufeff]/g, '')), base = parseTicket(t), v = {}, first = re => (t.match(re) || [])[1] || '';
   const set = (k, x) => { x = String(x || '').trim(); if (x && !v[k]) v[k] = x.replace(/[.,;:]+$/, ''); };
@@ -182,16 +190,18 @@ const restorePlan = (p, map) => JSON.parse(JSON.stringify(p), (_, v) => typeof v
 // Continue a pattern: "Desk 1" -> "Desk 2", 110 -> 111, 10.1.110.1/24 -> 10.1.111.1/24
 function nextCell(prev, cur) {
   const s = String(cur ?? ''), p = String(prev ?? ''); if (!s) return '';
+  const x6 = V6.exec(s), y6 = V6.exec(p), b6 = x6 && parse6(x6[0]), a6 = y6 && parse6(y6[0]); // hexadecimal, so ::9 is followed by ::a
+  if (b6 && (!p || (a6 && a6.len === b6.len && p.replace(y6[0], '#') === s.replace(x6[0], '#')))) { if (!p) return s; const of = q => parse6(q.addr).net, n = of(b6) * 2n - of(a6); return n < 0n || n >> 128n ? '' : s.replace(x6[0], () => fmt6(n) + (/\//.test(x6[0]) ? '/' + b6.len : '')); }
   const nums = x => [...x.matchAll(/\d+/g)].map(m => ({ i: m.index, v: m[0] })), a = nums(p), b = nums(s);
   const skel = x => x.replace(/\d+/g, '#');
   if (p && skel(p) === skel(s)) { const diff = b.map((n, i) => +n.v - +a[i].v), ch = diff.map((d, i) => d ? i : -1).filter(i => i >= 0); if (!ch.length) return s; if (ch.length > 1 && !ch.every(i => diff[i] === diff[ch[0]])) return s; let out = s; [...ch].reverse().forEach(i => { const n = b[i], v = +n.v + diff[i]; out = out.slice(0, n.i) + String(Math.max(0, v)).padStart(n.v[0] === '0' ? n.v.length : 0, '0') + out.slice(n.i + n.v.length); }); const ip = out.match(/\d+(?:\.\d+){3}/); return ip && ipToInt(ip[0]) === null ? '' : out; }
   return p ? '' : s;
 }
-function extendRows(rows, n) { const out = rows.map(r => [...r]); for (let k = 0; k < n; k++) { const a = out.at(-2), b = out.at(-1); if (!b) break; out.push(b.map((c, i) => a ? nextCell(a[i], c) : /\d+\.\d+\.\d+\.\d+/.test(c) ? c : c.replace(/(\d+)(\D*)$/, (_, d, x) => (+d + 1) + x))); } return out; }
+function extendRows(rows, n) { const out = rows.map(r => [...r]); for (let k = 0; k < n; k++) { const a = out.at(-2), b = out.at(-1); if (!b) break; out.push(b.map((c, i) => a ? nextCell(a[i], c) : /\d+\.\d+\.\d+\.\d+/.test(c) || parse6((V6.exec(c) || [''])[0]) ? c : c.replace(/(\d+)(\D*)$/, (_, d, x) => (+d + 1) + x))); } return out; }
 // A name for the new rule when the ticket has no list: from the names in its text, else from the addresses
 function ticketRule(q) {
   const v = q.vars, d = v.dst_net || v.inside_ip; if (v.policy_name || !d || !q.tasks.some(x => /^(?:policy|nat)$/.test(x))) return null; const s = q.tasks.includes('nat') && !v.src_net ? { items: [{ any: 1 }] } : rqAddrs(v.src_net), t = rqAddrs(d), p = rqSvc(v.service || 'any'); if (s.why || t.why || p.why || (q.tasks.includes('nat') && q.tasks.includes('policy'))) return null;
-  const lab = txNames(`${q.title || ''}\n${q.text || ''}`).by, all = [...s.items, ...t.items].filter(x => x.v && lab.has(x.v)); return { name: rqTitle({ own: '', said: '', src: s.items, dst: t.items, svc: p.items, act: /\b(?:block|deny|drop)\b/i.test(q.text || '') ? 'deny' : 'allow' }, lab, rqStyle(), 35, { prefix: q.num }), objs: [...new Map(all.map(x => [x.v, rqTidy(lab.get(x.v))])).entries()].filter(x => x[1]).map(([a, n]) => `${n} = ${a.replace(/\/32$/, '')}`) };
+  const lab = txNames(`${q.title || ''}\n${q.text || ''}`).by, all = [...s.items, ...t.items].filter(x => x.v && lab.has(x.v)); return { name: rqTitle({ own: '', said: '', src: s.items, dst: t.items, svc: p.items, act: /\b(?:block|deny|drop)\b/i.test(q.text || '') ? 'deny' : 'allow' }, lab, rqStyle(), 35, { prefix: q.num }), objs: [...new Map(all.map(x => [x.v, rqTidy(lab.get(x.v))])).entries()].filter(x => x[1]).map(([a, n]) => `${n} = ${bareHost(a)}`) };
 }
 const gridTable = g => ({ head: g.cols, rows: g.data.filter(r => r.some(c => String(c).trim())).map(r => { const o = Object.fromEntries(g.cols.map((c, i) => [c, r[i] ?? ''])); if (r.no) o.no = r.no; if (r.net) o.net = r.net; if (r.lab) o.lab = r.lab; return o; }) });
 function exampleToTemplate(body, picks) { // picks: [{name, value}] longest first so parts are not replaced twice

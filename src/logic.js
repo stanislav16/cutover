@@ -16,6 +16,19 @@ function parseCidr(s) {
   return { addr: intToIp(ip), len, net, last: net + size - 1, size, network: intToIp(net), broadcast: intToIp(net + size - 1),
     mask: intToIp(2 ** 32 - size), wildcard: intToIp(size - 1), first: intToIp(len >= 31 ? net : net + 1), lastHost: intToIp(len >= 31 ? net + size - 1 : net + size - 2), hosts: len >= 31 ? size : size - 2 };
 }
+// IPv6 is kept apart: the same fields where they make sense, and big numbers for net and last.
+const V6 = /(?<![a-z0-9:.])(?:[0-9a-f]{0,4}:){2,8}(?:\d{1,3}(?:\.\d{1,3}){3}|[0-9a-f]{1,4}|(?<=::))(?:\s*\/\s*\d{1,3})?(?!\w|:[\w:]|\.\d)/i;
+const fmt6 = n => { const g = Array.from({ length: 8 }, (_, i) => Number(n >> BigInt(112 - 16 * i) & 0xffffn)); let at = -1, len = 1; for (let i = 0; i < 8; i++) { let j = i; while (j < 8 && !g[j]) j++; if (j - i > len) { at = i; len = j - i; } if (j > i) i = j; } const x = l => l.map(y => y.toString(16)).join(':'); return at < 0 ? x(g) : `${x(g.slice(0, at))}::${x(g.slice(at + len))}`; };
+function parse6(s) {
+  const m = String(s ?? '').trim().match(/^\[?([0-9a-f:]+(?:\d+(?:\.\d+){3})?)\]?(?:\s*\/\s*(\d{1,3}))?$/i); if (!m || !m[1].includes(':')) return null;
+  let a = m[1]; const v4 = a.match(/\d+(?:\.\d+){3}$/); if (v4) { const n = ipToInt(v4[0]); if (n === null) return null; a = a.slice(0, v4.index) + Math.floor(n / 65536).toString(16) + ':' + (n % 65536).toString(16); }
+  const h = a.split('::'); if (h.length > 2) return null; const g = h.map(x => x ? x.split(':') : []), k = 8 - g.flat().length; if (g.flat().some(x => !/^[0-9a-f]{1,4}$/i.test(x)) || (h.length === 2 ? k < 1 : k !== 0)) return null;
+  const len = m[2] === undefined ? 128 : +m[2]; if (len > 128) return null; const n = [...g[0], ...Array(k).fill('0'), ...(g[1] || [])].reduce((r, x) => r << 16n | BigInt('0x' + x), 0n), size = 1n << BigInt(128 - len), net = n / size * size;
+  return { v6: true, addr: fmt6(n), len, net, last: net + size - 1n, size, network: fmt6(net), lastHost: fmt6(net + size - 1n) };
+}
+const parseNet = s => parseCidr(s) || parse6(s), sameKind = (a, b) => !!a.v6 === !!b.v6, netHas = (n, x) => sameKind(n, x) && x.net >= n.net && x.net <= n.last;
+// One host, written with /32 or /128. 2001:db8::/32 is a network.
+const oneHost = v => /^[^:]*\/32$|:.*\/128$/.test(v), bareHost = v => oneHost(v) ? v.replace(/\/\d+$/, '') : v;
 function rangeToCidrs(a, b) {
   let s = ipToInt(a); const e = ipToInt(b), out = [];
   if (s === null || e === null || s > e) return null;
@@ -24,17 +37,17 @@ function rangeToCidrs(a, b) {
 }
 function findOverlaps(text) {
   const nets = [], bad = [];
-  text.split(/[\n,;]+/).map(x => x.trim()).filter(Boolean).forEach(l => { const p = parseCidr(l); p ? nets.push({ ...p, src: l }) : bad.push(l); });
+  text.split(/[\n,;]+/).map(x => x.trim()).filter(Boolean).forEach(l => { const p = parseNet(l); p ? nets.push({ ...p, src: l }) : bad.push(l); });
   const hits = [];
-  for (let i = 0; i < nets.length; i++) for (let j = i + 1; j < nets.length; j++) if (nets[i].net <= nets[j].last && nets[j].net <= nets[i].last) hits.push([nets[i].src, nets[j].src]);
+  for (let i = 0; i < nets.length; i++) for (let j = i + 1; j < nets.length; j++) if (sameKind(nets[i], nets[j]) && nets[i].net <= nets[j].last && nets[j].net <= nets[i].last) hits.push([nets[i].src, nets[j].src]);
   return { count: nets.length, bad, hits };
 }
 const isPrivateIp = ip => { const n = ipToInt(ip); if (n === null) return true; const inn = c => { const p = parseCidr(c); return n >= p.net && n <= p.last; };
   return ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '127.0.0.0/8', '169.254.0.0/16', '0.0.0.0/8', '224.0.0.0/3', '100.64.0.0/10'].some(inn); };
 
 /* ---------- Templates ---------- */
-const FILTERS = { mask: v => parseCidr(v)?.mask, wildcard: v => parseCidr(v)?.wildcard, network: v => parseCidr(v)?.network, first: v => parseCidr(v)?.first, last: v => parseCidr(v)?.lastHost,
-  addr: v => String(v).split('/')[0].trim(), len: v => { const p = parseCidr(v); return p && String(p.len); }, upper: v => v.toUpperCase(), lower: v => v.toLowerCase() };
+const FILTERS = { mask: v => parseCidr(v)?.mask, wildcard: v => parseCidr(v)?.wildcard, network: v => parseNet(v)?.network, first: v => parseCidr(v)?.first, last: v => parseCidr(v)?.lastHost,
+  addr: v => String(v).split('/')[0].trim(), len: v => { const p = parseNet(v); return p && String(p.len); }, upper: v => v.toUpperCase(), lower: v => v.toLowerCase() };
 const TOKEN = /\{\{\s*([\w ]+?)\s*(?:\|\s*(\w+)\s*)?\}\}/g;
 const varsIn = s => [...new Set([...String(s || '').matchAll(TOKEN)].map(m => m[1]))];
 function fill(s, vals, miss) {
@@ -232,4 +245,4 @@ function toRecipe(c, name) {
   const r = { id: 'my-' + uid(), n: name, v: c.vendor || 'any', impact: back(c.impact), pre: conv(P.pre), steps: conv(P.steps), test: conv(P.test), back: conv(P.back), mine: true };
   r.vars = varsIn([r.impact, ...['pre', 'steps', 'test', 'back'].flatMap(k => r[k].flat())].join('\n')); return r;
 }
-if (typeof module !== 'undefined') module.exports = { BAD, parseDate, fmt, ipToInt, intToIp, maskToLen, esc, parseCidr, rangeToCidrs, findOverlaps, fill, varsIn, parseTable, bulkRender, parseTicket, sanitize, restore, compareOutputs, parseKvm, changeTexts, handover, toRecipe, normLine, stepText };
+if (typeof module !== 'undefined') module.exports = { BAD, parseDate, fmt, ipToInt, intToIp, maskToLen, esc, parseCidr, parse6, rangeToCidrs, findOverlaps, fill, varsIn, parseTable, bulkRender, parseTicket, sanitize, restore, compareOutputs, parseKvm, changeTexts, handover, toRecipe, normLine, stepText };
